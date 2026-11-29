@@ -1,0 +1,26 @@
+# Heavy raw renders, promo videos, Blender backups & temp files
+*.blend
+*.blend1
+*.mp4
+*.mov
+*.mkv
+*.fbx
+*.tga
+*.hdr
+*.exr
+__pycache__/
+node_modules/
+.wrangler/
+.DS_Store
+Thumbs.db
+shotcraft_preview/
+promo_video/
+stills_phase1/
+ref_118f/
+hdri/
+avatars/
+textures/
+web_viewer/lujiazui_1to1.glb
+.env
+.env.local
+.dev.vars

@@ -1,0 +1,13 @@
+name = "shanghai-lujiazui-ws"
+main = "src/index.js"
+compatibility_date = "2025-05-01"
+
+# Set DIRECTOR_KEY via: npx wrangler secret put DIRECTOR_KEY
+
+[[durable_objects.bindings]]
+name = "SHANGHAI_ROOM"
+class_name = "ShanghaiRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ShanghaiRoom"]

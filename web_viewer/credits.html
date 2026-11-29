@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>素材来源与技术致谢 · 上海陆家嘴 1:1 实景</title>
+<style>
+  :root {
+    --bg: #080d17;
+    --card: rgba(16, 24, 40, 0.72);
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #e6ecf5;
+    --muted: #93a3bc;
+    --gold: #f5d38c;
+    --cyan: #7dd3fc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 20px 72px;
+    background: radial-gradient(circle at 20% 0%, #14223c 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.75;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  .top-nav {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    margin-bottom: 28px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--text); text-decoration: none; font-size: 13px;
+    transition: border-color .2s, background .2s;
+  }
+  .pill:hover { border-color: rgba(245, 211, 140, 0.55); background: rgba(245, 211, 140, 0.12); color: var(--gold); }
+  h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; letter-spacing: 0.04em; color: #fff; }
+  .sub { margin: 0 0 28px; color: var(--muted); font-size: 14px; }
+  section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px 24px; margin-bottom: 18px;
+    backdrop-filter: blur(14px);
+  }
+  h2 {
+    margin: 0 0 12px; font-size: 16px; font-weight: 600; color: var(--gold);
+    display: flex; align-items: center; gap: 8px;
+  }
+  p { margin: 0 0 10px; font-size: 14px; color: #d5dfee; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin-bottom: 8px; font-size: 13.5px; color: #cbd6e8; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .en { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 11px; background: rgba(125, 211, 252, 0.12); color: var(--cyan);
+    border: 1px solid rgba(125, 211, 252, 0.28); margin-left: 6px;
+  }
+  footer { margin-top: 32px; text-align: center; color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-nav">
+    <a class="pill" href="./fast">← 返回上海 3D 实景（极速版）</a>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="pill" href="./">标准版</a>
+      <a class="pill" href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener">GitHub 源码仓库 ↗</a>
+    </div>
+  </div>
+
+  <h1>素材来源与技术致谢 / Credits</h1>
+  <p class="sub">上海陆家嘴 1:1 实景与 546M 118F 云端观光厅 · Shanghai Lujiazui 1:1 &amp; 546M Observation Deck</p>
+
+  <section>
+    <h2>🏙️ 地理数据与建筑建模 / Geographic Data &amp; 3D Architecture</h2>
+    <ul>
+      <li>
+        <strong>OpenStreetMap (OSM) 地理数据</strong>（ODbL 许可）— 陆家嘴及周边 7,300+ 栋建筑 WGS-84 真实轮廓、黄浦江水系与城市道路路网数据。
+        <span class="en">Real-world WGS-84 building footprints, Huangpu River geometry and road polylines from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</span>
+      </li>
+      <li>
+        <strong>陆家嘴“三件套”与核心地标</strong> — 上海中心大厦（632m）、上海环球金融中心（492m）、金茂大厦（420.5m）、东方明珠及 118F 546M 云端观光厅室内空间均由 Blender 5.3 Python 程序化建模，并通过 Google Draco 14-bit 几何压缩至 2.67 MB。
+        <span class="en">Hero supertalls, 546M 118F Observation Deck, procedural lighting shaders and Draco 14-bit mesh compression built in Blender 5.3 + Python.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🧍 人物角色与骨骼动作 / Avatars &amp; Animations</h2>
+    <ul>
+      <li>
+        <strong>Microsoft Rocketbox Avatar Library</strong>（MIT License, Copyright © 2020 Microsoft）— 118F 观光厅 19 位游客 NPC 角色模型与骨骼体系。
+        <span class="en">NPC visitor characters and rigs adapted from <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a> (MIT License).</span>
+      </li>
+      <li>
+        <strong>VRoid / 开源二次元人物模型与动作重定向</strong> — 玩家第一/第三人称漫游角色模型及待机、步行、奔跑、坐姿、挥手、拍照动作。
+        <span class="en">Playable avatars and retargeted locomotion / emote animations (Idle, Walk, Run, Sit, Wave, Photo).</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🎨 贴图、天气、音效与配乐 / Textures, Weather &amp; Audio</h2>
+    <ul>
+      <li>
+        <strong>实时气象数据</strong> — 由 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> 提供上海陆家嘴（31.2345°N, 121.5064°E）实时温度、云量、风速与天气状态同步；太阳/月亮轨迹按上海经纬度实时计算，并内置北京时间 00:00 真实午夜熄灯机制。
+        <span class="en">Live Shanghai weather via Open-Meteo API; solar/lunar astronomy and 00:00 Beijing Time midnight lights-out simulation.</span>
+      </li>
+      <li>
+        <strong>室内装饰贴图与咖啡菜单</strong> — 118F 大理石地面、胡桃木格栅墙面、云端咖啡特调插画、明信片封面与许愿树挂签贴图均由 AI 图像生成或程序化 Canvas 绘制（店名与饮品均为艺术化呈现）。
+        <span class="en">Interior PBR marble/walnut textures, Cloud Café drink illustrations, postcard covers and wish cards generated via AI &amp; procedural Canvas.</span>
+      </li>
+      <li>
+        <strong>环境音效与氛围音乐</strong> — 雨声、雷声、咖啡冲泡、快门、UI 提示音及上海夜景轻爵士/东方氛围配乐为程序化合成与免版税原声素材。
+        <span class="en">Ambient rain/thunder/café/shutter SFX and relaxing Shanghai jazz &amp; oriental background tracks.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>⚡ 核心引擎与云端联机 / Core Engine &amp; Cloud Infrastructure</h2>
+    <ul>
+      <li><strong>Three.js (WebGL)</strong> + <strong>DRACOLoader</strong> + <strong>UnrealBloomPass</strong> 实时渲染与后期辉光。</li>
+      <li><strong>Cloudflare Pages</strong> 全球静态加速分发 + <strong>Cloudflare Workers &amp; Durable Objects</strong> 实现零延迟多人同屏联机、世界聊天与导演总控广播。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🗺️ 下一步演进计划 / Roadmap <span class="badge">持续更新</span></h2>
+    <ul>
+      <li><strong>外滩万国建筑群 + 外白渡桥 + 黄浦江夜游轮船</strong>：隔江遥望三件套的第一人称滨江观景步道与可登船夜游甲板。</li>
+      <li><strong>豫园 &amp; 城隍庙（九曲桥古今同框）</strong> 与 <strong>北外滩滨江</strong> 片区分块懒加载扩充。</li>
+      <li><strong>📸 一键明信片拍照模式</strong>：自动隐藏 UI + 专属「SHANGHAI · 546M」排版水印下载分享。</li>
+      <li><strong>🎙️ 上海话/普通话路人环境语音彩蛋</strong> 与 <strong>云端许愿树持久化留言墙</strong>（Cloudflare KV/D1）。</li>
+      <li><strong>📱 手机端 8MB 极速分级资源</strong>：移动端自动加载 1K WebP 贴图，微信/抖音内置浏览器秒开。</li>
+    </ul>
+  </section>
+
+  <footer>
+    Made with ❤️ in Shanghai · 开源仓库：<a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener">github.com/joearkon/shanghai-lujiazui-3d</a>
+  </footer>
+</div>
+</body>
+</html>

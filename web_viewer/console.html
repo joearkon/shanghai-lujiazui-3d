@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>上海 · 陆家嘴 1:1 · 导演私密总控台</title>
+<link rel="preconnect" href="https://fonts.loli.net" crossorigin />
+<link href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 50% 0%, #14223d 0%, #070b16 55%, #04060c 100%);
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: #e8edf5;
+    padding: 22px;
+  }
+  .hidden { display: none !important; }
+  .glass {
+    background: linear-gradient(155deg, rgba(255, 252, 245, 0.09) 0%, rgba(14, 20, 36, 0.52) 48%, rgba(8, 12, 24, 0.68) 100%);
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 244, 222, 0.18);
+    border-top-color: rgba(255, 248, 232, 0.30);
+    border-radius: 18px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 250, 238, 0.20);
+  }
+  /* Director Passcode Auth Gate */
+  #auth-gate {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: radial-gradient(ellipse at 50% 35%, rgba(16, 26, 48, 0.94), rgba(4, 6, 12, 0.98));
+  }
+  .auth-card { width: 100%; max-width: 420px; padding: 30px 28px; text-align: center; }
+  .auth-en { font-size: 10.5px; letter-spacing: 4px; color: #f6ce6c; margin-bottom: 8px; }
+  .auth-card h2 { font-family: "Noto Serif SC", serif; font-size: 24px; letter-spacing: 3px; color: #fff7e6; margin-bottom: 8px; }
+  .auth-card p { font-size: 12.5px; color: #9ab0cc; line-height: 1.6; margin-bottom: 20px; }
+  .auth-err { color: #fca5a5; font-size: 12px; min-height: 18px; margin-top: 8px; }
+
+  .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 20px; border-left: 2.5px solid rgba(246, 206, 108, 0.78); }
+  .top h1 { font-family: "Noto Serif SC", serif; font-size: 18.5px; letter-spacing: 2px; color: #fff4d6; }
+  .top p { font-size: 12px; color: #9ab0cc; margin-top: 3px; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 99px;
+    font-size: 12px; font-weight: 600; background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+  .card { padding: 18px 20px; }
+  .card-title {
+    font-size: 12px; font-weight: 700; color: #eed6a4; letter-spacing: 1.4px;
+    margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 244, 218, 0.10);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-title > span:first-child::before { content: "✦ "; color: #f6cf72; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .btn {
+    border: 1px solid rgba(255, 245, 225, 0.15); background: rgba(255, 255, 255, 0.06);
+    color: #e2ecf8; padding: 8px 10px; border-radius: 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.18s; text-align: center; font-family: inherit;
+  }
+  .btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(248, 214, 128, 0.45); color: #fff; }
+  .btn.active {
+    background: linear-gradient(135deg, rgba(246, 206, 108, 0.28), rgba(208, 148, 48, 0.14));
+    border-color: rgba(248, 214, 128, 0.65); color: #fff2cc;
+  }
+  .slider-box { margin: 10px 0 12px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: #9ab0cc; margin-bottom: 6px; }
+  .slider-head b { color: #fde68a; }
+  input[type=range] { width: 100%; accent-color: #f5b942; cursor: pointer; }
+  .wx-box {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 10px 12px;
+    background: rgba(8, 14, 26, 0.55); border: 1px solid rgba(255, 244, 220, 0.12);
+    border-radius: 12px; margin-bottom: 12px; font-size: 12px;
+  }
+  .wx-box .full { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .wx-temp { font-family: "Georgia", serif; font-size: 20px; font-weight: 700; color: #fde68a; }
+  .inp {
+    flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(246, 206, 108, 0.30);
+    border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13px; outline: none; font-family: inherit;
+  }
+  .inp:focus { border-color: #f6ce6c; }
+  a.link-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+
+<!-- Owner-Only Server-Verified Passcode Gate -->
+<div id="auth-gate">
+  <div class="glass auth-card">
+    <div class="auth-en">SHANGHAI · DIRECTOR ACCESS</div>
+    <h2>🔐 导演总控室验证</h2>
+    <p>线上观众端已隐藏全部控制面板。<br/>请输入您的专属导演密钥，验证通过后即可实时调控全服光影、灯光秀与气象。</p>
+    <div style="display:flex; gap:8px;">
+      <input id="auth-key-inp" class="inp" type="password" placeholder="请输入导演专属密钥..." autocomplete="current-password" />
+      <button id="btn-auth-submit" class="btn active" style="padding:9px 18px;">解锁进入</button>
+    </div>
+    <div class="auth-err" id="auth-err"></div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="console-main">
+  <div class="glass top">
+    <div>
+      <h1>🎛️ 上海 · 陆家嘴 1:1 导演总控台</h1>
+      <p>已通过服务端密钥认证 · 所有调控实时同步至全服在线观众（3D 航拍 &amp; 546M 118F 观光厅）</p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span class="status-pill" id="ws-status">🟢 正在连接总控服务...</span>
+      <a class="btn active link-btn" href="./index.html" target="_blank">🏙️ 打开观众端</a>
+      <button class="btn" id="btn-lock-out" title="清除本地密钥并锁定控制台">🔒 锁定退出</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 1. 上海实时气象与昼夜日照 -->
+    <div class="glass card">
+      <div class="card-title"><span>上海实时气象 &amp; 24H 日照控制</span><span id="sync-mode-tag" style="color:#94a3b8;">手动模式</span></div>
+      <div class="grid2">
+        <button class="btn" id="btn-auto-wx">📡 自动同步上海实况</button>
+        <button class="btn active" id="btn-manual-wx">🎛️ 手动调节模式</button>
+      </div>
+      <div class="wx-box">
+        <div class="full">
+          <span class="wx-temp" id="wx-temp">--°C</span>
+          <span style="color:#7dd3fc; font-weight:600;" id="wx-desc">点击上方拉取上海 Open-Meteo 实况</span>
+        </div>
+        <div>云量 <b id="wx-cloud">--%</b></div>
+        <div>风力 <b id="wx-wind">--</b></div>
+        <div>湿度 <b id="wx-hum">--%</b></div>
+        <div>日出/落 <b id="wx-sun">--/--</b></div>
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-head"><span>上海当地时间（真实太阳/月亮高度角）</span><b id="time-val">21:30 深夜</b></div>
+        <input type="range" id="time-slider" min="0" max="24" step="0.1" value="21.5" />
+      </div>
+      <div class="grid5">
+        <button class="btn" data-hour="6.35">🌅日出</button>
+        <button class="btn" data-hour="13.25">☀️白天</button>
+        <button class="btn" data-hour="16.85">🌇日落</button>
+        <button class="btn" data-hour="17.85">🌆蓝调</button>
+        <button class="btn active" data-hour="21.5">🌙深夜</button>
+      </div>
+
+      <div class="slider-head" style="margin-top:8px;"><span>实时天气特效</span><b id="weather-val">晴空微云</b></div>
+      <div class="grid5">
+        <button class="btn active" data-weather="clear">☀️晴</button>
+        <button class="btn" data-weather="overcast">☁️阴</button>
+        <button class="btn" data-weather="rain">🌧️雨</button>
+        <button class="btn" data-weather="storm">⛈️雷暴</button>
+        <button class="btn" data-weather="snow">❄️雪</button>
+      </div>
+    </div>
+
+    <!-- 2. 建筑建模、云海与 5 套三件套主题灯光秀 -->
+    <div class="glass card">
+      <div class="card-title"><span>建筑建模、云海与三件套灯光秀</span><span>全服实时生效</span></div>
+      <div class="grid2">
+        <button class="btn" id="btn-wire">🕸️ 线框检查</button>
+        <button class="btn active" id="btn-labels">🏷️ 建筑名称标注</button>
+        <button class="btn" id="btn-orbit">🔄 外部自动环绕</button>
+        <button class="btn active" id="btn-clouds">☁️ 分层云海</button>
+        <button class="btn active" id="btn-show">🎆 三件套灯光秀</button>
+        <button class="btn active" id="btn-glass">🪟 118F 幕墙玻璃</button>
+      </div>
+
+      <div class="slider-head" style="margin-top:10px;"><span>午夜熄灯控制（真实世界 00:00 熄灯）</span><b id="midnight-val" style="color:#fde68a;">自动 (00:00熄灯)</b></div>
+      <div class="row">
+        <button class="btn active" data-midnight="auto" style="flex:1;">⏰ 自动(00:00)</button>
+        <button class="btn" data-midnight="on" style="flex:1;">🌑 立即全城熄灯</button>
+        <button class="btn" data-midnight="off" style="flex:1;">💡 强制保持亮灯</button>
+      </div>
+
+      <div class="slider-head" style="margin-top:8px;"><span>三件套灯光秀主题（5 套编排）</span><b id="showmode-val" style="color:#7dd3fc;">冰蓝经典</b></div>
+      <div class="grid5">
+        <button class="btn active" data-showmode="ice">💎冰蓝</button>
+        <button class="btn" data-showmode="auto">✨大秀</button>
+        <button class="btn" data-showmode="ignite">🔥点亮</button>
+        <button class="btn" data-showmode="color">🌈炫彩</button>
+        <button class="btn" data-showmode="gold">👑鎏金</button>
+      </div>
+
+      <div class="slider-box">
+        <div class="slider-head"><span>城市分层云海浓度</span><b id="cloud-val">适中 (100%)</b></div>
+        <input type="range" id="cloud-slider" min="0" max="180" step="5" value="100" />
+      </div>
+      <div class="row">
+        <button class="btn" data-cdens="35" style="flex:1;">稀疏</button>
+        <button class="btn active" data-cdens="100" style="flex:1;">适中</button>
+        <button class="btn" data-cdens="170" style="flex:1;">浓密</button>
+      </div>
+
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">
+        <div class="slider-head"><span>📢 全服观光厅系统广播（推送给所有在线玩家）</span></div>
+        <div style="display:flex; gap:8px;">
+          <input class="inp" id="announce-inp" maxlength="80" placeholder="例如：今晚 20:00 三件套冰蓝与鎏金灯光秀即将开启！" />
+          <button class="btn active" id="btn-announce">发送广播</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CLOUD_WS_URL = 'wss://shanghai-lujiazui-ws.gdjustwuxia.workers.dev/ws';
+function getRealtimeWsUrl() {
+  const h = location.hostname;
+  const isLocal = (h === 'localhost' || h === '127.0.0.1' || /^192\.168\./.test(h) || /^10\./.test(h));
+  if (isLocal && location.host) {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${location.host}/ws`;
+  }
+  return CLOUD_WS_URL;
+}
+
+const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('shanghai_director_ctrl') : null;
+let ws = null;
+let authed = false;
+let directorKey = localStorage.getItem('sh546m_director_key') || '';
+
+const state = {
+  wireframe: false, showLabels: true, autoOrbit: false, cloudsOn: true,
+  lightShowOn: true, deckGlass: true, cloudDens: 100, showMode: 'ice',
+  weather: 'clear', hour: 21.5, liveSync: false,
+};
+
+function sendCmd(payload) {
+  if (!authed) return;
+  Object.assign(state, payload);
+  if (bc) bc.postMessage({ type: 'director_cmd', payload });
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'director_cmd', key: directorKey, payload }));
+}
+
+function tryAuth(keyVal) {
+  directorKey = (keyVal || '').trim();
+  if (!directorKey) {
+    document.getElementById('auth-err').textContent = '请输入导演密钥';
+    return;
+  }
+  document.getElementById('auth-err').textContent = '正在向云端校验密钥...';
+  if (ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({ type: 'director_auth', key: directorKey }));
+  } else {
+    connectWS();
+  }
+}
+
+document.getElementById('btn-auth-submit').addEventListener('click', () => tryAuth(document.getElementById('auth-key-inp').value));
+document.getElementById('auth-key-inp').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') tryAuth(e.target.value);
+});
+document.getElementById('btn-lock-out').addEventListener('click', () => {
+  localStorage.removeItem('sh546m_director_key');
+  directorKey = '';
+  authed = false;
+  document.getElementById('console-main').classList.add('hidden');
+  document.getElementById('auth-gate').classList.remove('hidden');
+  document.getElementById('auth-key-inp').value = '';
+  document.getElementById('auth-err').textContent = '已锁定总控台';
+});
+
+function connectWS() {
+  ws = new WebSocket(getRealtimeWsUrl());
+  const stEl = document.getElementById('ws-status');
+  ws.onopen = () => {
+    stEl.textContent = '🟢 已连接云端总控服务';
+    if (directorKey) ws.send(JSON.stringify({ type: 'director_auth', key: directorKey }));
+  };
+  ws.onmessage = (ev) => {
+    try {
+      const m = JSON.parse(ev.data);
+      if (typeof m.online === 'number') stEl.textContent = `🟢 全服实时联动 · 当前在线 ${m.online} 端`;
+      if (m.type === 'auth_ok') {
+        authed = true;
+        localStorage.setItem('sh546m_director_key', directorKey);
+        document.getElementById('auth-err').textContent = '';
+        document.getElementById('auth-gate').classList.add('hidden');
+        document.getElementById('console-main').classList.remove('hidden');
+      } else if (m.type === 'auth_fail') {
+        authed = false;
+        localStorage.removeItem('sh546m_director_key');
+        document.getElementById('console-main').classList.add('hidden');
+        document.getElementById('auth-gate').classList.remove('hidden');
+        document.getElementById('auth-err').textContent = '❌ 密钥错误或权限未通过，请重新输入';
+      }
+    } catch (_) {}
+  };
+  ws.onclose = () => {
+    stEl.textContent = '🟡 连接断开，正在重连...';
+    setTimeout(connectWS, 2000);
+  };
+}
+connectWS();
+
+function fmtHour(h) {
+  const hh = Math.floor(((h % 24) + 24) % 24), mm = Math.floor((h - Math.floor(h)) * 60);
+  const tag = (h >= 5.5 && h < 8) ? '日出' : (h >= 8 && h < 12) ? '上午' : (h >= 12 && h < 16.5) ? '午后' : (h >= 16.5 && h < 18.2) ? '日落' : (h >= 18.2 && h < 19.6) ? '蓝调' : '深夜';
+  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} ${tag}`;
+}
+
+const timeSlider = document.getElementById('time-slider');
+timeSlider.addEventListener('input', (e) => {
+  const h = Number(e.target.value);
+  document.getElementById('time-val').textContent = fmtHour(h);
+  document.getElementById('sync-mode-tag').textContent = '手动模式';
+  document.getElementById('btn-auto-wx').classList.remove('active');
+  document.getElementById('btn-manual-wx').classList.add('active');
+  sendCmd({ liveSync: false, hour: h });
+});
+document.querySelectorAll('[data-hour]').forEach(b => b.addEventListener('click', () => {
+  const h = Number(b.dataset.hour);
+  timeSlider.value = h;
+  document.getElementById('time-val').textContent = fmtHour(h);
+  document.querySelectorAll('[data-hour]').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('sync-mode-tag').textContent = '手动模式';
+  document.getElementById('btn-auto-wx').classList.remove('active');
+  document.getElementById('btn-manual-wx').classList.add('active');
+  sendCmd({ liveSync: false, hour: h });
+}));
+
+const WX_NAMES = { clear: '晴空微云', overcast: '阴云密布', rain: '申城阵雨', storm: '雷暴云海', snow: '申城飞雪' };
+document.querySelectorAll('[data-weather]').forEach(b => b.addEventListener('click', () => {
+  const w = b.dataset.weather;
+  document.querySelectorAll('[data-weather]').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('weather-val').textContent = WX_NAMES[w] || w;
+  document.getElementById('btn-auto-wx').classList.remove('active');
+  document.getElementById('btn-manual-wx').classList.add('active');
+  sendCmd({ liveSync: false, weather: w });
+}));
+
+document.getElementById('btn-auto-wx').addEventListener('click', async () => {
+  document.getElementById('btn-auto-wx').classList.add('active');
+  document.getElementById('btn-manual-wx').classList.remove('active');
+  document.getElementById('sync-mode-tag').textContent = '自动实况中';
+  sendCmd({ liveSync: true });
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2345&longitude=121.5064&current=temperature_2m,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m&daily=sunrise,sunset&timezone=Asia%2FShanghai');
+    const d = await r.json();
+    const cur = d.current || {};
+    document.getElementById('wx-temp').textContent = `${Number(cur.temperature_2m ?? 12).toFixed(1)}°C`;
+    document.getElementById('wx-cloud').textContent = `${cur.cloud_cover ?? 0}%`;
+    document.getElementById('wx-wind').textContent = `${cur.wind_speed_10m ?? 0} km/h`;
+    document.getElementById('wx-hum').textContent = `${cur.relative_humidity_2m ?? 0}%`;
+    document.getElementById('wx-desc').textContent = '已同步上海陆家嘴 Open-Meteo 实时实况';
+    if (d.daily?.sunrise?.[0] && d.daily?.sunset?.[0]) {
+      document.getElementById('wx-sun').textContent = `${d.daily.sunrise[0].slice(11,16)}/${d.daily.sunset[0].slice(11,16)}`;
+    }
+  } catch (_) {}
+});
+document.getElementById('btn-manual-wx').addEventListener('click', () => {
+  document.getElementById('btn-manual-wx').classList.add('active');
+  document.getElementById('btn-auto-wx').classList.remove('active');
+  document.getElementById('sync-mode-tag').textContent = '手动模式';
+  sendCmd({ liveSync: false });
+});
+
+function bindToggle(id, key) {
+  document.getElementById(id).addEventListener('click', (e) => {
+    state[key] = !state[key];
+    e.currentTarget.classList.toggle('active', state[key]);
+    sendCmd({ [key]: state[key] });
+  });
+}
+bindToggle('btn-wire',   'wireframe');
+bindToggle('btn-labels', 'showLabels');
+bindToggle('btn-orbit',  'autoOrbit');
+bindToggle('btn-clouds', 'cloudsOn');
+bindToggle('btn-show',   'lightShowOn');
+bindToggle('btn-glass',  'deckGlass');
+
+const SHOW_NAMES = { ice: '冰蓝经典', auto: '综合大秀', ignite: '逐层点亮', color: '浦江炫彩', gold: '鎏金盛典' };
+document.querySelectorAll('[data-showmode]').forEach(b => b.addEventListener('click', () => {
+  const m = b.dataset.showmode;
+  document.querySelectorAll('[data-showmode]').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('showmode-val').textContent = SHOW_NAMES[m] || m;
+  sendCmd({ lightShowOn: true, showMode: m });
+}));
+
+const MIDNIGHT_NAMES = { auto: '自动 (00:00熄灯)', on: '已强制全城熄灯', off: '已强制保持亮灯' };
+document.querySelectorAll('[data-midnight]').forEach(b => b.addEventListener('click', () => {
+  const mm = b.dataset.midnight;
+  document.querySelectorAll('[data-midnight]').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('midnight-val').textContent = MIDNIGHT_NAMES[mm] || mm;
+  sendCmd({ midnightMode: mm });
+}));
+
+const cloudSlider = document.getElementById('cloud-slider');
+function setCloud(v) {
+  cloudSlider.value = v;
+  const lbl = v === 0 ? '无云' : (v <= 55 ? '稀疏' : (v <= 125 ? '适中' : '浓密'));
+  document.getElementById('cloud-val').textContent = `${lbl} (${v}%)`;
+  document.querySelectorAll('[data-cdens]').forEach(x => x.classList.toggle('active', Math.abs(Number(x.dataset.cdens) - v) < 12));
+  sendCmd({ cloudsOn: v > 0, cloudDens: v });
+}
+cloudSlider.addEventListener('input', (e) => setCloud(Number(e.target.value)));
+document.querySelectorAll('[data-cdens]').forEach(b => b.addEventListener('click', () => setCloud(Number(b.dataset.cdens))));
+
+function sendAnnounce() {
+  if (!authed) return;
+  const inp = document.getElementById('announce-inp');
+  const text = inp.value.trim().slice(0, 100);
+  if (!text) return;
+  if (bc) bc.postMessage({ type: 'announce', text });
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'announce', key: directorKey, text }));
+  inp.value = '';
+}
+document.getElementById('btn-announce').addEventListener('click', sendAnnounce);
+document.getElementById('announce-inp').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAnnounce(); });
+</script>
+</body>
+</html>

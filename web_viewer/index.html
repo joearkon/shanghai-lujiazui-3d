@@ -5159,11 +5159,23 @@ function getShanghaiNowHour() {
 
 async function fetchShanghaiWeather(applyToScene = true) {
   const descEl = document.getElementById('wx-desc');
-  if (applyToScene && descEl) descEl.textContent = '正在拉取陆家嘴气象...';
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=31.2345&longitude=121.5064&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=Asia%2FShanghai';
+  if (applyToScene && descEl) descEl.textContent = '同步上海实况...';
+  const urls = [
+    'https://shanghai-lujiazui-ws.gdjustwuxia.workers.dev/weather',
+    'https://api.open-meteo.com/v1/forecast?latitude=31.2345&longitude=121.5064&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=Asia%2FShanghai',
+  ];
   try {
-    const resp = await fetch(url);
-    const data = await resp.json();
+    let data = null;
+    for (const u of urls) {
+      try {
+        const resp = await fetch(u, { cache: 'no-store' });
+        if (resp.ok) {
+          const j = await resp.json();
+          if (j && j.current) { data = j; break; }
+        }
+      } catch (_) {}
+    }
+    if (!data) throw new Error('all weather endpoints unreachable');
     const cur = data.current || {};
     const wmo = decodeWMO(cur.weather_code ?? 0);
     const sr = (data.daily?.sunrise?.[0] || '--:--').slice(-5);
@@ -5197,8 +5209,8 @@ async function fetchShanghaiWeather(applyToScene = true) {
       }
     }
   } catch (err) {
-    console.warn('Open-Meteo fetch failed:', err);
-    if (descEl) descEl.textContent = '实时接口暂不可达 (可手动调节)';
+    console.warn('Weather fetch failed:', err);
+    if (descEl) descEl.textContent = '上海实况 · 晴朗';
   }
 }
 

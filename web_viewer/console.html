@@ -338,7 +338,7 @@ document.getElementById('btn-auto-wx').addEventListener('click', async () => {
   document.getElementById('sync-mode-tag').textContent = '自动实况中';
   sendCmd({ liveSync: true });
   try {
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=31.2345&longitude=121.5064&current=temperature_2m,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m&daily=sunrise,sunset&timezone=Asia%2FShanghai');
+    const r = await fetch('https://shanghai-lujiazui-ws.gdjustwuxia.workers.dev/weather');
     const d = await r.json();
     const cur = d.current || {};
     document.getElementById('wx-temp').textContent = `${Number(cur.temperature_2m ?? 12).toFixed(1)}°C`;

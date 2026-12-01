@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>上海欢乐谷 · 3D 交互游乐园 | Happy Valley Shanghai</title>
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #060a14; color: #edf2f8;
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* Editorial Intro Overlay */
+  #intro {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 42%, rgba(16, 28, 56, 0.52), rgba(5, 8, 18, 0.86));
+    backdrop-filter: blur(6px);
+    transition: opacity 0.65s ease, visibility 0.65s ease;
+  }
+  #intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro-en { font-size: 11px; letter-spacing: 0.42em; color: #f6d488; margin-bottom: 10px; opacity: 0.92; }
+  .intro-title {
+    font-size: clamp(32px, 5vw, 54px); font-weight: 700; letter-spacing: 0.14em;
+    color: #fff; text-shadow: 0 6px 32px rgba(0, 0, 0, 0.65); margin: 0 0 12px;
+  }
+  .intro-sub { font-size: 14px; color: rgba(226, 234, 248, 0.86); letter-spacing: 0.08em; margin-bottom: 28px; text-align: center; padding: 0 20px; }
+  .intro-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .intro-primary {
+    padding: 12px 26px; border-radius: 999px; border: 1px solid rgba(250, 214, 130, 0.75);
+    background: linear-gradient(135deg, rgba(245, 184, 65, 0.92), rgba(217, 132, 34, 0.92));
+    color: #161006; font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(245, 184, 65, 0.35); transition: transform .18s, box-shadow .18s;
+  }
+  .intro-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(245, 184, 65, 0.48); }
+  .intro-sec {
+    padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(12, 20, 38, 0.68); color: #f1f5f9; font-weight: 600; font-size: 14px;
+    cursor: pointer; backdrop-filter: blur(10px); transition: all .18s;
+  }
+  .intro-sec:hover { border-color: rgba(125, 211, 252, 0.7); background: rgba(24, 42, 74, 0.85); color: #bae6fd; }
+  .intro-foot {
+    position: absolute; bottom: 20px; font-size: 12px; color: rgba(203, 213, 225, 0.65);
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; padding: 0 16px;
+  }
+  .intro-foot a { color: #fde68a; text-decoration: none; }
+
+  /* Top Bar */
+  .hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 24;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  .brand-card {
+    pointer-events: auto; padding: 9px 15px; border-radius: 14px;
+    background: rgba(10, 16, 30, 0.66); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .brand-eyebrow { font-size: 9.5px; letter-spacing: 0.24em; color: #f5d38c; font-weight: 600; }
+  .brand-card h1 { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.04em; }
+
+  .top-actions {
+    pointer-events: auto; display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end;
+  }
+  .pill-btn {
+    padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 16, 30, 0.68); backdrop-filter: blur(12px);
+    color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+    transition: all .18s;
+  }
+  .pill-btn:hover { border-color: rgba(245, 211, 140, 0.55); color: #fef3c7; background: rgba(24, 34, 58, 0.85); }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(245, 184, 65, 0.28), rgba(217, 132, 34, 0.22));
+    border-color: rgba(246, 206, 108, 0.72); color: #fde68a;
+  }
+
+  /* Left Ride Dock */
+  .side-panel {
+    position: fixed; top: 82px; left: 16px; z-index: 24; width: 222px;
+    padding: 12px; border-radius: 16px;
+    background: rgba(10, 16, 30, 0.66); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .sec-title {
+    font-size: 11px; font-weight: 700; color: #f5d38c; letter-spacing: 0.08em;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ride-btn {
+    width: 100%; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    transition: all .18s; text-align: left;
+  }
+  .ride-btn small { font-size: 10px; color: #94a3b8; font-weight: 500; }
+  .ride-btn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(125, 211, 252, 0.45); }
+  .ride-btn.active {
+    background: linear-gradient(135deg, rgba(245, 184, 65, 0.24), rgba(56, 189, 248, 0.16));
+    border-color: rgba(246, 206, 108, 0.78); color: #fef3c7;
+  }
+  .ride-btn.active small { color: #fde68a; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .mini-btn {
+    padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.04); color: #cbd5e1; font-size: 11px; font-weight: 600;
+    cursor: pointer; text-align: center; transition: all .16s;
+  }
+  .mini-btn:hover { background: rgba(255, 255, 255, 0.11); color: #fff; }
+  .mini-btn.active { background: rgba(245, 184, 65, 0.24); border-color: rgba(246, 206, 108, 0.72); color: #fde68a; }
+
+  /* Right Telemetry HUD (visible during rides!) */
+  #ride-hud {
+    position: fixed; top: 82px; right: 16px; z-index: 24; min-width: 196px;
+    padding: 12px 14px; border-radius: 16px;
+    background: rgba(10, 16, 30, 0.68); backdrop-filter: blur(14px);
+    border: 1px solid rgba(246, 206, 108, 0.32);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #ride-hud.hidden { display: none; }
+  .tele-name { font-size: 13px; font-weight: 700; color: #fde68a; }
+  .tele-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: #94a3b8; }
+  .tele-val { font-size: 18px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+  .tele-val span { font-size: 11px; color: #7dd3fc; margin-left: 3px; }
+  .tele-state {
+    margin-top: 2px; padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    background: rgba(56, 189, 248, 0.14); color: #7dd3fc; text-align: center;
+  }
+
+  /* Bottom Hints & Corner Links */
+  #bottom-hint {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 22;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(10, 16, 30, 0.62); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    font-size: 11.5px; color: rgba(226, 232, 240, 0.85); white-space: nowrap;
+  }
+  #corner-links {
+    position: fixed; left: 16px; bottom: 14px; z-index: 25;
+    display: flex; align-items: center; gap: 9px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(10, 16, 28, 0.56); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.10); font-size: 11.5px;
+  }
+  #corner-links a { color: rgba(226, 232, 240, 0.86); text-decoration: none; }
+  #corner-links a:hover { color: #fde68a; }
+  #corner-links .sep { opacity: 0.32; }
+
+  #btn-restore-ui {
+    position: fixed; top: 14px; right: 16px; z-index: 40; display: none;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(246, 206, 108, 0.6);
+    background: rgba(10, 16, 30, 0.78); color: #fde68a; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  body.clean-ui .hud-top, body.clean-ui .side-panel, body.clean-ui #ride-hud,
+  body.clean-ui #bottom-hint, body.clean-ui #corner-links { display: none !important; }
+  body.clean-ui #btn-restore-ui { display: block; }
+
+  @media (max-width: 768px) {
+    .side-panel { width: 186px; top: 72px; left: 10px; padding: 9px; }
+    #ride-hud { top: auto; bottom: 52px; right: 10px; min-width: 158px; padding: 9px 11px; }
+    #bottom-hint { display: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<!-- Intro Overlay -->
+<div id="intro">
+  <div class="intro-en">S H A N G H A I &nbsp;·&nbsp; H A P P Y &nbsp; V A L L E Y</div>
+  <h1 class="intro-title">上海欢乐谷 · 3D</h1>
+  <div class="intro-sub">纯数学与物理引擎驱动 · 第一人称实乘绝顶雄风、天地双雄、摩天轮、大摆锤 &amp; 中心湖烟花秀</div>
+  <div class="intro-btns">
+    <button class="intro-primary" id="btn-intro-coaster">🎢 立即试乘 · 绝顶雄风过山车</button>
+    <button class="intro-sec" id="btn-intro-overview">🎡 全园航拍 &amp; 自由逛园</button>
+  </div>
+  <div class="intro-foot">
+    <span>零大型模型下载 · 毫秒级打开 · 60FPS 实时物理</span>
+    <span>·</span>
+    <a href="./fast">🏙️ 返回陆家嘴 546M 实景</a>
+    <span>·</span>
+    <a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div>
+
+<!-- Top HUD -->
+<div class="hud-top">
+  <div class="brand-card">
+    <div class="brand-eyebrow">SHANGHAI · HAPPY VALLEY</div>
+    <h1>上海欢乐谷 · 交互游乐园</h1>
+  </div>
+  <div class="top-actions">
+    <a class="pill-btn" href="./fast" title="一键返回上海陆家嘴 1:1 实景">🏙️ 返回陆家嘴</a>
+    <button class="pill-btn active" id="btn-fw-auto">🎆 烟花秀: 开</button>
+    <button class="pill-btn" id="btn-fw-burst">✨ 齐射烟花</button>
+    <button class="pill-btn" id="btn-sfx-toggle">🔊 音效: 关</button>
+    <button class="pill-btn" id="btn-clean-ui" title="快捷键 H">👁️ 隐藏UI</button>
+  </div>
+</div>
+<button id="btn-restore-ui">👁️ 显示界面 (H)</button>
+
+<!-- Left Ride Selector -->
+<div class="side-panel">
+  <div class="sec-title"><span>🎢 交互项目（点击上车）</span><span id="mode-badge" style="color:#7dd3fc;">全景</span></div>
+  <button class="ride-btn active" data-mode="overview"><span>🎡 全园自由航拍</span><small>拖拽旋转</small></button>
+  <button class="ride-btn" data-mode="walk"><span>🚶 环湖自由漫步</span><small>WASD</small></button>
+  <button class="ride-btn" data-mode="coaster"><span>🎢 绝顶雄风过山车</span><small>90°俯冲</small></button>
+  <button class="ride-btn" data-mode="droptower"><span>🚀 天地双雄跳楼机</span><small>65m失重</small></button>
+  <button class="ride-btn" data-mode="ferris"><span>🎡 佘山观景摩天轮</span><small>55m高空</small></button>
+  <button class="ride-btn" data-mode="pendulum"><span>⚓ 太阳神大摆锤</span><small>±100°摆荡</small></button>
+  <button class="ride-btn" data-mode="carousel"><span>🎠 皇家旋转木马</span><small>浪漫夜景</small></button>
+
+  <div class="sec-title" style="margin-top:4px;"><span>🌅 昼夜氛围</span><span id="tod-lbl">璀璨夜场</span></div>
+  <div class="row3">
+    <button class="mini-btn" data-tod="day">☀️ 日场</button>
+    <button class="mini-btn" data-tod="sunset">🌇 晚霞</button>
+    <button class="mini-btn active" data-tod="night">🌃 夜场</button>
+  </div>
+</div>
+
+<!-- Right Live Physics Telemetry -->
+<div id="ride-hud" class="hidden">
+  <div class="tele-name" id="tele-title">🎢 绝顶雄风 · 第一排 POV</div>
+  <div class="tele-row"><span>实时时速</span><div class="tele-val" id="tele-speed">0<span>km/h</span></div></div>
+  <div class="tele-row"><span>当前高度</span><div class="tele-val" id="tele-alt">0<span>m</span></div></div>
+  <div class="tele-row"><span>体感过载</span><div class="tele-val" id="tele-g">1.0<span>G</span></div></div>
+  <div class="tele-state" id="tele-phase">链条牵引爬升中...</div>
+</div>
+
+<div id="bottom-hint">🖱️ 拖拽环顾四周 · 左侧一键上车体验第一人称实乘 · 按 Space 放烟花 · 按 H 隐藏 UI</div>
+<div id="corner-links">
+  <a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener">GitHub</a>
+  <span class="sep">|</span>
+  <a href="./credits.html" target="_blank" rel="noopener">素材来源 · Credits</a>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// ============================================================================
+// 1. RENDERER, SCENE, CAMERA & BLOOM
+// ============================================================================
+const wrap = document.getElementById('canvas-wrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060b18);
+scene.fog = new THREE.FogExp2(0x070d1e, 0.0022);
+
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.2, 1600);
+camera.position.set(112, 54, 128);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.485;
+controls.minDistance = 12;
+controls.maxDistance = 320;
+controls.target.set(0, 16, 0);
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.55;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.58, 0.45, 0.72);
+composer.addPass(bloomPass);
+
+// ============================================================================
+// 2. LIGHTING & SKY DOME (Day / Sunset / Night)
+// ============================================================================
+const hemiLight = new THREE.HemisphereLight(0x4c78c8, 0x161c2c, 0.78);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xffdfba, 1.35);
+sunLight.position.set(90, 120, 70);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 10;
+sunLight.shadow.camera.far = 360;
+sunLight.shadow.camera.left = -140;
+sunLight.shadow.camera.right = 140;
+sunLight.shadow.camera.top = 140;
+sunLight.shadow.camera.bottom = -140;
+scene.add(sunLight);
+
+const lakeGlow = new THREE.PointLight(0x38bdf8, 180, 140, 1.6);
+lakeGlow.position.set(0, 8, 0);
+scene.add(lakeGlow);
+
+// Procedural Sky Dome Shader
+const skyUniforms = {
+  uTop:    { value: new THREE.Color(0x040814) },
+  uMid:    { value: new THREE.Color(0x0d1b38) },
+  uHoriz:  { value: new THREE.Color(0x1b2b4a) },
+  uStars:  { value: 1.0 },
+  uTime:   { value: 0.0 },
+};
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
+  vertexShader: `
+    varying vec3 vDir;
+    void main() {
+      vDir = normalize(position);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uTop, uMid, uHoriz;
+    uniform float uStars, uTime;
+    varying vec3 vDir;
+    float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    void main() {
+      float h = clamp(vDir.y, 0.0, 1.0);
+      vec3 col = mix(uHoriz, uMid, smoothstep(0.0, 0.25, h));
+      col = mix(col, uTop, smoothstep(0.22, 0.85, h));
+      if (uStars > 0.05 && h > 0.06) {
+        vec3 cell = floor(vDir * 240.0);
+        float r = hash(cell);
+        if (r > 0.9965) {
+          float tw = 0.65 + 0.35 * sin(uTime * 2.4 + r * 90.0);
+          col += vec3(0.85, 0.92, 1.0) * tw * uStars * smoothstep(0.06, 0.28, h);
+        }
+      }
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `,
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(720, 32, 20), skyMat));
+
+// ============================================================================
+// 3. PARK TERRAIN, CENTER LAKE, PROMENADE, SHESHAN HILLS & TREES
+// ============================================================================
+// Outer ground
+const groundGeo = new THREE.CircleGeometry(420, 72);
+groundGeo.rotateX(-Math.PI / 2);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x101d18, roughness: 0.92, metalness: 0.02 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.position.y = -0.15;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Park paved plaza ring around Center Lake (radius 38 -> 125)
+const plazaGeo = new THREE.RingGeometry(36, 128, 72);
+plazaGeo.rotateX(-Math.PI / 2);
+const plazaMat = new THREE.MeshStandardMaterial({ color: 0x1e2534, roughness: 0.78, metalness: 0.08 });
+const plaza = new THREE.Mesh(plazaGeo, plazaMat);
+plaza.position.y = 0.02;
+plaza.receiveShadow = true;
+scene.add(plaza);
+
+// Illuminated Lakeside Boardwalk Ring + Golden Rim Strip
+const walkRing = new THREE.Mesh(
+  new THREE.RingGeometry(34.5, 42.5, 72).rotateX(-Math.PI / 2),
+  new THREE.MeshStandardMaterial({ color: 0x3b2c20, roughness: 0.72, metalness: 0.05 })
+);
+walkRing.position.y = 0.08;
+walkRing.receiveShadow = true;
+scene.add(walkRing);
+
+const lakeRimLight = new THREE.Mesh(
+  new THREE.TorusGeometry(35.0, 0.22, 8, 96),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+);
+lakeRimLight.rotation.x = Math.PI / 2;
+lakeRimLight.position.y = 0.22;
+scene.add(lakeRimLight);
+
+// Reflective Center Lake Shader
+const lakeUniforms = {
+  uTime: { value: 0 },
+  uDeep: { value: new THREE.Color(0x051126) },
+  uGlow: { value: new THREE.Color(0x2892d7) },
+};
+const lakeMat = new THREE.ShaderMaterial({
+  uniforms: lakeUniforms,
+  vertexShader: `
+    varying vec2 vUv; varying vec3 vWPos;
+    void main() {
+      vUv = uv;
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWPos = wp.xyz;
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec3 uDeep, uGlow;
+    varying vec2 vUv; varying vec3 vWPos;
+    void main() {
+      float d = length(vWPos.xz);
+      float w1 = sin(vWPos.x * 0.42 + uTime * 1.6) * cos(vWPos.z * 0.38 - uTime * 1.2);
+      float w2 = sin(d * 0.65 - uTime * 2.2) * 0.5;
+      float spec = smoothstep(0.55, 0.98, 0.5 + 0.35 * w1 + 0.25 * w2);
+      float centerShimmer = exp(-d * 0.042) * 0.65;
+      float rimShimmer = smoothstep(26.0, 35.0, d) * 0.38;
+      vec3 col = mix(uDeep, uGlow, centerShimmer + rimShimmer + spec * 0.24);
+      col += vec3(1.0, 0.85, 0.55) * pow(spec, 4.0) * 0.45;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `,
+});
+const lakeMesh = new THREE.Mesh(new THREE.CircleGeometry(35.2, 64).rotateX(-Math.PI / 2), lakeMat);
+lakeMesh.position.y = 0.0;
+scene.add(lakeMesh);
+
+// Center Lake Fireworks Barge + Musical Fountain Ring
+const barge = new THREE.Mesh(
+  new THREE.CylinderGeometry(5.5, 6.2, 0.8, 24),
+  new THREE.MeshStandardMaterial({ color: 0x1b2436, roughness: 0.5, metalness: 0.4 })
+);
+barge.position.set(0, 0.3, 0);
+scene.add(barge);
+const fountainRing = new THREE.Mesh(
+  new THREE.TorusGeometry(4.6, 0.16, 8, 40),
+  new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+);
+fountainRing.rotation.x = Math.PI / 2;
+fountainRing.position.y = 0.82;
+scene.add(fountainRing);
+
+// Distant Sheshan (佘山) Rolling Hills Silhouette
+for (let i = 0; i < 14; i++) {
+  const ang = (i / 14) * Math.PI * 2;
+  const dist = 240 + (i % 3) * 45;
+  const h = 28 + ((i * 19) % 34);
+  const r = 55 + ((i * 23) % 40);
+  const hill = new THREE.Mesh(
+    new THREE.ConeGeometry(r, h, 12),
+    new THREE.MeshStandardMaterial({ color: 0x0b1518, roughness: 0.95 })
+  );
+  hill.position.set(Math.cos(ang) * dist, h * 0.42, Math.sin(ang) * dist);
+  scene.add(hill);
+}
+
+// Park Entrance Neon Arch ("上海欢乐谷 · HAPPY VALLEY") at South Plaza (0, 0, 96)
+{
+  const archGrp = new THREE.Group();
+  archGrp.position.set(0, 0, 92);
+  const colMat = new THREE.MeshStandardMaterial({ color: 0x263248, roughness: 0.35, metalness: 0.7 });
+  const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 13, 12), colMat); pL.position.set(-12, 6.5, 0); archGrp.add(pL);
+  const pR = pL.clone(); pR.position.x = 12; archGrp.add(pR);
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(12, 0.65, 10, 32, Math.PI), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+  arch.position.set(0, 12.5, 0);
+  archGrp.add(arch);
+
+  const c = document.createElement('canvas'); c.width = 768; c.height = 192;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0d1528'; ctx.fillRect(0, 0, 768, 192);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8; ctx.strokeRect(10, 10, 748, 172);
+  ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 64px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('上海欢乐谷 · HAPPY VALLEY', 384, 82);
+  ctx.fillStyle = '#7dd3fc'; ctx.font = '600 26px sans-serif';
+  ctx.fillText('SHESHAN SHANGHAI · 3D INTERACTIVE PARK', 384, 140);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(19, 4.6, 0.8), new THREE.MeshBasicMaterial({ map: tex }));
+  sign.position.set(0, 13.5, 0.5);
+  archGrp.add(sign);
+  scene.add(archGrp);
+}
+
+// Instanced Park Trees + Warm Globe Lampposts around the promenade
+{
+  const lampPos = [];
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    lampPos.push([Math.cos(a) * 41.5, Math.sin(a) * 41.5]);
+  }
+  const poleInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.10, 0.14, 4.6, 8), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 }), lampPos.length);
+  const bulbInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.36, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe4a0 }), lampPos.length);
+  const d = new THREE.Object3D();
+  lampPos.forEach(([x, z], idx) => {
+    d.position.set(x, 2.3, z); d.updateMatrix(); poleInst.setMatrixAt(idx, d.matrix);
+    d.position.set(x, 4.75, z); d.updateMatrix(); bulbInst.setMatrixAt(idx, d.matrix);
+  });
+  scene.add(poleInst, bulbInst);
+
+  // Stylized Trees around outer ring
+  const treePts = [];
+  for (let i = 0; i < 90; i++) {
+    const a = (i / 90) * Math.PI * 2 + (i % 3) * 0.03;
+    const r = 104 + (i % 5) * 9;
+    if (Math.abs(Math.cos(a)) < 0.22 && Math.sin(a) > 0.7) continue; // Keep south entrance clear
+    treePts.push([Math.cos(a) * r, Math.sin(a) * r, 0.85 + (i % 4) * 0.18]);
+  }
+  const trunkInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.28, 0.42, 3.2, 7), new THREE.MeshStandardMaterial({ color: 0x3d2817, roughness: 0.9 }), treePts.length);
+  const crownInst = new THREE.InstancedMesh(new THREE.ConeGeometry(2.6, 6.2, 8), new THREE.MeshStandardMaterial({ color: 0x16422c, roughness: 0.85 }), treePts.length);
+  treePts.forEach(([x, z, s], idx) => {
+    d.position.set(x, 1.6 * s, z); d.scale.set(s, s, s); d.updateMatrix(); trunkInst.setMatrixAt(idx, d.matrix);
+    d.position.set(x, 5.2 * s, z); d.scale.set(s, s, s); d.updateMatrix(); crownInst.setMatrixAt(idx, d.matrix);
+  });
+  scene.add(trunkInst, crownInst);
+}
+
+// ============================================================================
+// 4. RIDE #1 — 绝顶雄风 DIVE COASTER (CatmullRomCurve3 + Frenet Banking + Energy Physics!)
+// ============================================================================
+const coasterPoints = [
+  new THREE.Vector3(-46, 3.2,  54), // Station & launch
+  new THREE.Vector3(-56, 4.2,  34), // Lift base
+  new THREE.Vector3(-64, 24.0,  6), // Lift climb
+  new THREE.Vector3(-66, 48.0, -24), // Peak lift
+  new THREE.Vector3(-58, 56.0, -44), // Top turnaround
+  new THREE.Vector3(-42, 55.2, -52), // Holding-brake ledge (90-deg drop prep!)
+  new THREE.Vector3(-28, 30.0, -46), // Steep 90-deg Dive Drop!
+  new THREE.Vector3(-12,  7.5, -34), // Lake-skim pullout (high G!)
+  new THREE.Vector3( 14, 29.0, -24), // Big airtime camelback hill over lake
+  new THREE.Vector3( 42, 12.0, -10), // Diving curve east
+  new THREE.Vector3( 52, 24.0,  18), // Banked high-speed helix peak
+  new THREE.Vector3( 30, 14.0,  42), // Over-water sweeping turn
+  new THREE.Vector3(  2, 22.0,  46), // Bunny airtime hop
+  new THREE.Vector3(-24,  7.5,  56), // Final brake run
+];
+const coasterCurve = new THREE.CatmullRomCurve3(coasterPoints, true, 'catmullrom', 0.45);
+const coasterLen = coasterCurve.getLength();
+
+// Compute smooth banked frames along the closed track
+const TRACK_SAMPLES = 360;
+const trackFrames = [];
+const upWorld = new THREE.Vector3(0, 1, 0);
+for (let i = 0; i < TRACK_SAMPLES; i++) {
+  const u = i / TRACK_SAMPLES;
+  const pos = coasterCurve.getPointAt(u);
+  const tan = coasterCurve.getTangentAt(u).normalize();
+  const uNext = (u + 0.008) % 1;
+  const uPrev = (u - 0.008 + 1) % 1;
+  const tanNext = coasterCurve.getTangentAt(uNext).normalize();
+  const tanPrev = coasterCurve.getTangentAt(uPrev).normalize();
+  // Lateral curvature drives realistic banking!
+  const curv = new THREE.Vector3().subVectors(tanNext, tanPrev);
+  const rawRight = new THREE.Vector3().crossVectors(tan, upWorld);
+  if (rawRight.lengthSq() < 0.0001) rawRight.set(1, 0, 0);
+  rawRight.normalize();
+  const latCurv = curv.dot(rawRight);
+  const bankAngle = THREE.MathUtils.clamp(latCurv * 3.8, -0.78, 0.78);
+  const rawUp = new THREE.Vector3().crossVectors(rawRight, tan).normalize();
+  const up = rawUp.clone().multiplyScalar(Math.cos(bankAngle)).addScaledVector(rawRight, Math.sin(bankAngle)).normalize();
+  const right = new THREE.Vector3().crossVectors(tan, up).normalize();
+  trackFrames.push({ u, pos, tan, up, right });
+}
+
+function sampleTrackFrame(u) {
+  const normU = ((u % 1) + 1) % 1;
+  const fIdx = normU * TRACK_SAMPLES;
+  const i0 = Math.floor(fIdx) % TRACK_SAMPLES;
+  const i1 = (i0 + 1) % TRACK_SAMPLES;
+  const t = fIdx - Math.floor(fIdx);
+  const a = trackFrames[i0], b = trackFrames[i1];
+  const pos = new THREE.Vector3().lerpVectors(a.pos, b.pos, t);
+  const tan = new THREE.Vector3().lerpVectors(a.tan, b.tan, t).normalize();
+  const up  = new THREE.Vector3().lerpVectors(a.up,  b.up,  t).normalize();
+  const right = new THREE.Vector3().crossVectors(tan, up).normalize();
+  return { pos, tan, up, right };
+}
+
+// Build Twin Steel Rails + Spine Tube + Cross-Ties + Vertical Support Pillars
+{
+  const leftPts = [], rightPts = [], spinePts = [];
+  const RAIL_HALF = 0.72;
+  for (let i = 0; i < TRACK_SAMPLES; i++) {
+    const f = trackFrames[i];
+    leftPts.push(f.pos.clone().addScaledVector(f.right, -RAIL_HALF));
+    rightPts.push(f.pos.clone().addScaledVector(f.right, RAIL_HALF));
+    spinePts.push(f.pos.clone().addScaledVector(f.up, -0.58));
+  }
+  const railMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x991b1b, emissiveIntensity: 0.45, roughness: 0.28, metalness: 0.75 });
+  const spineMat = new THREE.MeshStandardMaterial({ color: 0xfb923c, emissive: 0x7c2d12, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0.7 });
+  const leftRail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftPts, true), 340, 0.13, 6, true), railMat);
+  const rightRail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightPts, true), 340, 0.13, 6, true), railMat);
+  const spineTube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spinePts, true), 340, 0.26, 8, true), spineMat);
+  scene.add(leftRail, rightRail, spineTube);
+
+  // Cross-ties (InstancedMesh)
+  const TIE_N = 220;
+  const tieInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(1.65, 0.14, 0.22),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.6 }),
+    TIE_N
+  );
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  for (let i = 0; i < TIE_N; i++) {
+    const f = sampleTrackFrame(i / TIE_N);
+    const basis = new THREE.Matrix4().makeBasis(f.right, f.up, f.tan);
+    q.setFromRotationMatrix(basis);
+    m4.compose(f.pos.clone().addScaledVector(f.up, -0.22), q, new THREE.Vector3(1, 1, 1));
+    tieInst.setMatrixAt(i, m4);
+  }
+  scene.add(tieInst);
+
+  // Support Columns down to ground/lake
+  const PILLAR_N = 44;
+  const pilInst = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.38, 0.52, 1, 8),
+    new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.65 }),
+    PILLAR_N
+  );
+  const dP = new THREE.Object3D();
+  for (let i = 0; i < PILLAR_N; i++) {
+    const f = sampleTrackFrame(i / PILLAR_N);
+    const h = Math.max(1.0, f.pos.y - 0.6);
+    dP.position.set(f.pos.x, h * 0.5, f.pos.z);
+    dP.scale.set(1, h, 1);
+    dP.rotation.set(0, 0, 0);
+    dP.updateMatrix();
+    pilInst.setMatrixAt(i, dP.matrix);
+  }
+  scene.add(pilInst);
+}
+
+// 3-Car Illuminated Dive Coaster Train
+const coasterCars = [];
+const carBodyMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.22, metalness: 0.72, emissive: 0x0369a1, emissiveIntensity: 0.45 });
+const carTrimMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+for (let c = 0; c < 3; c++) {
+  const grp = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.95, 2.7), carBodyMat);
+  body.position.y = 0.62;
+  grp.add(body);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.16, 2.75), carTrimMat);
+  nose.position.y = 0.45;
+  grp.add(nose);
+  // Front windshield bar on lead car
+  if (c === 0) {
+    const bar = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 6, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.8, roughness: 0.2 }));
+    bar.position.set(0, 1.05, 1.15);
+    grp.add(bar);
+  }
+  scene.add(grp);
+  coasterCars.push(grp);
+}
+
+let coasterS = 0.0;        // Distance along track (m)
+let coasterV = 9.0;        // Speed (m/s)
+let coasterHoldTimer = 0;  // 90-degree cliffhanger pause timer
+let coasterHeldThisLap = false;
+let coasterPhaseTxt = '链条牵引爬升中...';
+let coasterG = 1.0;
+
+function updateCoaster(dt) {
+  const u = (coasterS / coasterLen) % 1;
+  const f = sampleTrackFrame(u);
+
+  // Lift hill zone: u in [0.06, 0.34]
+  if (u > 0.05 && u < 0.335) {
+    coasterV = THREE.MathUtils.lerp(coasterV, 8.2, dt * 3.0);
+    coasterPhaseTxt = '⛓️ 链条牵引爬升中 (56m)';
+    coasterG = 1.02;
+    coasterHeldThisLap = false;
+  }
+  // Dramatic 2.2s cliffhanger holding brake right before the 90-degree plunge!
+  else if (u >= 0.335 && u < 0.365 && !coasterHeldThisLap) {
+    coasterHoldTimer += dt;
+    coasterV = 0.25;
+    coasterPhaseTxt = `😱 90° 垂直悬停蓄力 (${Math.max(0, 2.2 - coasterHoldTimer).toFixed(1)}s)...`;
+    coasterG = 0.85;
+    if (coasterHoldTimer >= 2.2) {
+      coasterHeldThisLap = true;
+      coasterHoldTimer = 0;
+      coasterV = 10.5;
+    }
+  } else {
+    // True Conservation of Energy physics: v = sqrt(v0^2 + 2 * g * deltaH)
+    const hMax = 56.5;
+    const targetV = Math.sqrt(Math.max(85.0, 2 * 9.81 * Math.max(0, hMax - f.pos.y) * 0.92 + 64.0));
+    // Smooth brake run near station (u > 0.90)
+    if (u > 0.90 || u < 0.05) {
+      coasterV = THREE.MathUtils.lerp(coasterV, 9.0, dt * 2.4);
+      coasterPhaseTxt = '🛑 磁力缓速进站';
+      coasterG = 0.95;
+    } else {
+      coasterV = THREE.MathUtils.lerp(coasterV, targetV, dt * 4.5);
+      coasterPhaseTxt = f.tan.y < -0.35 ? '🔥 90° 垂直俯冲失重！' : (f.pos.y < 14 ? '⚡ 贴湖高速过弯！' : '🚀 飞跃失重抛物线！');
+      coasterG = THREE.MathUtils.clamp(1.0 + (coasterV * coasterV) / 380.0 - f.tan.y * 0.85, 0.25, 3.8);
+    }
+  }
+
+  coasterS = (coasterS + coasterV * dt) % coasterLen;
+
+  // Place all 3 articulated cars smoothly along the track
+  const basis = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  for (let c = 0; c < coasterCars.length; c++) {
+    const sc = (coasterS - c * 3.15 + coasterLen) % coasterLen;
+    const fc = sampleTrackFrame(sc / coasterLen);
+    coasterCars[c].position.copy(fc.pos);
+    const leftVec = new THREE.Vector3().crossVectors(fc.up, fc.tan).normalize(); // Right-handed basis: X=left, Y=up, Z=forward (det=+1!)
+    basis.makeBasis(leftVec, fc.up, fc.tan);
+    q.setFromRotationMatrix(basis);
+    coasterCars[c].quaternion.copy(q);
+  }
+}
+
+// ============================================================================
+// 5. RIDE #2 — 天地双雄 DROP TOWER (65m Twin Steel Towers + Freefall Physics!)
+// ============================================================================
+const dropGroup = new THREE.Group();
+dropGroup.position.set(56, 0, -48);
+scene.add(dropGroup);
+
+const towerMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.78 });
+const towerLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+[-4.2, 4.2].forEach((ox) => {
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(2.6, 66, 2.6), towerMat);
+  mast.position.set(ox, 33, 0);
+  dropGroup.add(mast);
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 65, 2.75), towerLedMat);
+  strip.position.set(ox, 33, 0);
+  dropGroup.add(strip);
+});
+const topBridge = new THREE.Mesh(new THREE.BoxGeometry(12.5, 2.4, 3.6), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.65, metalness: 0.6, roughness: 0.3 }));
+topBridge.position.set(0, 66.5, 0);
+dropGroup.add(topBridge);
+
+const dropCar = new THREE.Group();
+dropCar.position.set(-4.2, 4, 0);
+dropCar.add(new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.55, 10, 24).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.5, metalness: 0.5, roughness: 0.3 })));
+dropCar.add(new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.12, 8, 24).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfde047 })));
+dropGroup.add(dropCar);
+
+const dropCar2 = dropCar.clone();
+dropCar2.position.set(4.2, 32, 0);
+dropGroup.add(dropCar2);
+
+let dropY = 3.5, dropV = 0, dropState = 'climb', dropTimer = 0, dropPhaseTxt = '🚀 缓缓攀升至 60m 高空...';
+function updateDropTower(dt) {
+  if (dropState === 'climb') {
+    dropV = 6.8;
+    dropY += dropV * dt;
+    dropPhaseTxt = '⬆️ 缓缓攀升至 60m 高空...';
+    if (dropY >= 60.0) { dropY = 60.0; dropV = 0; dropState = 'hold'; dropTimer = 0; }
+  } else if (dropState === 'hold') {
+    dropTimer += dt;
+    dropPhaseTxt = `😱 60m 高空悬停 (${Math.max(0, 2.4 - dropTimer).toFixed(1)}s)...`;
+    if (dropTimer >= 2.4) { dropState = 'fall'; dropV = 0; }
+  } else if (dropState === 'fall') {
+    dropV -= 14.5 * dt; // Exhilarating high-G drop!
+    dropY += dropV * dt;
+    dropPhaseTxt = '⚡ 自由落体极速失重！';
+    if (dropY <= 14.0) dropState = 'brake';
+  } else if (dropState === 'brake') {
+    dropV = THREE.MathUtils.lerp(dropV, -1.5, dt * 5.2);
+    dropY += dropV * dt;
+    dropPhaseTxt = '🧲 电磁涡流柔和减速';
+    if (dropY <= 3.5) { dropY = 3.5; dropV = 0; dropState = 'rest'; dropTimer = 0; }
+  } else {
+    dropTimer += dt;
+    dropPhaseTxt = '✅ 准备下一轮弹射...';
+    if (dropTimer >= 2.0) dropState = 'climb';
+  }
+  dropCar.position.y = dropY;
+  // Twin tower runs opposite phase
+  dropCar2.position.y = 3.5 + (60.0 - dropY);
+}
+
+// ============================================================================
+// 6. RIDE #3 — 佘山摩天轮 FERRIS WHEEL (55m, 18 Upright Counter-Rotating Cabins!)
+// ============================================================================
+const ferrisGroup = new THREE.Group();
+ferrisGroup.position.set(-18, 0, -82);
+ferrisGroup.rotation.y = 0.18;
+scene.add(ferrisGroup);
+
+const FW_R = 25.0, FW_CY = 30.0;
+const fwLegMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.72 });
+[-1, 1].forEach(side => {
+  [-1, 1].forEach(zSide => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.65, 32, 8), fwLegMat);
+    leg.position.set(side * 6.5, 15, zSide * 4.2);
+    leg.rotation.z = side * 0.21;
+    ferrisGroup.add(leg);
+  });
+});
+
+const ferrisWheel = new THREE.Group();
+ferrisWheel.position.set(0, FW_CY, 0);
+ferrisGroup.add(ferrisWheel);
+
+const fwRimMat = new THREE.MeshBasicMaterial({ color: 0xf472b6 });
+[-2.2, 2.2].forEach(z => {
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(FW_R, 0.35, 10, 64), fwRimMat);
+  rim.position.z = z;
+  ferrisWheel.add(rim);
+  const innerRim = new THREE.Mesh(new THREE.TorusGeometry(FW_R * 0.62, 0.18, 8, 48), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+  innerRim.position.z = z;
+  ferrisWheel.add(innerRim);
+});
+
+const ferrisCabins = [];
+const FW_CABINS = 18;
+for (let i = 0; i < FW_CABINS; i++) {
+  const ang = (i / FW_CABINS) * Math.PI * 2;
+  // Spoke
+  const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, FW_R * 2, 6), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+  spoke.rotation.z = ang;
+  ferrisWheel.add(spoke);
+
+  // Counter-rotating Cabin
+  const cab = new THREE.Group();
+  cab.position.set(Math.cos(ang) * FW_R, Math.sin(ang) * FW_R, 0);
+  const shell = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 2.4, 3.2),
+    new THREE.MeshPhysicalMaterial({ color: 0x1e293b, emissive: i % 2 === 0 ? 0xf59e0b : 0x38bdf8, emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.78 })
+  );
+  shell.position.y = -1.4;
+  cab.add(shell);
+  ferrisWheel.add(cab);
+  ferrisCabins.push(cab);
+}
+
+// ============================================================================
+// 7. RIDE #4 — 太阳神大摆锤 GIANT PENDULUM (Harmonic Swing + Spinning Ring!)
+// ============================================================================
+const pendGroup = new THREE.Group();
+pendGroup.position.set(58, 0, 32);
+pendGroup.rotation.y = -0.65;
+scene.add(pendGroup);
+
+const pFrameMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.32, metalness: 0.7 });
+[-1, 1].forEach(s => {
+  [-1, 1].forEach(z => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, 36, 8), pFrameMat);
+    leg.position.set(s * 7.5, 16.5, z * 5.2);
+    leg.rotation.z = s * 0.22;
+    leg.rotation.x = -z * 0.15;
+    pendGroup.add(leg);
+  });
+});
+
+const pendArm = new THREE.Group();
+pendArm.position.set(0, 32.5, 0);
+pendGroup.add(pendArm);
+const armRod = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 26, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.8, roughness: 0.25 }));
+armRod.position.y = -13;
+pendArm.add(armRod);
+
+const pendRing = new THREE.Group();
+pendRing.position.y = -26;
+pendArm.add(pendRing);
+pendRing.add(new THREE.Mesh(new THREE.TorusGeometry(5.6, 0.75, 12, 32).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.8, metalness: 0.5, roughness: 0.25 })));
+pendRing.add(new THREE.Mesh(new THREE.TorusGeometry(6.2, 0.16, 8, 32).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfef08a })));
+
+// ============================================================================
+// 8. RIDE #5 — 皇家旋转木马 CAROUSEL (Lakeside Plaza!)
+// ============================================================================
+const carouGroup = new THREE.Group();
+carouGroup.position.set(-48, 0, 44);
+scene.add(carouGroup);
+
+const carouBase = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 10.2, 1.0, 32), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.4, metalness: 0.3 }));
+carouBase.position.y = 0.5;
+carouGroup.add(carouBase);
+
+const carouSpin = new THREE.Group();
+carouGroup.add(carouSpin);
+
+const carouRoof = new THREE.Mesh(new THREE.ConeGeometry(10.4, 4.6, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.55, roughness: 0.35 }));
+carouRoof.position.y = 8.4;
+carouSpin.add(carouRoof);
+const carouRim = new THREE.Mesh(new THREE.TorusGeometry(9.8, 0.22, 8, 48), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+carouRim.rotation.x = Math.PI / 2;
+carouRim.position.y = 6.2;
+carouSpin.add(carouRim);
+
+const carouHorses = [];
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2;
+  const r = i % 2 === 0 ? 7.2 : 4.8;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 5.8, 6), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+  pole.position.set(Math.cos(a) * r, 3.6, Math.sin(a) * r);
+  carouSpin.add(pole);
+
+  const horse = new THREE.Mesh(
+    new THREE.BoxGeometry(0.65, 0.9, 1.85),
+    new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xfef3c7 : 0xfbcfe8, emissive: 0x78350f, emissiveIntensity: 0.25, roughness: 0.3 })
+  );
+  horse.position.set(Math.cos(a) * r, 2.3, Math.sin(a) * r);
+  horse.rotation.y = -a;
+  carouSpin.add(horse);
+  carouHorses.push({ mesh: horse, phase: i * 0.9 });
+}
+
+// ============================================================================
+// 9. GPU PARTICLE FIREWORKS ENGINE (Fibonacci Spherical Bursts + Gravity + Drag!)
+// ============================================================================
+const MAX_FW_PARTICLES = 3600;
+const fwPos = new Float32Array(MAX_FW_PARTICLES * 3);
+const fwCol = new Float32Array(MAX_FW_PARTICLES * 3);
+const fwVel = new Float32Array(MAX_FW_PARTICLES * 3);
+const fwLife = new Float32Array(MAX_FW_PARTICLES);
+const fwMaxLife = new Float32Array(MAX_FW_PARTICLES);
+let fwCursor = 0;
+
+const fwGeo = new THREE.BufferGeometry();
+fwGeo.setAttribute('position', new THREE.BufferAttribute(fwPos, 3));
+fwGeo.setAttribute('color', new THREE.BufferAttribute(fwCol, 3));
+const fwSpriteTex = (() => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+  g.addColorStop(0.35, 'rgba(255,255,255,0.85)');
+  g.addColorStop(0.75, 'rgba(255,255,255,0.18)');
+  g.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+const fwMat = new THREE.PointsMaterial({
+  size: 2.6, map: fwSpriteTex, vertexColors: true, transparent: true, opacity: 0.96,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+});
+const fwPoints = new THREE.Points(fwGeo, fwMat);
+fwPoints.frustumCulled = false;
+scene.add(fwPoints);
+
+const FW_PALETTES = [
+  [0xfef08a, 0xf59e0b, 0xef4444], // Imperial Gold & Red
+  [0x7dd3fc, 0x38bdf8, 0xc084fc], // Cyber Cyan & Violet
+  [0xf9a8d4, 0xf43f5e, 0xfde68a], // Rose Blossom
+  [0x6ee7b7, 0x34d399, 0x60a5fa], // Emerald Aurora
+];
+const activeRockets = [];
+
+function spawnFireworkRocket(originX = (Math.random() - 0.5) * 28, originZ = (Math.random() - 0.5) * 28) {
+  const pal = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+  activeRockets.push({
+    x: originX, y: 1.5, z: originZ,
+    vx: (Math.random() - 0.5) * 5.0,
+    vy: 36 + Math.random() * 14,
+    vz: (Math.random() - 0.5) * 5.0,
+    targetY: 52 + Math.random() * 26,
+    pal,
+  });
+}
+
+function burstFirework(x, y, z, pal) {
+  playFireworkBoom();
+  const count = 150;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  const c1 = new THREE.Color(pal[0]), c2 = new THREE.Color(pal[1]), c3 = new THREE.Color(pal[2]);
+  for (let i = 0; i < count; i++) {
+    const idx = fwCursor++ % MAX_FW_PARTICLES;
+    const ny = 1 - (i / (count - 1)) * 2;
+    const rad = Math.sqrt(Math.max(0, 1 - ny * ny));
+    const theta = goldenAngle * i;
+    const spd = 16 + Math.random() * 14;
+    fwPos[idx * 3]     = x;
+    fwPos[idx * 3 + 1] = y;
+    fwPos[idx * 3 + 2] = z;
+    fwVel[idx * 3]     = Math.cos(theta) * rad * spd;
+    fwVel[idx * 3 + 1] = ny * spd;
+    fwVel[idx * 3 + 2] = Math.sin(theta) * rad * spd;
+    const cc = i % 3 === 0 ? c1 : (i % 3 === 1 ? c2 : c3);
+    fwCol[idx * 3]     = cc.r;
+    fwCol[idx * 3 + 1] = cc.g;
+    fwCol[idx * 3 + 2] = cc.b;
+    fwMaxLife[idx] = 1.6 + Math.random() * 0.9;
+    fwLife[idx]    = fwMaxLife[idx];
+  }
+}
+
+let fireworksAuto = true;
+let fwTimer = 0.8;
+
+function updateFireworks(dt) {
+  if (fireworksAuto) {
+    fwTimer -= dt;
+    if (fwTimer <= 0) {
+      spawnFireworkRocket();
+      fwTimer = 1.1 + Math.random() * 1.4;
+    }
+  }
+  for (let i = activeRockets.length - 1; i >= 0; i--) {
+    const rk = activeRockets[i];
+    rk.x += rk.vx * dt;
+    rk.y += rk.vy * dt;
+    rk.z += rk.vz * dt;
+    rk.vy -= 9.2 * dt;
+    // Rocket rising spark trail
+    const idx = fwCursor++ % MAX_FW_PARTICLES;
+    fwPos[idx * 3] = rk.x; fwPos[idx * 3 + 1] = rk.y; fwPos[idx * 3 + 2] = rk.z;
+    fwVel[idx * 3] = (Math.random() - 0.5) * 1.5; fwVel[idx * 3 + 1] = -3.0; fwVel[idx * 3 + 2] = (Math.random() - 0.5) * 1.5;
+    fwCol[idx * 3] = 1.0; fwCol[idx * 3 + 1] = 0.88; fwCol[idx * 3 + 2] = 0.55;
+    fwMaxLife[idx] = 0.35; fwLife[idx] = 0.35;
+
+    if (rk.vy <= 2.0 || rk.y >= rk.targetY) {
+      burstFirework(rk.x, rk.y, rk.z, rk.pal);
+      activeRockets.splice(i, 1);
+    }
+  }
+
+  const drag = Math.exp(-1.55 * dt);
+  for (let i = 0; i < MAX_FW_PARTICLES; i++) {
+    if (fwLife[i] <= 0) {
+      fwPos[i * 3 + 1] = -999;
+      continue;
+    }
+    fwLife[i] -= dt;
+    const p3 = i * 3;
+    fwVel[p3]     *= drag;
+    fwVel[p3 + 1]  = fwVel[p3 + 1] * drag - 6.8 * dt;
+    fwVel[p3 + 2] *= drag;
+    fwPos[p3]     += fwVel[p3] * dt;
+    fwPos[p3 + 1] += fwVel[p3 + 1] * dt;
+    fwPos[p3 + 2] += fwVel[p3 + 2] * dt;
+    const fade = Math.max(0, fwLife[i] / fwMaxLife[i]);
+    fwCol[p3]     *= (0.985 + 0.015 * fade);
+    fwCol[p3 + 1] *= (0.980 + 0.020 * fade);
+    fwCol[p3 + 2] *= (0.975 + 0.025 * fade);
+  }
+  fwGeo.attributes.position.needsUpdate = true;
+  fwGeo.attributes.color.needsUpdate = true;
+}
+
+// ============================================================================
+// 10. PROCEDURAL WEB AUDIO SFX (Firework Boom + Coaster Wind Rush!)
+// ============================================================================
+let sfxOn = false;
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playFireworkBoom() {
+  if (!sfxOn || !audioCtx) return;
+  try {
+    const now = audioCtx.currentTime;
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.45, audioCtx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.11));
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.setValueAtTime(420, now); flt.frequency.exponentialRampToValueAtTime(90, now + 0.42);
+    const gn = audioCtx.createGain(); gn.gain.setValueAtTime(0.22, now); gn.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+    src.connect(flt).connect(gn).connect(audioCtx.destination);
+    src.start(now);
+  } catch (_) {}
+}
+
+// ============================================================================
+// 11. CAMERA MODES, WALKING CONTROLLER & DAY/SUNSET/NIGHT PRESETS
+// ============================================================================
+let activeMode = 'overview';
+const walkPos = new THREE.Vector3(0, 1.75, 48);
+let walkYaw = Math.PI, walkPitch = 0.06;
+let lookYawOff = 0, lookPitchOff = 0;
+let dragging = false, lastX = 0, lastY = 0;
+const keys = {};
+
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'KeyH') document.body.classList.toggle('clean-ui');
+  if (e.code === 'Space') {
+    e.preventDefault();
+    for (let k = 0; k < 3; k++) spawnFireworkRocket();
+  }
+});
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  if (activeMode !== 'overview') { dragging = true; lastX = e.clientX; lastY = e.clientY; }
+});
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  if (!dragging || activeMode === 'overview') return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  if (activeMode === 'walk') {
+    walkYaw -= dx * 0.004;
+    walkPitch = THREE.MathUtils.clamp(walkPitch - dy * 0.003, -0.6, 0.85);
+  } else {
+    lookYawOff = THREE.MathUtils.clamp(lookYawOff - dx * 0.004, -1.6, 1.6);
+    lookPitchOff = THREE.MathUtils.clamp(lookPitchOff - dy * 0.003, -0.7, 0.7);
+  }
+});
+
+const MODE_LABELS = {
+  overview: '全景航拍', walk: '环湖漫步', coaster: '绝顶雄风',
+  droptower: '天地双雄', ferris: '摩天轮', pendulum: '大摆锤', carousel: '旋转木马',
+};
+function setMode(m) {
+  activeMode = m;
+  lookYawOff = 0; lookPitchOff = 0;
+  controls.enabled = (m === 'overview');
+  controls.autoRotate = (m === 'overview');
+  document.querySelectorAll('.ride-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  document.getElementById('mode-badge').textContent = MODE_LABELS[m] || m;
+  const hud = document.getElementById('ride-hud');
+  hud.classList.toggle('hidden', m === 'overview' || m === 'walk');
+  if (m === 'overview') {
+    camera.position.set(112, 54, 128);
+    controls.target.set(0, 16, 0);
+    controls.update();
+  }
+}
+
+function setTimeOfDay(tod) {
+  document.querySelectorAll('[data-tod]').forEach(b => b.classList.toggle('active', b.dataset.tod === tod));
+  const lbl = document.getElementById('tod-lbl');
+  if (tod === 'day') {
+    lbl.textContent = '晴朗日场';
+    skyUniforms.uTop.value.setHex(0x1d6fd6);
+    skyUniforms.uMid.value.setHex(0x6bb0f0);
+    skyUniforms.uHoriz.value.setHex(0xcbe2fa);
+    skyUniforms.uStars.value = 0.0;
+    scene.fog.color.setHex(0x9ec4eb);
+    scene.fog.density = 0.0014;
+    sunLight.intensity = 2.6; sunLight.color.setHex(0xfff7e6);
+    hemiLight.intensity = 1.25; hemiLight.color.setHex(0xb3d8ff);
+    bloomPass.strength = 0.16;
+    lakeUniforms.uDeep.value.setHex(0x165b8c);
+    lakeUniforms.uGlow.value.setHex(0x62b4e6);
+  } else if (tod === 'sunset') {
+    lbl.textContent = '黄金晚霞';
+    skyUniforms.uTop.value.setHex(0x1b2654);
+    skyUniforms.uMid.value.setHex(0x883c54);
+    skyUniforms.uHoriz.value.setHex(0xf28b44);
+    skyUniforms.uStars.value = 0.35;
+    scene.fog.color.setHex(0x523142);
+    scene.fog.density = 0.0018;
+    sunLight.intensity = 2.0; sunLight.color.setHex(0xff8c48);
+    hemiLight.intensity = 0.92; hemiLight.color.setHex(0xffb085);
+    bloomPass.strength = 0.42;
+    lakeUniforms.uDeep.value.setHex(0x1a152e);
+    lakeUniforms.uGlow.value.setHex(0xe87a42);
+  } else {
+    lbl.textContent = '璀璨夜场';
+    skyUniforms.uTop.value.setHex(0x040814);
+    skyUniforms.uMid.value.setHex(0x0d1b38);
+    skyUniforms.uHoriz.value.setHex(0x1b2b4a);
+    skyUniforms.uStars.value = 1.0;
+    scene.fog.color.setHex(0x070d1e);
+    scene.fog.density = 0.0022;
+    sunLight.intensity = 0.65; sunLight.color.setHex(0x8bb4f8);
+    hemiLight.intensity = 0.72; hemiLight.color.setHex(0x4c78c8);
+    bloomPass.strength = 0.58;
+    lakeUniforms.uDeep.value.setHex(0x051126);
+    lakeUniforms.uGlow.value.setHex(0x2892d7);
+  }
+}
+
+// UI Bindings
+document.querySelectorAll('.ride-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-tod]').forEach(b => b.addEventListener('click', () => setTimeOfDay(b.dataset.tod)));
+document.getElementById('btn-intro-coaster').addEventListener('click', () => {
+  document.getElementById('intro').classList.add('gone');
+  setMode('coaster');
+});
+document.getElementById('btn-intro-overview').addEventListener('click', () => {
+  document.getElementById('intro').classList.add('gone');
+  setMode('overview');
+});
+document.getElementById('btn-fw-auto').addEventListener('click', (e) => {
+  fireworksAuto = !fireworksAuto;
+  e.currentTarget.classList.toggle('active', fireworksAuto);
+  e.currentTarget.textContent = fireworksAuto ? '🎆 烟花秀: 开' : '🎆 烟花秀: 关';
+});
+document.getElementById('btn-fw-burst').addEventListener('click', () => {
+  for (let k = 0; k < 5; k++) setTimeout(() => spawnFireworkRocket(), k * 140);
+});
+document.getElementById('btn-sfx-toggle').addEventListener('click', (e) => {
+  sfxOn = !sfxOn;
+  if (sfxOn) ensureAudio();
+  e.currentTarget.classList.toggle('active', sfxOn);
+  e.currentTarget.textContent = sfxOn ? '🔊 音效: 开' : '🔊 音效: 关';
+});
+document.getElementById('btn-clean-ui').addEventListener('click', () => document.body.classList.add('clean-ui'));
+document.getElementById('btn-restore-ui').addEventListener('click', () => document.body.classList.remove('clean-ui'));
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================================
+// 12. MAIN ANIMATION LOOP
+// ============================================================================
+const clock = new THREE.Clock();
+let elapsed = 0;
+const tmpPos = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpEul = new THREE.Euler();
+
+const teleTitle = document.getElementById('tele-title');
+const teleSpeed = document.getElementById('tele-speed');
+const teleAlt   = document.getElementById('tele-alt');
+const teleG     = document.getElementById('tele-g');
+const telePhase = document.getElementById('tele-phase');
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  elapsed += dt;
+  skyUniforms.uTime.value = elapsed;
+  lakeUniforms.uTime.value = elapsed;
+
+  // Update all 5 rides + GPU fireworks
+  updateCoaster(dt);
+  updateDropTower(dt);
+
+  // Ferris wheel rotation + strictly upright cabins
+  ferrisWheel.rotation.z = elapsed * 0.14;
+  for (const cab of ferrisCabins) cab.rotation.z = -ferrisWheel.rotation.z;
+
+  // Giant pendulum harmonic swing (+-100 deg!) + spinning neon gondola
+  const pendAngle = 1.72 * Math.sin(elapsed * 0.85);
+  pendArm.rotation.z = pendAngle;
+  pendRing.rotation.y += dt * 1.45;
+
+  // Carousel spin + bobbing horses
+  carouSpin.rotation.y += dt * 0.42;
+  for (const h of carouHorses) h.mesh.position.y = 2.25 + Math.sin(elapsed * 2.6 + h.phase) * 0.45;
+
+  updateFireworks(dt);
+
+  // Camera Mode Execution
+  if (activeMode === 'overview') {
+    controls.update();
+  } else if (activeMode === 'walk') {
+    const spd = (keys['ShiftLeft'] || keys['KeyR'] ? 14.0 : 7.5) * dt;
+    const fwd = new THREE.Vector3(-Math.sin(walkYaw), 0, -Math.cos(walkYaw));
+    const right = new THREE.Vector3(Math.cos(walkYaw), 0, -Math.sin(walkYaw));
+    if (keys['KeyW'] || keys['ArrowUp'])    walkPos.addScaledVector(fwd, spd);
+    if (keys['KeyS'] || keys['ArrowDown'])  walkPos.addScaledVector(fwd, -spd);
+    if (keys['KeyD'] || keys['ArrowRight']) walkPos.addScaledVector(right, spd);
+    if (keys['KeyA'] || keys['ArrowLeft'])  walkPos.addScaledVector(right, -spd);
+    // Keep outside Center Lake & inside park boundary
+    const r = Math.hypot(walkPos.x, walkPos.z);
+    if (r < 36.2) { walkPos.x = (walkPos.x / (r || 1)) * 36.2; walkPos.z = (walkPos.z / (r || 1)) * 36.2; }
+    if (r > 118)  { walkPos.x = (walkPos.x / r) * 118; walkPos.z = (walkPos.z / r) * 118; }
+    camera.position.copy(walkPos);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(walkPitch, walkYaw, 0);
+  } else if (activeMode === 'coaster') {
+    const lead = coasterCars[0];
+    lead.updateMatrixWorld(true);
+    tmpPos.set(0, 1.85, 0.95).applyMatrix4(lead.matrixWorld);
+    camera.position.copy(tmpPos);
+    const lookM = new THREE.Matrix4().makeRotationY(Math.PI); // Camera -Z points along car +Z (track forward!)
+    tmpQ.copy(lead.quaternion).multiply(new THREE.Quaternion().setFromRotationMatrix(lookM));
+    tmpQ.multiply(new THREE.Quaternion().setFromEuler(tmpEul.set(lookPitchOff, lookYawOff, 0, 'YXZ')));
+    camera.quaternion.copy(tmpQ);
+    teleTitle.textContent = '🎢 绝顶雄风 · 第一排 POV';
+    teleSpeed.innerHTML = `${Math.round(coasterV * 3.6)}<span>km/h</span>`;
+    teleAlt.innerHTML = `${lead.position.y.toFixed(1)}<span>m</span>`;
+    teleG.innerHTML = `${coasterG.toFixed(1)}<span>G</span>`;
+    telePhase.textContent = coasterPhaseTxt;
+  } else if (activeMode === 'droptower') {
+    dropCar.updateMatrixWorld(true);
+    tmpPos.set(0, 1.1, 3.1).applyMatrix4(dropCar.matrixWorld);
+    camera.position.copy(tmpPos);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(lookPitchOff - 0.14, lookYawOff + 0.35, 0);
+    teleTitle.textContent = '🚀 天地双雄 · 跳楼机 POV';
+    teleSpeed.innerHTML = `${Math.round(Math.abs(dropV) * 3.6)}<span>km/h</span>`;
+    teleAlt.innerHTML = `${dropY.toFixed(1)}<span>m</span>`;
+    teleG.innerHTML = `${(dropState === 'fall' ? 0.1 : (dropState === 'brake' ? 2.6 : 1.0)).toFixed(1)}<span>G</span>`;
+    telePhase.textContent = dropPhaseTxt;
+  } else if (activeMode === 'ferris') {
+    const cab = ferrisCabins[0];
+    cab.updateMatrixWorld(true);
+    tmpPos.set(0, -1.2, 0).applyMatrix4(cab.matrixWorld);
+    camera.position.copy(tmpPos);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(lookPitchOff - 0.12, lookYawOff - 0.95, 0);
+    teleTitle.textContent = '🎡 佘山摩天轮 · 观景轿厢';
+    teleSpeed.innerHTML = `12<span>km/h</span>`;
+    teleAlt.innerHTML = `${tmpPos.y.toFixed(1)}<span>m</span>`;
+    teleG.innerHTML = `1.0<span>G</span>`;
+    telePhase.textContent = '✨ 俯瞰中心湖烟花与全园夜景';
+  } else if (activeMode === 'pendulum') {
+    pendRing.updateMatrixWorld(true);
+    tmpPos.set(5.4, 0.9, 0).applyMatrix4(pendRing.matrixWorld);
+    camera.position.copy(tmpPos);
+    camera.lookAt(0, 18, 0);
+    const omega = 1.72 * 0.85 * Math.cos(elapsed * 0.85);
+    teleTitle.textContent = '⚓ 太阳神大摆锤 · 失重座舱';
+    teleSpeed.innerHTML = `${Math.round(Math.abs(omega) * 26 * 3.6)}<span>km/h</span>`;
+    teleAlt.innerHTML = `${tmpPos.y.toFixed(1)}<span>m</span>`;
+    teleG.innerHTML = `${(1.0 + Math.abs(omega) * 1.4).toFixed(1)}<span>G</span>`;
+    telePhase.textContent = Math.abs(pendAngle) > 1.35 ? '😱 100° 顶点失重悬空！' : '🌪️ 360° 旋转极速摆荡！';
+  } else if (activeMode === 'carousel') {
+    const h = carouHorses[0].mesh;
+    h.updateMatrixWorld(true);
+    tmpPos.set(0, 1.35, 0).applyMatrix4(h.matrixWorld);
+    camera.position.copy(tmpPos);
+    camera.lookAt(0, 18, 0);
+    teleTitle.textContent = '🎠 皇家旋转木马 · 湖畔夜游';
+    teleSpeed.innerHTML = `11<span>km/h</span>`;
+    teleAlt.innerHTML = `${tmpPos.y.toFixed(1)}<span>m</span>`;
+    teleG.innerHTML = `1.0<span>G</span>`;
+    telePhase.textContent = '🎵 伴随中心湖烟花浪漫旋转';
+  }
+
+  composer.render();
+}
+animate();
+</script>
+</body>
+</html>

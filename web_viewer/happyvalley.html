@@ -181,7 +181,7 @@
 <div class="hud-top">
   <div class="brand-card">
     <div class="brand-eyebrow">SHESHAN · HAPPY VALLEY 1:1</div>
-    <h1>上海欢乐谷实景 · 阶段一</h1>
+    <h1>上海欢乐谷实景 · 佘山全景</h1>
   </div>
   <div class="top-actions">
     <a class="pill-btn" href="./fast">🏙️ 返回陆家嘴</a>
@@ -297,25 +297,211 @@ const skyMat = new THREE.ShaderMaterial({
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(5200, 32, 18), skyMat));
 
 // ============================================================================
-// 2. LOAD 1:1 BLENDER DRACO GLB (111 KB!) + REAL WGS-84 TRACKS & LANDMARKS
+// 2. INFINITE SEAMLESS SHANGHAI PLAIN HORIZON + 1:1 BLENDER DRACO GLB + FOREST & CITY RING!
 // ============================================================================
+// Seamless 22km Horizon Ground Skirt (ZERO floating square edge — blends invisibly with HV_TerrainBase!)
+const horizonGroundTex = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#334d39'; ctx.fillRect(0, 0, 512, 512);
+  // Subtle Songjiang suburban farmland / road grid / greenery patches
+  for (let i = 0; i < 420; i++) {
+    const x = (i * 97) % 512, y = (i * 173) % 512;
+    const w = 18 + (i % 5) * 14, h = 14 + ((i * 3) % 5) * 12;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(66,94,64,0.38)' : (i % 3 === 1 ? 'rgba(42,60,48,0.42)' : 'rgba(84,96,88,0.22)');
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.strokeStyle = 'rgba(130,145,140,0.16)'; ctx.lineWidth = 2;
+  for (let g = 0; g < 512; g += 64) {
+    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(512, g); ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(36, 36);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const horizonSkirtMat = new THREE.MeshStandardMaterial({
+  color: 0xffffff, map: horizonGroundTex, roughness: 0.96, metalness: 0.0,
+});
+const horizonSkirt = new THREE.Mesh(new THREE.CircleGeometry(12500, 72).rotateX(-Math.PI / 2), horizonSkirtMat);
+horizonSkirt.position.y = -0.35;
+scene.add(horizonSkirt);
+
+// Animated Reflective Water Shader for Center Lake, Moon Lake & Jiangnan Canals!
+const waterUniforms = {
+  uTime: { value: 0 },
+  uDeep: { value: new THREE.Color(0x145382) },
+  uSky:  { value: new THREE.Color(0x7cc0ee) },
+};
+const hvWaterMat = new THREE.ShaderMaterial({
+  uniforms: waterUniforms, side: THREE.DoubleSide,
+  vertexShader: `varying vec3 vWPos; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWPos=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `
+    uniform float uTime; uniform vec3 uDeep, uSky; varying vec3 vWPos;
+    void main(){
+      float w1 = sin(vWPos.x * 0.09 + uTime * 1.35) * cos(vWPos.z * 0.08 - uTime * 1.05);
+      float w2 = sin((vWPos.x + vWPos.z) * 0.16 - uTime * 1.9) * 0.5;
+      float sp = smoothstep(0.45, 0.96, 0.52 + 0.32 * w1 + 0.22 * w2);
+      vec3 c = mix(uDeep, uSky, 0.28 + sp * 0.34);
+      gl_FragColor = vec4(c, 1.0);
+    }
+  `,
+});
+
+// Shared 24H City Window Emissive Texture (reuses Lujiazui's crisp facade_city_osm_emissive.png!)
+const texLoader = new THREE.TextureLoader();
+const cityWinTex = texLoader.load('./tex/facade_city_osm_emissive.png?v=3');
+cityWinTex.wrapS = cityWinTex.wrapT = THREE.RepeatWrapping;
+cityWinTex.colorSpace = THREE.SRGBColorSpace;
+
+const surrTowerMat = new THREE.MeshStandardMaterial({
+  color: 0xc2cbd6, roughness: 0.72, metalness: 0.12,
+  emissive: 0xffc472, emissiveMap: cityWinTex, emissiveIntensity: 0.0,
+});
+const surrVillaMat = new THREE.MeshStandardMaterial({
+  color: 0xdcc6a8, roughness: 0.78, metalness: 0.05,
+  emissive: 0xffca7a, emissiveMap: cityWinTex, emissiveIntensity: 0.0,
+});
+const parkGlowMats = [];
+
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
 dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
 gltfLoader.setDRACOLoader(dracoLoader);
 
-gltfLoader.load('./happyvalley_1to1_draco.glb?v=1', (gltf) => {
+gltfLoader.load('./happyvalley_1to1_draco.glb?v=2', (gltf) => {
   const root = gltf.scene;
   root.traverse((obj) => {
     if (!obj.isMesh || !obj.material) return;
     obj.material.side = THREE.DoubleSide;
-    if (obj.name.includes('LakesWater') || obj.name.includes('RiverCanals')) {
-      obj.material.roughness = 0.14;
-      obj.material.metalness = 0.25;
+    if (obj.name.includes('LakesWater') || obj.name.includes('RiverCanals') || obj.name.includes('Canyon')) {
+      obj.material = hvWaterMat;
+    } else if (obj.name.includes('TerrainBase')) {
+      obj.material.color.setHex(0x3a5841);
+      obj.material.roughness = 0.96;
+    } else if (obj.name.includes('ParkBldgWalls') || obj.name.includes('OuterBuildings')) {
+      obj.material.emissive = new THREE.Color(0xffca7c);
+      obj.material.emissiveMap = cityWinTex;
+      obj.material.emissiveIntensity = 0.0;
+      parkGlowMats.push(obj.material);
+    } else if (obj.name.includes('OceanDome') || obj.name.includes('GoldAccents')) {
+      obj.material.emissive = obj.name.includes('OceanDome') ? new THREE.Color(0x38bdf8) : new THREE.Color(0xf59e0b);
+      obj.material.emissiveIntensity = 0.0;
+      parkGlowMats.push(obj.material);
     }
   });
   scene.add(root);
 });
+
+// Build 3,200 Instanced Sheshan Forest Trees + 1,500 Surrounding Songjiang/Sijing Buildings & Villas!
+function buildSheshanForestAndCityRing(peaks) {
+  function samplePeakY(x, z) {
+    let h = 0;
+    for (const pk of peaks) {
+      const d2 = (x - pk.x) ** 2 + (z - pk.z) ** 2;
+      if (d2 < (pk.rad * 2.3) ** 2) {
+        const v = pk.ele * Math.exp(-d2 / (2.0 * (pk.rad * 0.56) ** 2));
+        if (v > h) h = v;
+      }
+    }
+    return h;
+  }
+
+  // 1. Dense 3D Forest blanketing all 6 Sheshan mountains + Moon Lake + Happy Valley park greens!
+  const TREE_N = 2800;
+  const treeCrown = new THREE.InstancedMesh(
+    new THREE.ConeGeometry(7.5, 19.0, 6),
+    new THREE.MeshStandardMaterial({ color: 0x244c2e, roughness: 0.92 }),
+    TREE_N
+  );
+  const dT = new THREE.Object3D();
+  let ti = 0;
+  // Mountain forest clusters
+  for (const pk of peaks) {
+    for (let k = 0; k < 340 && ti < TREE_N; k++) {
+      const r1 = Math.abs(Math.sin((ti + 1) * 12.9898) * 43758.5453) % 1;
+      const r2 = Math.abs(Math.sin((ti + 7) * 78.2331) * 43758.5453) % 1;
+      const ang = r1 * Math.PI * 2;
+      const rad = Math.sqrt(r2) * pk.rad * 1.15;
+      const tx = pk.x + Math.cos(ang) * rad;
+      const tz = pk.z + Math.sin(ang) * rad;
+      const ty = samplePeakY(tx, tz);
+      if (ty < 3.0) continue;
+      // Keep West Sheshan peak basilica clearing open
+      if (pk.ele > 90 && rad < 48) continue;
+      const sc = 0.75 + (k % 5) * 0.16;
+      dT.position.set(tx, ty + 6.5 * sc, tz);
+      dT.scale.set(sc, sc * (0.9 + (k % 3) * 0.15), sc);
+      dT.rotation.set(0, r1 * 6.28, 0);
+      dT.updateMatrix();
+      treeCrown.setMatrixAt(ti++, dT.matrix);
+    }
+  }
+  // Happy Valley & Moon Lake lush park trees
+  for (let k = 0; k < 760 && ti < TREE_N; k++) {
+    const r1 = Math.abs(Math.sin((k + 31) * 45.164) * 23421.631) % 1;
+    const r2 = Math.abs(Math.sin((k + 89) * 93.719) * 19421.317) % 1;
+    const tx = -1250 + r1 * 2100;
+    const tz = -1150 + r2 * 2100;
+    // Avoid Happy Valley Center Lake & western bay + Moon Lake water!
+    if (Math.hypot(tx + 40, tz - 15) < 230) continue;
+    if (Math.hypot(tx + 820, tz + 470) < 260) continue;
+    const ty = samplePeakY(tx, tz);
+    const sc = 0.55 + (k % 4) * 0.14;
+    dT.position.set(tx, ty + 5.5 * sc, tz);
+    dT.scale.set(sc, sc, sc);
+    dT.rotation.set(0, r2 * 6.28, 0);
+    dT.updateMatrix();
+    treeCrown.setMatrixAt(ti++, dT.matrix);
+  }
+  treeCrown.count = ti;
+  treeCrown.instanceMatrix.needsUpdate = true;
+  scene.add(treeCrown);
+
+  // 2. Surrounding Songjiang / Sijing High-Rises + Sheshan Luxury Villas (extends 1.2km -> 7.5km!)
+  const TOWER_N = 950, VILLA_N = 650;
+  const towerInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), surrTowerMat, TOWER_N);
+  const villaInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), surrVillaMat, VILLA_N);
+  let ci = 0, vi = 0;
+
+  for (let i = 0; i < 3600 && (ci < TOWER_N || vi < VILLA_N); i++) {
+    const r1 = Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
+    const r2 = Math.abs(Math.sin((i + 3) * 78.2331) * 43758.5453) % 1;
+    const r3 = Math.abs(Math.sin((i + 7) * 39.4257) * 43758.5453) % 1;
+    const ang = r1 * Math.PI * 2;
+    const rad = 880 + Math.pow(r2, 0.85) * 6600;
+    const x = Math.cos(ang) * rad;
+    const z = Math.sin(ang) * rad;
+
+    // Exclude Happy Valley park core, Moon Lake & Sheshan mountain slopes!
+    if (x > -680 && x < 680 && z > -680 && z < 680) continue;
+    if (Math.hypot(x + 820, z + 470) < 420) continue;
+    if (samplePeakY(x, z) > 4.0) continue;
+
+    // Near Sheshan / Golf / Silver Lake (rad < 2400) -> Sheshan Luxury Villas!
+    if (rad < 2450 && vi < VILLA_N) {
+      const w = 14 + r3 * 12, d = 12 + (i % 4) * 4, h = 8 + r3 * 9;
+      dT.position.set(x, h * 0.5, z);
+      dT.scale.set(w, h, d);
+      dT.rotation.set(0, (i % 4) * (Math.PI * 0.5), 0);
+      dT.updateMatrix();
+      villaInst.setMatrixAt(vi++, dT.matrix);
+    } else if (ci < TOWER_N) {
+      // Sijing / Songjiang / Metro Line 9 Urban Residential & Commercial High-Rises!
+      const w = 22 + r3 * 28, d = 18 + (i % 5) * 6;
+      const h = 24 + Math.pow(r3, 1.4) * 72;
+      dT.position.set(x, h * 0.5, z);
+      dT.scale.set(w, h, d);
+      dT.rotation.set(0, (i % 2) * (Math.PI * 0.5) + (r1 - 0.5) * 0.25, 0);
+      dT.updateMatrix();
+      towerInst.setMatrixAt(ci++, dT.matrix);
+    }
+  }
+  towerInst.count = ci; towerInst.instanceMatrix.needsUpdate = true;
+  villaInst.count = vi; villaInst.instanceMatrix.needsUpdate = true;
+  scene.add(towerInst, villaInst);
+}
 
 // Live Coaster Trains running on the REAL 1:1 OSM tracks!
 const realTracks = {};
@@ -343,7 +529,8 @@ function buildTrackRig(key, info, colorHex) {
   realTracks[key] = { name: info.name, curve, len, maxY, s: 0, v: 10, cars };
 }
 
-fetch('./hv_tracks.json?v=1').then(r => r.json()).then((data) => {
+fetch('./hv_tracks.json?v=2').then(r => r.json()).then((data) => {
+  if (Array.isArray(data.peaks)) buildSheshanForestAndCityRing(data.peaks);
   if (data.tracks?.gumuyoulong) buildTrackRig('gumuyoulong', data.tracks.gumuyoulong, 0xf59e0b);
   if (data.tracks?.jueding)     buildTrackRig('jueding',     data.tracks.jueding,     0xef4444);
   if (data.tracks?.lanyue)      buildTrackRig('lanyue',      data.tracks.lanyue,      0x38bdf8);
@@ -448,15 +635,30 @@ function setTOD(tod) {
   if (tod === 'day') {
     lbl.textContent = '晴朗日场';
     skyUniforms.uTop.value.setHex(0x1f6fd4); skyUniforms.uMid.value.setHex(0x6fb2ee); skyUniforms.uHoriz.value.setHex(0xd2e7fa);
-    scene.fog.color.setHex(0xa8cde8); sunLight.intensity = 2.35; sunLight.color.setHex(0xfff6e5); hemiLight.intensity = 1.15; bloomPass.strength = 0.16;
+    scene.fog.color.setHex(0xa8cde8); scene.fog.density = 0.000095;
+    sunLight.intensity = 2.35; sunLight.color.setHex(0xfff6e5); hemiLight.intensity = 1.15; bloomPass.strength = 0.16;
+    waterUniforms.uDeep.value.setHex(0x145382); waterUniforms.uSky.value.setHex(0x7cc0ee);
+    horizonSkirtMat.color.setHex(0xffffff);
+    surrTowerMat.emissiveIntensity = 0.0; surrVillaMat.emissiveIntensity = 0.0;
+    parkGlowMats.forEach(m => m.emissiveIntensity = 0.0);
   } else if (tod === 'sunset') {
     lbl.textContent = '黄金晚霞';
     skyUniforms.uTop.value.setHex(0x1d2856); skyUniforms.uMid.value.setHex(0x8c3f56); skyUniforms.uHoriz.value.setHex(0xf28d48);
-    scene.fog.color.setHex(0x5a3648); sunLight.intensity = 1.95; sunLight.color.setHex(0xff924c); hemiLight.intensity = 0.85; bloomPass.strength = 0.36;
+    scene.fog.color.setHex(0x5a3648); scene.fog.density = 0.00012;
+    sunLight.intensity = 1.95; sunLight.color.setHex(0xff924c); hemiLight.intensity = 0.85; bloomPass.strength = 0.36;
+    waterUniforms.uDeep.value.setHex(0x1d1d3b); waterUniforms.uSky.value.setHex(0xe8864c);
+    horizonSkirtMat.color.setHex(0x9a8882);
+    surrTowerMat.emissiveIntensity = 0.45; surrVillaMat.emissiveIntensity = 0.42;
+    parkGlowMats.forEach(m => m.emissiveIntensity = 0.55);
   } else {
     lbl.textContent = '璀璨夜场';
     skyUniforms.uTop.value.setHex(0x040814); skyUniforms.uMid.value.setHex(0x0e1c38); skyUniforms.uHoriz.value.setHex(0x1b2b4a);
-    scene.fog.color.setHex(0x091124); sunLight.intensity = 0.55; sunLight.color.setHex(0x8bb4f8); hemiLight.intensity = 0.58; bloomPass.strength = 0.52;
+    scene.fog.color.setHex(0x091124); scene.fog.density = 0.00014;
+    sunLight.intensity = 0.55; sunLight.color.setHex(0x8bb4f8); hemiLight.intensity = 0.52; bloomPass.strength = 0.52;
+    waterUniforms.uDeep.value.setHex(0x061428); waterUniforms.uSky.value.setHex(0x28568a);
+    horizonSkirtMat.color.setHex(0x3a424c);
+    surrTowerMat.emissiveIntensity = 0.95; surrVillaMat.emissiveIntensity = 0.88;
+    parkGlowMats.forEach(m => m.emissiveIntensity = 0.95);
   }
 }
 
@@ -485,6 +687,7 @@ const upW = new THREE.Vector3(0, 1, 0), tmpV = new THREE.Vector3(), tmpQ = new T
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, clock.getDelta());
+  waterUniforms.uTime.value += dt;
 
   // Animate all 3 real-OSM coasters with Conservation of Energy!
   for (const key of Object.keys(realTracks)) {

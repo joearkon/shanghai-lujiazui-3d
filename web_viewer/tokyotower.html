@@ -1,0 +1,2693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>东京塔 333M · 港区 1:1 实景 | Tokyo Tower &amp; Minato-ku</title>
+<link rel="icon" href="data:," />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #060a14; color: #edf2f8;
+    font-family: "PingFang SC", "Hiragino Sans", "Microsoft YaHei", -apple-system, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  #sakura-tint-layer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 12; opacity: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(255, 210, 228, 0.16), rgba(255, 168, 206, 0.24));
+    mix-blend-mode: screen; transition: opacity 0.35s ease;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  #labels-layer { position: fixed; inset: 0; pointer-events: none; z-index: 16; overflow: hidden; }
+  .lbl-tag {
+    position: absolute; transform: translate(-50%, -100%);
+    padding: 3px 10px; border-radius: 999px;
+    background: rgba(10, 16, 30, 0.72); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    font-size: 11px; font-weight: 600; color: #f1f5f9; white-space: nowrap;
+  }
+  .lbl-tag.tower { border-color: rgba(251, 146, 60, 0.90); color: #fed7aa; font-size: 12px; }
+  .lbl-tag.cbd   { border-color: rgba(125, 211, 252, 0.78); color: #bae6fd; }
+  .lbl-tag.red   { border-color: rgba(248, 113, 113, 0.80); color: #fecaca; }
+
+  #loader {
+    position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(circle at 50% 45%, #1c1318, #060812);
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(251,146,60,0.2); border-top-color: #fb923c; animation: sp 0.9s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  /* Intro (Editorial Split: Grand Title Left + World Destinations Panel Right!) */
+  #intro {
+    position: fixed; inset: 0; z-index: 60;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    padding: 0 clamp(380px, 32vw, 460px) 0 clamp(28px, 6.2vw, 96px);
+    background:
+      radial-gradient(ellipse at 22% 55%, rgba(36, 18, 22, 0.42), rgba(6, 8, 18, 0.78)),
+      linear-gradient(90deg, rgba(6, 8, 18, 0.56) 0%, rgba(6, 8, 18, 0.14) 55%, rgba(6, 8, 18, 0.48) 100%);
+    backdrop-filter: blur(4px); transition: opacity 0.65s ease, visibility 0.65s ease;
+  }
+  #intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro-en { font-size: 11px; letter-spacing: 0.44em; color: #fdba74; margin-bottom: 10px; }
+  .intro-title { font-size: clamp(38px, 5.4vw, 68px); font-weight: 700; letter-spacing: 0.14em; color: #fff; margin: 0 0 12px; text-shadow: 0 8px 32px rgba(0,0,0,0.7); }
+  .intro-sub { font-size: 14px; color: rgba(226, 234, 248, 0.88); letter-spacing: 0.06em; line-height: 1.55; margin-bottom: 26px; text-align: left; max-width: 560px; }
+  .intro-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-start; }
+  @media (max-width: 820px) {
+    #intro { align-items: center; padding: 18px; overflow-y: auto; }
+    .intro-sub { text-align: center; }
+    .intro-btns { justify-content: center; }
+  }
+  .intro-primary {
+    padding: 12px 26px; border-radius: 999px; border: 1px solid rgba(251, 146, 60, 0.85);
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.94), rgba(220, 38, 38, 0.92));
+    color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(249, 115, 22, 0.38);
+  }
+  .intro-sec {
+    padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(12, 20, 38, 0.72); color: #f1f5f9; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  .intro-foot { position: absolute; bottom: 20px; font-size: 12px; color: rgba(203, 213, 225, 0.7); display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .intro-foot a { color: #fde68a; text-decoration: none; }
+
+  /* Top Bar */
+  .hud-top {
+    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 24;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; pointer-events: none;
+  }
+  .brand-card {
+    pointer-events: auto; padding: 9px 15px; border-radius: 14px;
+    background: rgba(10, 16, 30, 0.68); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .brand-eyebrow { font-size: 9.5px; letter-spacing: 0.24em; color: #fdba74; font-weight: 600; }
+  .brand-card h1 { margin: 2px 0 0; font-size: 16px; font-weight: 700; color: #fff; }
+  .top-actions { pointer-events: auto; display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
+  .pill-btn {
+    padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 16, 30, 0.70); backdrop-filter: blur(12px);
+    color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; text-decoration: none; transition: all .18s;
+  }
+  .pill-btn:hover { border-color: rgba(251, 146, 60, 0.65); color: #ffedd5; }
+  .pill-btn.active { background: rgba(249, 115, 22, 0.26); border-color: rgba(251, 146, 60, 0.80); color: #fed7aa; }
+
+  /* Left Panel — Compact, Never Overflows Viewport! */
+  .side-panel {
+    position: fixed; top: 82px; left: 16px; z-index: 24; width: 248px;
+    max-height: calc(100vh - 110px); overflow-y: auto;
+    padding: 12px; border-radius: 16px;
+    background: rgba(10, 16, 30, 0.72); backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .sec-title {
+    font-size: 11px; font-weight: 700; color: #fdba74; letter-spacing: 0.05em;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .cam-dropdown-row { display: flex; gap: 5px; align-items: center; }
+  .cam-select {
+    flex: 1; min-width: 0; padding: 7.5px 9px; border-radius: 10px;
+    border: 1px solid rgba(251, 146, 60, 0.45); background: rgba(15, 23, 42, 0.92);
+    color: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; outline: none;
+  }
+  .cam-select option { background: #0f172a; color: #f1f5f9; }
+  .cam-step-btn {
+    width: 28px; height: 32px; border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0; font-size: 11px; cursor: pointer; flex-shrink: 0;
+  }
+  .cam-step-btn:hover { border-color: rgba(251, 146, 60, 0.65); color: #fed7aa; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+  .row4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 4px; }
+  .row5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .mini-btn {
+    padding: 6px 3px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.04); color: #cbd5e1; font-size: 11px; font-weight: 600;
+    cursor: pointer; text-align: center; transition: all .15s;
+  }
+  .mini-btn:hover { border-color: rgba(251, 146, 60, 0.55); color: #ffedd5; }
+  .mini-btn.active { background: rgba(249, 115, 22, 0.28); border-color: rgba(251, 146, 60, 0.80); color: #ffedd5; }
+  .sakura-toggle {
+    width: 100%; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+    border: 1px solid rgba(244, 114, 182, 0.35); background: rgba(244, 114, 182, 0.10);
+    color: #fbcfe8; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; transition: all .2s;
+  }
+  .sakura-toggle:hover { border-color: rgba(244, 114, 182, 0.78); background: rgba(244, 114, 182, 0.20); }
+  .sakura-toggle.active {
+    border-color: rgba(249, 168, 212, 0.92);
+    background: linear-gradient(135deg, rgba(236, 72, 153, 0.38), rgba(251, 146, 60, 0.28));
+    color: #fff1f2; box-shadow: 0 4px 16px rgba(236, 72, 153, 0.28);
+  }
+  .sakura-toggle small { font-size: 10.5px; font-weight: 600; opacity: 0.92; }
+
+  /* Right-Side Lighting & Atmosphere Console (光影控制台) */
+  .light-console {
+    position: fixed; top: 82px; right: 16px; z-index: 24; width: 244px;
+    max-height: calc(100vh - 110px); overflow-y: auto;
+    padding: 12px; border-radius: 16px;
+    background: rgba(10, 16, 30, 0.74); backdrop-filter: blur(16px);
+    border: 1px solid rgba(251, 146, 60, 0.22);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .light-console.hidden { display: none; }
+  .ctrl-item { display: flex; flex-direction: column; gap: 2px; }
+  .ctrl-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #cbd5e1; font-weight: 600;
+  }
+  .ctrl-head span:last-child { color: #fde68a; font-variant-numeric: tabular-nums; }
+  .ctrl-item input[type="range"] { width: 100%; accent-color: #fb923c; cursor: pointer; height: 4px; margin: 2px 0; }
+  .reset-btn {
+    margin-top: 4px; padding: 6px 8px; border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06);
+    color: #cbd5e1; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+  }
+  .reset-btn:hover { border-color: rgba(251, 146, 60, 0.65); color: #ffedd5; }
+
+  #bottom-hint {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 22;
+    padding: 6px 14px; border-radius: 999px; background: rgba(10, 16, 30, 0.64); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.10); font-size: 11.5px; color: rgba(226, 232, 240, 0.85); white-space: nowrap;
+  }
+  #btn-restore-ui {
+    position: fixed; top: 14px; right: 16px; z-index: 40; display: none;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(251, 146, 60, 0.65);
+    background: rgba(10, 16, 30, 0.78); color: #fed7aa; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  body.clean-ui .hud-top, body.clean-ui .side-panel, body.clean-ui .light-console, body.clean-ui #bottom-hint, body.clean-ui #labels-layer { display: none !important; }
+  body.clean-ui #btn-restore-ui { display: block; }
+  @media (max-width: 768px) { .side-panel, .light-console { width: 204px; } #bottom-hint { display: none; } }
+</style>
+<script src="./skyline_portal.js?v=2"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="loader"><div class="spin"></div><div id="tt-load-msg" style="font-size:13px;color:#cbd5e1;">正在加载 1:1 东京塔 333M · 14,500 栋港区建筑与 5,700 条真实街道...</div></div>
+<div id="canvas-wrap"></div>
+<div id="sakura-tint-layer"></div>
+<div id="labels-layer"></div>
+
+<!-- Intro -->
+<div id="intro">
+  <div class="intro-en">T O K Y O &nbsp;·&nbsp; T O K Y O &nbsp; T O W E R &nbsp; 3 3 3 M</div>
+  <h1 class="intro-title" id="tt-intro-title">东京 · 东京塔</h1>
+  <div class="intro-sub" id="tt-intro-sub">1:1 WGS-84 港区实景 · 红白经典东京塔 332.9m × 麻布台之丘 325m × 六本木 × 增上寺 × 彩虹大桥 × 远眺富士山</div>
+  <div class="intro-btns">
+    <button class="intro-primary" id="btn-intro-3d">🗼 开始游览 · 落日港区实景</button>
+  </div>
+  <div class="intro-foot">
+    <span id="tt-intro-meta">1:1 真实港区实景 · 9,000+ 栋真实港区建筑 · Landmark Light &amp; 钻石面纱灯光秀</span>
+    <span>·</span>
+    <a href="/" id="tt-intro-sh-link">🏙️ 切换上海陆家嘴</a>
+  </div>
+</div>
+
+<!-- Top Bar -->
+<div class="hud-top">
+  <div class="brand-card">
+    <div class="brand-eyebrow">TOKYO · MINATO · SHIBA PARK</div>
+    <h1 id="tt-brand-h1">东京塔 333M · 港区实景</h1>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn active" id="btn-light-console">🎛️ 光影控制台</button>
+    <button class="pill-btn active" id="btn-labels">🏷️ 地标标注</button>
+    <button class="pill-btn" id="btn-clean-ui" title="快捷键 H">👁️ 隐藏UI</button>
+  </div>
+</div>
+<button id="btn-restore-ui">👁️ 显示界面 (H)</button>
+
+<!-- Left Panel (Compact Camera Dropdown + Lighting & TOD!) -->
+<div class="side-panel">
+  <div class="sec-title"><span>📸 经典机位选择</span><span>1:1 WGS-84</span></div>
+  <div class="cam-dropdown-row">
+    <button class="cam-step-btn" id="btn-cam-prev" title="上一个机位">◀</button>
+    <select class="cam-select" id="cam-select">
+      <option value="sakura_zojoji">🌸 增上寺樱海 × 东京塔</option>
+      <option value="sakura_tower">🌸 芝公园樱枝仰望东京塔</option>
+      <option value="fuji_sunset">🌅 落日富士山 × 东京塔</option>
+      <option value="ref_dusk">🌆 暮色实景大片 · 原图复刻</option>
+      <option value="zojoji_detail">⛩️ 增上寺精细全景 · 参道</option>
+      <option value="zojoji">🌇 增上寺晚霞 × 东京塔</option>
+      <option value="fuji">🗻 冬日晴空 × 富士山同框</option>
+      <option value="street">🚗 街道长焦 × 东京塔夜景</option>
+      <option value="closeup">🗼 东京塔精细结构特写</option>
+      <option value="plaza">🚶 塔下广场入口仰望</option>
+      <option value="roppongi">🌃 六本木视角（塔+麻布台）</option>
+      <option value="bay">🌉 彩虹大桥 × 港区天际线</option>
+      <option value="topdown">🧭 OSM 1:1 顶视图核验</option>
+    </select>
+    <button class="cam-step-btn" id="btn-cam-next" title="下一个机位">▶</button>
+  </div>
+  <div class="row3">
+    <button class="mini-btn active" data-cam="sakura_zojoji">🌸 樱海寺庙</button>
+    <button class="mini-btn" data-cam="fuji_sunset">🌅 落日富士</button>
+    <button class="mini-btn" data-cam="sakura_tower">🗼 樱枝仰望</button>
+  </div>
+
+  <div class="sec-title" style="margin-top:3px;"><span>✨ 东京塔官方夜间点灯</span><span id="light-lbl" style="color:#fdba74;">经典暖橘</span></div>
+  <div class="row3">
+    <button class="mini-btn active" data-light="landmark">🧡 经典暖橘</button>
+    <button class="mini-btn" data-light="diamond">💎 钻石面纱</button>
+    <button class="mini-btn" data-light="sakura">🌸 樱粉限定</button>
+  </div>
+
+  <div class="sec-title" style="margin-top:3px;"><span>🌅 东京 24H 氛围</span><span id="tod-lbl">晚霞黄昏</span></div>
+  <div class="row5">
+    <button class="mini-btn" data-tod="summer" title="夏日晴空">🌴夏</button>
+    <button class="mini-btn" data-tod="day" title="冬日晴空">☀️冬</button>
+    <button class="mini-btn active" data-tod="sunset" title="晚霞黄昏">🌇霞</button>
+    <button class="mini-btn" data-tod="blue" title="东京暮色">🌆蓝</button>
+    <button class="mini-btn" data-tod="night" title="港区夜景">🌃夜</button>
+  </div>
+
+  <div class="sec-title" style="margin-top:3px;"><span>🎞️ 日系电影滤镜</span><span id="lbl-jp-filter" style="color:#bae6fd;">原色直出</span></div>
+  <div class="row5">
+    <button class="mini-btn active" data-jpfilt="none">原色</button>
+    <button class="mini-btn" data-jpfilt="summer_jp">夏日</button>
+    <button class="mini-btn" data-jpfilt="sakura_jp">樱粉</button>
+    <button class="mini-btn" data-jpfilt="fuji_film">胶片</button>
+    <button class="mini-btn" data-jpfilt="tokyo_blue">冷蓝</button>
+  </div>
+
+  <button class="sakura-toggle" id="btn-sakura-mode" style="margin-top:3px;">
+    <span>🌸 四月樱花季</span>
+    <small id="lbl-sakura-state">已关闭 · 点击开启</small>
+  </button>
+</div>
+
+<!-- Right Panel: Dedicated Lighting, Sun Outline, God Rays & Bloom Control Console -->
+<div class="light-console" id="light-console">
+  <div class="sec-title"><span>🎛️ 太阳与光影控制台</span><span style="color:#94a3b8;">实时调节</span></div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>☀️ 太阳轮廓亮度</span><span id="lbl-sun-glow">100%</span></div>
+    <input type="range" id="ctrl-sun-glow" min="0" max="200" step="5" value="100" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>🟠 太阳轮廓大小</span><span id="lbl-sun-size">1.6°</span></div>
+    <input type="range" id="ctrl-sun-size" min="8" max="32" step="1" value="16" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>📐 落日高度角</span><span id="lbl-sun-elev">7.5°</span></div>
+    <input type="range" id="ctrl-sun-elev" min="30" max="200" step="5" value="75" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>🧭 太阳左右位置</span><span id="lbl-sun-az">+4.2°</span></div>
+    <input type="range" id="ctrl-sun-az" min="-150" max="150" step="2" value="42" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>✨ 日照光芒 / 穿云光束</span><span id="lbl-godray">85%</span></div>
+    <input type="range" id="ctrl-godray" min="0" max="200" step="5" value="85" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>💫 Bloom 泛光强度</span><span id="lbl-bloom">100%</span></div>
+    <input type="range" id="ctrl-bloom" min="0" max="200" step="5" value="100" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>🎯 Bloom 触发阈值</span><span id="lbl-bloom-th">0.86</span></div>
+    <input type="range" id="ctrl-bloom-th" min="55" max="98" step="1" value="86" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>☁️ 绕塔云层浓淡</span><span id="lbl-cloud">100%</span></div>
+    <input type="range" id="ctrl-cloud" min="0" max="200" step="5" value="100" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>📷 相机 ISO / 曝光</span><span id="lbl-exp">ISO 100 (1.08)</span></div>
+    <input type="range" id="ctrl-exp" min="65" max="185" step="2" value="108" />
+  </div>
+  <div class="sec-title" style="margin-top:3px;"><span>🗻 富士山腰/山脚云雾</span><span id="lbl-fuji-wx" style="color:#bae6fd;">山腰轻雾</span></div>
+  <div class="row4">
+    <button class="mini-btn" data-fujiwx="off">关闭</button>
+    <button class="mini-btn active" data-fujiwx="clear">🌫️轻雾</button>
+    <button class="mini-btn" data-fujiwx="mist">☁️缠绕</button>
+    <button class="mini-btn" data-fujiwx="overcast">⛈️浓雾</button>
+  </div>
+  <div class="ctrl-item" style="margin-top:2px;">
+    <button class="mini-btn" id="btn-fuji-cap" style="width:100%;display:flex;justify-content:space-between;padding:6px 8px;">
+      <span>🏔️ 山顶笠云（单独开关）</span><span id="lbl-fuji-cap" style="color:#94a3b8;">关闭</span>
+    </button>
+  </div>
+  <div class="sec-title" style="margin-top:3px;"><span>🌸 樱花季微调</span><span style="color:#fbcfe8;">四月氛围</span></div>
+  <div class="ctrl-item">
+    <button class="mini-btn active" id="btn-petal-toggle" style="width:100%;display:flex;justify-content:space-between;padding:6px 8px;">
+      <span>🌸 樱花飘落特效（含树下）</span><span id="lbl-petal-on" style="color:#fbcfe8;">开启</span>
+    </button>
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>🌸 飘落花瓣密度</span><span id="lbl-petal-dens">100%</span></div>
+    <input type="range" id="ctrl-petal-dens" min="0" max="200" step="10" value="100" />
+  </div>
+  <div class="ctrl-item">
+    <div class="ctrl-head"><span>🎀 樱粉胶片滤镜</span><span id="lbl-sakura-filt">45%</span></div>
+    <input type="range" id="ctrl-sakura-filt" min="0" max="150" step="5" value="45" />
+  </div>
+  <button class="reset-btn" id="btn-reset-light">↺ 还原默认日落光影</button>
+</div>
+
+<div id="bottom-hint">🖱️ 拖拽旋转 · 滚轮缩放 · 左侧下拉切换机位与氛围 · 右侧实时调节太阳轮廓/光芒/Bloom/云层 · 按 H 隐藏 UI</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// ============================================================================
+// 1. RENDERER, SCENE, CAMERA & BLOOM (Logarithmic Depth = ZERO Bay Z-Fighting!)
+// ============================================================================
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', logarithmicDepthBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x040b14);
+scene.fog = new THREE.FogExp2(0x061320, 0.00014);
+
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 1.0, 22000);
+camera.position.set(-1120, 235, -360);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.54; // Allows authentic street-level upward look without dipping underground!
+controls.minDistance = 65;   // Prevents clipping inside buildings/trees when zooming in
+controls.maxDistance = 1450; // Keeps camera strictly inside the dense 1:1 Minato-ku OSM skyline (no map edge!)
+controls.target.set(-20, 145, 20);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.30, 0.54, 0.80);
+composer.addPass(bloomPass);
+
+const hemiLight = new THREE.HemisphereLight(0x5ea2c8, 0x18222e, 0.78);
+scene.add(hemiLight);
+const sunLight = new THREE.DirectionalLight(0xfff4e4, 1.15);
+sunLight.position.set(1600, 1450, 1250);
+scene.add(sunLight);
+
+// Real Physical Tokyo Tower Floodlight PointLights (disabled by default to keep surrounding walls crisp!)
+const ttLightBase = new THREE.PointLight(0xff6e1a, 0, 280, 1.6);
+ttLightBase.position.set(0, 32, 0);
+const ttLightMid  = new THREE.PointLight(0xff7e24, 0, 260, 1.6);
+ttLightMid.position.set(0, 132, 0);
+const ttLightTop  = new THREE.PointLight(0xff842c, 0, 220, 1.6);
+ttLightTop.position.set(0, 202, 0);
+scene.add(ttLightBase, ttLightMid, ttLightTop);
+
+// ============================================================================
+// 2. SKY DOME WITH DELICATE SETTING SUN OUTLINE BESIDE MT. FUJI & SUBTLE SUNBURST RAYS!
+// ============================================================================
+const skyUniforms = {
+  uTop:       { value: new THREE.Color(0x030712) },
+  uMid:       { value: new THREE.Color(0x0a1630) },
+  uHoriz:     { value: new THREE.Color(0x182644) },
+  uStars:     { value: 1.0 },
+  uSunDir:    { value: new THREE.Vector3(-0.944, 0.130, 0.303).normalize() },
+  uSunCol:    { value: new THREE.Color(0xff9c48) },
+  uSunGlow:   { value: 0.0 },
+  uSunSize:   { value: 0.028 },
+  uSunRayAmt: { value: 0.85 },
+};
+scene.add(new THREE.Mesh(
+  new THREE.SphereGeometry(18000, 64, 36),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, uniforms: skyUniforms,
+    vertexShader: `varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform vec3 uTop, uMid, uHoriz, uSunDir, uSunCol;
+      uniform float uStars, uSunGlow, uSunSize, uSunRayAmt;
+      varying vec3 vDir;
+      float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
+      void main(){
+        vec3 dir = normalize(vDir);
+        float h = clamp(dir.y, 0.0, 1.0);
+        vec3 c = mix(uHoriz, uMid, smoothstep(0.0, 0.22, h));
+        c = mix(c, uTop, smoothstep(0.20, 0.85, h));
+        if(uSunGlow > 0.01){
+          vec3 sDir = normalize(uSunDir);
+          float sDot = clamp(dot(dir, sDir), -1.0, 1.0);
+          float sunAngle = acos(sDot);
+          float sunR = max(0.010, uSunSize);
+          // 1. Clean, delicate round setting sun disc outline (NEVER a blinding white blowout!)
+          float discMask = 1.0 - smoothstep(sunR * 0.90, sunR * 1.04, sunAngle);
+          // Warm golden-amber center smoothly transitioning to rich tangerine-orange contour rim!
+          vec3 discCol = mix(vec3(1.00, 0.88, 0.56), vec3(1.00, 0.54, 0.22), smoothstep(0.15 * sunR, sunR, sunAngle));
+          // Thin glowing golden-orange outline right around the sun edge
+          float rimRing = exp(-pow((sunAngle - sunR * 1.02) / (sunR * 0.36), 2.0)) * 0.36;
+          // 2. Delicate warm sunburst rays radiating softly around the setting sun (matching sketch!)
+          vec3 sRight = normalize(cross(sDir, vec3(0.0, 1.0, 0.0)));
+          vec3 sUp    = normalize(cross(sRight, sDir));
+          vec2 dPlane = vec2(dot(dir - sDir, sRight), dot(dir - sDir, sUp));
+          float rayAng = atan(dPlane.y, dPlane.x);
+          float spokes = pow(0.5 + 0.5 * cos(rayAng * 10.0), 6.0) * 0.65
+                       + pow(0.5 + 0.5 * cos(rayAng * 6.0 + 0.9), 7.0) * 0.35;
+          float rayEnv = smoothstep(sunR * 0.92, sunR * 1.35, sunAngle) * exp(-max(0.0, sunAngle - sunR) / (sunR * 3.4));
+          float rays = spokes * rayEnv * 0.42 * uSunRayAmt;
+          // 3. Gentle warm golden-peach horizon haze beside Fuji (keeps Mt. Fuji snow 100% crisp!)
+          float horizAura = pow(max(sDot, 0.0), 14.0) * 0.14 * exp(-h * 4.2);
+          c += uSunCol * (horizAura + rimRing * 0.65 + rays) * min(uSunGlow, 1.5);
+          c = mix(c, discCol * (0.78 + 0.22 * min(uSunGlow, 1.4)), discMask * clamp(uSunGlow, 0.0, 1.0));
+        }
+        if(uStars > 0.1 && h > 0.08){
+          float r = hash(floor(dir * 680.0));
+          if(r > 0.9982) c += vec3(0.85, 0.92, 1.0) * uStars * 0.55 * smoothstep(0.08, 0.35, h);
+        }
+        gl_FragColor = vec4(c, 1.0);
+      }
+    `,
+  })
+));
+
+// ============================================================================
+// 2A. HIGH-CRAFT SCULPTED MOUNT FUJI (3,776m) + TANZAWA FOOTHILL RIDGE + PLUME CLOUD!
+//     True concave stratovolcano profile, radial volcanic gullies, jagged organic
+//     snowline shader (sunlit warm snow vs cool blue shadow) & atmospheric depth!
+// ============================================================================
+const fujiGroup = new THREE.Group();
+const fujiDist = 11200, fujiAng = (248 * Math.PI) / 180;
+fujiGroup.position.set(Math.sin(fujiAng) * fujiDist, -45, -Math.cos(fujiAng) * fujiDist);
+fujiGroup.rotation.y = Math.atan2(-fujiGroup.position.x, -fujiGroup.position.z); // Face camera cleanly!
+
+const fujiUniforms = {
+  uSunDir:   { value: new THREE.Vector3(0.68, 0.55, 0.48).normalize() },
+  uFogCol:   { value: new THREE.Color(0x9ec6eb) },
+  uDayAmt:   { value: 0.25 },
+  uSnowWarm: { value: new THREE.Color(0xfff5e0) },
+  uSnowCool: { value: new THREE.Color(0x789cc8) },
+};
+
+// Build High-Res Sculpted Mount Fuji Geometry (96 radial x 40 elevation rings)
+{
+  const R_SEGS = 96, H_SEGS = 40;
+  const pos = [], uvs = [], idx = [];
+  for (let iy = 0; iy <= H_SEGS; iy++) {
+    const t = iy / H_SEGS; // 0 = base apron, 1 = flat Kengamine summit crater
+    // Authentic concave sweeping Fuji stratovolcano curve!
+    const baseR = 420.0 + 3450.0 * Math.pow(1.0 - t, 1.48);
+    const baseY = 1660.0 * Math.pow(t, 0.92);
+    for (let ix = 0; ix <= R_SEGS; ix++) {
+      const a = (ix / R_SEGS) * Math.PI * 2.0;
+      // Multi-frequency radial volcanic erosion gullies (Osawa Kuzure) & slight summit crater rim undulation
+      const gully = (Math.sin(a * 11.0 + t * 2.5) * 0.45 + Math.sin(a * 23.0 - t * 4.0) * 0.30 + Math.cos(a * 37.0 + t * 3.0) * 0.25);
+      // Iconic Hoei-zan crater shoulder bulge on the SE flank
+      const hoei = Math.exp(-Math.pow(a - 0.85, 2.0) * 9.0) * Math.exp(-Math.pow(t - 0.52, 2.0) * 18.0) * 180.0;
+      const r = baseR + gully * (95.0 * (1.0 - t * 0.72)) + hoei;
+      const craterRim = (t > 0.96) ? (Math.sin(a * 5.0) * 18.0 - (t - 0.96) * 420.0) : 0.0;
+      const y = baseY + gully * (24.0 * t * (1.0 - t)) + craterRim;
+      pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+      uvs.push(ix / R_SEGS, t);
+    }
+  }
+  const stride = R_SEGS + 1;
+  for (let iy = 0; iy < H_SEGS; iy++) {
+    for (let ix = 0; ix < R_SEGS; ix++) {
+      const a = iy * stride + ix, b = a + 1, c = a + stride, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const fujiGeo = new THREE.BufferGeometry();
+  fujiGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  fujiGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  fujiGeo.setIndex(idx);
+  fujiGeo.computeVertexNormals();
+
+  const fujiMat = new THREE.ShaderMaterial({
+    uniforms: fujiUniforms,
+    vertexShader: `
+      varying vec3 vNrm; varying vec3 vLPos; varying vec2 vUv;
+      void main(){
+        vUv = uv; vLPos = position;
+        vNrm = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSunDir, uFogCol, uSnowWarm, uSnowCool; uniform float uDayAmt;
+      varying vec3 vNrm, vLPos; varying vec2 vUv;
+      void main(){
+        vec3 N = normalize(vNrm);
+        float h = vUv.y;
+        float ang = atan(vLPos.z, vLPos.x);
+        // Organic jagged snowline dipping down into volcanic gullies (matching Photo 2!)
+        float gullyDip = sin(ang * 11.0 + h * 2.5) * 0.055 + sin(ang * 23.0 - h * 4.0) * 0.035 + cos(ang * 39.0) * 0.022;
+        float snowLine = 0.56 + gullyDip;
+        float snowMask = smoothstep(snowLine - 0.06, snowLine + 0.05, h);
+        // Sunlit warm cream-gold snow on right/front vs cool cobalt shadow on left flank
+        float ndl = clamp(dot(N, uSunDir) * 0.65 + 0.35, 0.0, 1.0);
+        vec3 rockCol = mix(vec3(0.24, 0.31, 0.44), vec3(0.38, 0.46, 0.60), ndl);
+        vec3 snowCol = mix(uSnowCool, uSnowWarm, smoothstep(0.22, 0.78, ndl));
+        vec3 col = mix(rockCol, snowCol, snowMask);
+        // Subtle blue-haze aerial perspective stronger near base, crisp summit!
+        float haze = mix(0.62, 0.16, smoothstep(0.05, 0.82, h));
+        col = mix(col, uFogCol, haze);
+        // Dim naturally at night/dusk while keeping majestic volcanic silhouette!
+        col *= mix(0.22, 1.05, uDayAmt);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  fujiGroup.add(new THREE.Mesh(fujiGeo, fujiMat));
+}
+
+// Sculpted Continuous Tanzawa Foothill Mountain Range (110 x 18 organic alpine ridge mesh — ZERO primitive cones!)
+{
+  const X_SEGS = 110, Z_SEGS = 18;
+  const rPos = [], rIdx = [];
+  for (let iz = 0; iz <= Z_SEGS; iz++) {
+    const vz = iz / Z_SEGS;
+    const z = 1200 + vz * 2200; // In front of Mt. Fuji
+    const zEnv = Math.sin(vz * Math.PI);
+    for (let ix = 0; ix <= X_SEGS; ix++) {
+      const vx = ix / X_SEGS;
+      const x = (vx - 0.5) * 14500;
+      const xEnv = Math.sin(vx * Math.PI);
+      const peaks =
+        Math.sin(vx * 18.0 + 0.4) * 0.42 +
+        Math.cos(vx * 35.0 - 1.1) * 0.28 +
+        Math.sin(vx * 71.0 + vz * 6.0) * 0.16 +
+        Math.cos(vx * 130.0) * 0.08;
+      // Dip slightly right in the center so Mount Fuji's majestic cone frames cleanly above the Tanzawa pass!
+      const centerPass = 1.0 - 0.24 * Math.exp(-Math.pow((vx - 0.5) * 4.5, 2.0));
+      const h = Math.max(0.0, (560.0 + peaks * 340.0) * zEnv * Math.pow(xEnv, 0.35) * centerPass);
+      rPos.push(x, h, z);
+    }
+  }
+  const st = X_SEGS + 1;
+  for (let iz = 0; iz < Z_SEGS; iz++) {
+    for (let ix = 0; ix < X_SEGS; ix++) {
+      const a = iz * st + ix, b = a + 1, c = a + st, d = c + 1;
+      rIdx.push(a, c, b, b, c, d);
+    }
+  }
+  const ridgeGeo = new THREE.BufferGeometry();
+  ridgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(rPos, 3));
+  ridgeGeo.setIndex(rIdx);
+  ridgeGeo.computeVertexNormals();
+  const ridgeMat = new THREE.ShaderMaterial({
+    uniforms: fujiUniforms,
+    vertexShader: `varying vec3 vNrm; varying float vH; void main(){ vH=position.y; vNrm=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform vec3 uSunDir, uFogCol; uniform float uDayAmt; varying vec3 vNrm; varying float vH;
+      void main(){
+        float ndl = clamp(dot(normalize(vNrm), uSunDir) * 0.55 + 0.45, 0.0, 1.0);
+        vec3 base = mix(vec3(0.28, 0.36, 0.50), vec3(0.42, 0.50, 0.64), ndl);
+        // Delicate winter snow dusting on upper Tanzawa crests (matching Photo 2!)
+        float crestSnow = smoothstep(560.0, 820.0, vH) * smoothstep(0.55, 0.85, normalize(vNrm).y);
+        base = mix(base, vec3(0.84, 0.89, 0.96), crestSnow * 0.55);
+        vec3 col = mix(base, uFogCol, 0.52) * mix(0.20, 1.02, uDayAmt);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  fujiGroup.add(new THREE.Mesh(ridgeGeo, ridgeMat));
+}
+
+// ============================================================================
+// 2A-2. WEATHER-RESPONSIVE MOUNT FUJI CLOUDS & MIST (山顶笠云/旗云 + 山腰流云带 + 山麓云海!)
+// ============================================================================
+const fujiCloudGroup = new THREE.Group();
+const fujiCloudUniforms = {
+  uTime:    { value: 0 },
+  uTopCol:  { value: new THREE.Color(0xffffff) },
+  uBotCol:  { value: new THREE.Color(0x88acd4) },
+  uCapOp:   { value: 0.90 }, // Summit twin-wing cumulus banner cloud (笠雲 / 旗雲)
+  uBeltOp:  { value: 0.24 }, // Mid-slope drifting cloud veil across snow gullies
+  uMistOp:  { value: 0.28 }, // Low foothill sea of mist across Tanzawa valley
+  uThick:   { value: 0.52 }, // Cloud coverage fullness (0.45 clear -> 0.72 overcast)
+};
+
+function makeFujiCloudMat(layerType) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:   fujiCloudUniforms.uTime,
+      uTopCol: fujiCloudUniforms.uTopCol,
+      uBotCol: fujiCloudUniforms.uBotCol,
+      uOp:     layerType === 0 ? fujiCloudUniforms.uCapOp : (layerType === 1 ? fujiCloudUniforms.uBeltOp : fujiCloudUniforms.uMistOp),
+      uThick:  fujiCloudUniforms.uThick,
+      uLayer:  { value: layerType },
+    },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform float uTime, uOp, uThick, uLayer;
+      uniform vec3 uTopCol, uBotCol;
+      varying vec2 vUv;
+      float h21(vec2 p){ p=fract(p*vec2(127.1,311.7)); p+=dot(p,p+34.5); return fract(p.x*p.y); }
+      float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+      float fbm(vec2 p){ float v=0.0, a=0.52; for(int i=0;i<5;i++){ v+=a*vn(p); p=mat2(0.8,-0.6,0.6,0.8)*p*2.05; a*=0.48; } return v; }
+      void main(){
+        if(uOp < 0.005) discard;
+        vec2 uv = vUv;
+        float alpha = 0.0;
+        float lit = 0.6;
+        if(uLayer < 0.5){
+          // Layer 0 (Optional Separate Summit Cap Cloud): Sleek, delicate thin high-altitude lenticular cap wisp (NO hair-bun puffs!)
+          vec2 drift = vec2(-uTime * 0.015, 0.0);
+          vec2 p = vec2(uv.x * 4.8, uv.y * 2.4) + drift;
+          float n = fbm(p) * 0.72 + fbm(p * 2.2) * 0.28;
+          // Sleek gently arched lenticular lens hugging right above the summit peak
+          float arcY = 0.44 + 0.14 * (1.0 - pow((uv.x - 0.50) / 0.36, 2.0));
+          float band = exp(-pow((uv.y - arcY) / 0.13, 2.0)) * exp(-pow((uv.x - 0.50) / 0.30, 2.0));
+          float edgeGuard = smoothstep(0.0, 0.14, uv.x) * smoothstep(1.0, 0.86, uv.x) * smoothstep(0.0, 0.18, uv.y) * smoothstep(1.0, 0.84, uv.y);
+          alpha = smoothstep(0.28, 0.66, band * (0.55 + 0.78 * n)) * edgeGuard * uOp;
+          lit = clamp(0.35 + uv.y * 0.55 + n * 0.20, 0.0, 1.0);
+        } else if(uLayer < 1.5){
+          // Layer 1 (Mountain Waist Wrapping Mist): Silky horizontal mist tendrils curling across Mt. Fuji's mid-slope!
+          vec2 p1 = vec2(uv.x * 4.6 - uTime * 0.018, uv.y * 2.4);
+          vec2 p2 = vec2(uv.x * 7.8 - uTime * 0.028, uv.y * 3.6 + 2.1);
+          float n = fbm(p1) * 0.68 + fbm(p2) * 0.32;
+          float wispA = exp(-pow((uv.y - 0.38) / 0.20, 2.0)) * exp(-pow((uv.x - 0.44) / 0.36, 2.0));
+          float wispB = exp(-pow((uv.y - 0.66) / 0.17, 2.0)) * exp(-pow((uv.x - 0.58) / 0.32, 2.0));
+          float env = clamp(wispA + wispB * 0.85, 0.0, 1.0) * smoothstep(0.0, 0.12, uv.x) * smoothstep(1.0, 0.88, uv.x);
+          alpha = smoothstep(0.22, 0.64, env * (0.42 + 0.88 * n)) * uOp;
+          lit = clamp(0.36 + uv.y * 0.48 + n * 0.22, 0.0, 1.0);
+        } else {
+          // Layer 2 (Foothill Wrapping Sea of Mist): Dreamy low-altitude mist pooling across Mt. Fuji's base & Tanzawa valley!
+          vec2 p = vec2(uv.x * 4.0 + uTime * 0.011, uv.y * 1.9);
+          float n = fbm(p);
+          float xFade = smoothstep(0.0, 0.16, uv.x) * smoothstep(1.0, 0.84, uv.x);
+          float yFade = smoothstep(0.0, 0.22, uv.y) * smoothstep(1.0, 0.24, uv.y);
+          alpha = xFade * yFade * (0.38 + 0.62 * n) * uOp;
+          lit = clamp(0.40 + uv.y * 0.46, 0.0, 1.0);
+        }
+        vec3 col = mix(uBotCol, uTopCol, lit);
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.94));
+      }
+    `,
+  });
+}
+
+// 1. Optional Summit Lenticular Cap Cloud (separate toggle, OFF by default so Mt. Fuji summit & sun stay crisp!)
+const fujiCapMesh = new THREE.Mesh(new THREE.PlaneGeometry(4600, 1050), makeFujiCloudMat(0));
+fujiCapMesh.position.set(0, 1730, -140);
+fujiCapMesh.visible = false;
+// 2. Silky Mid-Slope Waist Mist Ribbons wrapping gracefully across Mt. Fuji's flank!
+const fujiBeltMesh = new THREE.Mesh(new THREE.PlaneGeometry(8200, 960), makeFujiCloudMat(1));
+fujiBeltMesh.position.set(-100, 860, 1380);
+const fujiBeltBack = new THREE.Mesh(new THREE.PlaneGeometry(9200, 820), makeFujiCloudMat(1));
+fujiBeltBack.position.set(220, 620, 1920);
+// 3. Soft Foothill Alpine Mist blanketing Mt. Fuji's base & Tanzawa valley
+const fujiMistMesh = new THREE.Mesh(new THREE.PlaneGeometry(13400, 1120), makeFujiCloudMat(2));
+fujiMistMesh.position.set(0, 380, 2550);
+
+fujiCloudGroup.add(fujiCapMesh, fujiBeltMesh, fujiBeltBack, fujiMistMesh);
+fujiGroup.add(fujiCloudGroup);
+scene.add(fujiGroup);
+
+// Shiba Park & Momiji-dani evergreen + golden autumn trees are now sculpted directly in the Blender Phase 2 GLB!
+
+// Cinematic Night Street Traffic: Realistic Dark Car Bodies + Crisp Thin Headlight & Taillight Bars (Photo 3!)
+const CAR_N = 80;
+const carBodyGeo = new THREE.BoxGeometry(1.75, 1.15, 4.2);
+const carBodyMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.32, metalness: 0.65 });
+const headBarGeo = new THREE.BoxGeometry(1.50, 0.26, 0.28);
+const tailBarGeo = new THREE.BoxGeometry(1.48, 0.24, 0.26);
+const headBarMat = new THREE.MeshBasicMaterial({ color: 0xfff2cc });
+const tailBarMat = new THREE.MeshBasicMaterial({ color: 0xff2214 });
+
+const streetBodyInst = new THREE.InstancedMesh(carBodyGeo, carBodyMat, CAR_N);
+const streetHeadInst = new THREE.InstancedMesh(headBarGeo, headBarMat, CAR_N);
+const streetTailInst = new THREE.InstancedMesh(tailBarGeo, tailBarMat, CAR_N);
+const streetCars = [];
+for (let i = 0; i < CAR_N; i++) {
+  const dir = i % 2 === 0 ? 1 : -1;
+  streetCars.push({ s: (i / CAR_N) * 1400, dir, laneX: dir > 0 ? -5.5 - (i % 2) * 3.5 : 5.5 + (i % 2) * 3.5, spd: 14 + (i % 5) * 3.2 });
+}
+scene.add(streetBodyInst, streetHeadInst, streetTailInst);
+
+// ============================================================================
+// 3. CUSTOM TOKYO PBR TEXTURES + SEAMLESS BAY OCEAN + HIERARCHICAL NIGHT SHADER
+// ============================================================================
+const texLoader = new THREE.TextureLoader();
+function loadTileTex(url, srgb = true) {
+  const t = texLoader.load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const officeAlbTex  = loadTileTex('./tex/tokyo_office_albedo.jpg?v=1', true);
+const officeEmiTex  = loadTileTex('./tex/tokyo_office_emissive.jpg?v=1', true);
+const mansionAlbTex = loadTileTex('./tex/tokyo_mansion_albedo.jpg?v=1', true);
+const mansionEmiTex = loadTileTex('./tex/tokyo_mansion_emissive.jpg?v=1', true);
+const oldBldgAlbTex = loadTileTex('./tex/tokyo_oldbldg_albedo.jpg?v=1', true);
+const oldBldgEmiTex = loadTileTex('./tex/tokyo_oldbldg_emissive.jpg?v=1', true);
+const groundPbrTex  = loadTileTex('./tex/tokyo_ground_pbr.jpg?v=1', true);
+groundPbrTex.repeat.set(90, 90);
+
+const groundSkirtMat = new THREE.MeshStandardMaterial({ color: 0x3b424d, map: groundPbrTex, roughness: 0.90, metalness: 0.04 });
+const groundSkirt = new THREE.Mesh(new THREE.CircleGeometry(15000, 72).rotateX(-Math.PI / 2), groundSkirtMat);
+groundSkirt.position.y = -4.5; // Deep vertical clearance below Tokyo Bay (ZERO Z-fighting!)
+scene.add(groundSkirt);
+
+// Far Tokyo Skyline Ring (Shinjuku / Shibuya / Marunouchi / Shinagawa — strictly excluding Tokyo Bay SE water!)
+const farCityMat = new THREE.MeshStandardMaterial({
+  color: 0x263246, map: officeAlbTex, roughness: 0.72, metalness: 0.16,
+  emissive: 0xffd296, emissiveMap: officeEmiTex, emissiveIntensity: 0.65,
+});
+{
+  const FAR_N = 1700;
+  const farInst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), farCityMat, FAR_N);
+  const d = new THREE.Object3D();
+  let fi = 0;
+  for (let i = 0; i < 4200 && fi < FAR_N; i++) {
+    const r1 = Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
+    const r2 = Math.abs(Math.sin((i + 5) * 78.2331) * 43758.5453) % 1;
+    const r3 = Math.abs(Math.sin((i + 9) * 39.4257) * 43758.5453) % 1;
+    const ang = r1 * Math.PI * 2;
+    const rad = 1850 + Math.pow(r2, 0.82) * 6600;
+    const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+    // Strictly exclude Tokyo Bay Southeast ocean sector so ZERO buildings float in the sea!
+    if (x > 620 && z > -280) continue;
+    if (x > 120 && z > 1200) continue;
+    const w = 24 + r3 * 42, dp = 22 + (i % 5) * 8;
+    const h = 22 + Math.pow(r3, 1.8) * 145;
+    d.position.set(x, h * 0.5, z);
+    d.scale.set(w, h, dp);
+    d.rotation.set(0, (i % 4) * (Math.PI * 0.5), 0);
+    d.updateMatrix();
+    farInst.setMatrixAt(fi++, d.matrix);
+  }
+  farInst.count = fi; farInst.instanceMatrix.needsUpdate = true;
+  scene.add(farInst);
+}
+
+// Organic Multi-Octave Tokyo Bay Ocean Shader (ZERO checkerboard/polka-dot grid + smooth horizon mist!)
+const waterUniforms = {
+  uTime: { value: 0 },
+  uDeep: { value: new THREE.Color(0x061428) },
+  uGlow: { value: new THREE.Color(0x1f4e7e) },
+  uFog:  { value: new THREE.Color(0x080e1f) },
+};
+const bayWaterMat = new THREE.ShaderMaterial({
+  uniforms: waterUniforms, side: THREE.DoubleSide,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  vertexShader: `varying vec3 vWPos; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWPos=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `
+    uniform float uTime; uniform vec3 uDeep, uGlow, uFog; varying vec3 vWPos;
+    float hash21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float vnoise(vec2 p){
+      vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+      return mix(mix(hash21(i), hash21(i+vec2(1,0)), f.x), mix(hash21(i+vec2(0,1)), hash21(i+vec2(1,1)), f.x), f.y);
+    }
+    void main(){
+      float dist = length(cameraPosition - vWPos);
+      vec2 p = vWPos.xz * 0.0065;
+      // Distance-filtered multi-octave organic ocean ripples (ZERO aliasing/flicker at any distance!)
+      float n1 = vnoise(p * 1.2 + vec2(uTime * 0.10, uTime * 0.06));
+      float n2 = vnoise(mat2(0.8,-0.6,0.6,0.8) * p * 2.6 - vec2(uTime * 0.13, -uTime * 0.08));
+      float n3 = vnoise(mat2(0.6,0.8,-0.8,0.6) * p * 5.8 + vec2(0.0, uTime * 0.16));
+      float hiFade = smoothstep(4200.0, 650.0, dist);
+      float wave = mix(0.5, n1 * 0.54 + n2 * 0.32 + n3 * 0.14 * hiFade, 0.35 + 0.65 * hiFade);
+      vec3 V = normalize(cameraPosition - vWPos);
+      float fresnel = pow(1.0 - max(dot(V, vec3(0.0, 1.0, 0.0)), 0.0), 3.0);
+      vec3 col = mix(uDeep, uGlow, clamp(0.18 + fresnel * 0.58 + (wave - 0.5) * 0.20, 0.0, 1.0));
+      col += mix(uGlow, vec3(1.0, 0.92, 0.78), 0.30) * smoothstep(0.66, 0.90, wave) * (0.12 + 0.22 * fresnel) * hiFade;
+      float fogF = smoothstep(2000.0, 11000.0, dist);
+      col = mix(col, uFog, fogF * 0.92);
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `,
+});
+
+// Procedural Night Road Network Shader (matte Japanese asphalt — ZERO sunset mirror glare + warm streetlamp pools!)
+function attachRoadNightShader(mat) {
+  mat.roughness = 0.84;
+  mat.metalness = 0.04;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = cityWinUniforms.uNight;
+    shader.uniforms.uTime  = ttLightUniforms.uTime;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRdPos;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRdPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uNight, uTime;\nvarying vec3 vRdPos;\nfloat rdHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        // Soft warm sodium & crisp white streetlamp pools along every Minato-ku avenue (NO fake red/white road dots!)
+        vec2 _rc = floor(vRdPos.xz / 34.0);
+        vec2 _rf = fract(vRdPos.xz / 34.0) - 0.5;
+        float _pool = exp(-dot(_rf, _rf) * 12.0);
+        float _h = rdHash(_rc);
+        vec3 _lampCol = mix(vec3(1.0, 0.62, 0.24), vec3(0.76, 0.90, 1.0), step(0.62, _h));
+        float _fade = mix(1.0, 0.35, smoothstep(400.0, 2200.0, length(vRdPos.xz)));
+        totalEmissiveRadiance += (_lampCol * _pool * 0.34) * _fade * uNight;
+      `);
+  };
+  mat.needsUpdate = true;
+}
+
+// World-Space Ground PBR Shader (gives TT_GroundPlane crisp asphalt/urban block texture!)
+function attachGroundPBRShader(mat) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uGndTex = { value: groundPbrTex };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGPos;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uGndTex;\nvarying vec3 vGPos;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 _gt = texture2D(uGndTex, vGPos.xz * 0.008).rgb;
+        diffuseColor.rgb *= mix(vec3(0.75), _gt * 2.1, 0.78);
+      `);
+  };
+  mat.needsUpdate = true;
+}
+
+// Organic Shiba Park Lawn Mottled Grass Shader (+ April Fallen Sakura Petal Carpet when Sakura Mode is ON!)
+const parkGrassUniforms = { uSakura: { value: 0.0 } };
+function attachParkGrassShader(mat) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uSakura = parkGrassUniforms.uSakura;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPkPos;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvPkPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSakura;\nvarying vec3 vPkPos;\nfloat pkH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }\nfloat pkN(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(pkH(i),pkH(i+vec2(1,0)),f.x),mix(pkH(i+vec2(0,1)),pkH(i+vec2(1,1)),f.x),f.y); }')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float _g1 = pkN(vPkPos.xz * 0.045);
+        float _g2 = pkN(vPkPos.xz * 0.19);
+        float _m = _g1 * 0.65 + _g2 * 0.35;
+        vec3 _grass = mix(vec3(0.08, 0.19, 0.10), vec3(0.18, 0.32, 0.16), _m);
+        if(uSakura > 0.01){
+          // Scattered fallen pink cherry blossom petal drifts across Shiba Park lawns!
+          float _pDrift = smoothstep(0.46, 0.78, pkN(vPkPos.xz * 0.14 + vec2(4.2, 1.7)) * 0.72 + pkN(vPkPos.xz * 0.55) * 0.28);
+          vec3 _petalTint = mix(vec3(0.95, 0.74, 0.83), vec3(1.00, 0.88, 0.93), pkN(vPkPos.xz * 0.42));
+          _grass = mix(_grass, _petalTint, _pDrift * 0.52 * uSakura);
+        }
+        diffuseColor.rgb = _grass;
+      `);
+  };
+  mat.needsUpdate = true;
+}
+
+// GPU World-Space 3-Style Tokyo Facade with Per-Building Baked UV ID (ZERO Roof Checkerboard Slicing!)
+const cityWinUniforms = { uNight: { value: 1.0 } };
+function attachTokyoWindowShader(mat, style = 'office', boost = 0.55) {
+  const albTex = style === 'office' ? officeAlbTex : (style === 'old' ? oldBldgAlbTex : mansionAlbTex);
+  const emiTex = style === 'office' ? officeEmiTex : (style === 'old' ? oldBldgEmiTex : mansionEmiTex);
+  const uvScale = style === 'office' ? 0.015 : (style === 'old' ? 0.022 : 0.020);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight  = cityWinUniforms.uNight;
+    shader.uniforms.uAlbTex = { value: albTex };
+    shader.uniforms.uEmiTex = { value: emiTex };
+    shader.uniforms.uBoost  = { value: boost };
+    shader.uniforms.uScale  = { value: uvScale };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTkPos;\nvarying vec3 vTkNrm;\nvarying vec2 vTkBid;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTkPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvTkNrm = normalize(mat3(modelMatrix) * objectNormal);\nvTkBid = uv;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uNight, uBoost, uScale;\nuniform sampler2D uAlbTex, uEmiTex;\nvarying vec3 vTkPos, vTkNrm;\nvarying vec2 vTkBid;\nfloat tkHash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float _wMaskC = 1.0 - smoothstep(0.55, 0.82, abs(vTkNrm.y));
+        // Continuous tangent-projected wall arc-length (ZERO 45-degree chamfer pixel flipping / flickering!)
+        vec2 _hNrmC = normalize(vTkNrm.xz + vec2(1e-5, 0.0));
+        float _uCoord = dot(vTkPos.xz, vec2(-_hNrmC.y, _hNrmC.x));
+        // Exact per-building baked hash from Blender UVMap (ZERO 31m grid checkerboard slicing on large roofs!)
+        float _bH1 = (vTkBid.x + vTkBid.y > 0.001) ? vTkBid.x : 0.48;
+        vec2 _fuv = vec2(_uCoord * uScale + _bH1 * 0.73, vTkPos.y * uScale * 1.15);
+        vec3 _alb = texture2D(uAlbTex, _fuv).rgb;
+        // Authentic Multi-Tone Japanese Facade Palette (pale cream, cool grey, dark slate, warm brick-taupe, silver concrete, deep charcoal!)
+        vec3 _bTone;
+        if (_bH1 < 0.20)      _bTone = vec3(0.92, 0.89, 0.84);
+        else if (_bH1 < 0.42) _bTone = vec3(0.62, 0.66, 0.71);
+        else if (_bH1 < 0.62) _bTone = vec3(0.32, 0.36, 0.43);
+        else if (_bH1 < 0.78) _bTone = vec3(0.52, 0.45, 0.40);
+        else if (_bH1 < 0.90) _bTone = vec3(0.76, 0.78, 0.82);
+        else                  _bTone = vec3(0.20, 0.24, 0.30);
+        vec3 _roofCol = diffuseColor.rgb * _bTone * 0.65;
+        vec3 _wallCol = diffuseColor.rgb * _alb * _bTone * 1.55;
+        diffuseColor.rgb = mix(_roofCol, _wallCol, _wMaskC);
+      `)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float _wallMask = 1.0 - smoothstep(0.55, 0.82, abs(vTkNrm.y));
+        // Continuous tangent-projected horizontal coordinate eliminates 100% of diagonal/chamfer window flicker!
+        vec2 _hNrmE = normalize(vTkNrm.xz + vec2(1e-5, 0.0));
+        float _uCoordE = dot(vTkPos.xz, vec2(-_hNrmE.y, _hNrmE.x));
+        float _bHE  = (vTkBid.x + vTkBid.y > 0.001) ? vTkBid.x : 0.48;
+        float _bH2E = (vTkBid.x + vTkBid.y > 0.001) ? vTkBid.y : 0.72;
+        vec2 _wuv = vec2(_uCoordE * uScale + _bHE * 0.73, vTkPos.y * uScale * 1.15);
+        vec3 _win = texture2D(uEmiTex, _wuv).rgb;
+        // Smooth anti-aliased sparse window lights (~14% lit, distance-attenuated to prevent sub-pixel shimmer!)
+        vec2 _winCell = floor(vec2(_uCoordE * 0.22, vTkPos.y * 0.26));
+        vec2 _winFrac = fract(vec2(_uCoordE * 0.22, vTkPos.y * 0.26));
+        float _cellEdge = smoothstep(0.05, 0.14, _winFrac.x) * smoothstep(0.95, 0.86, _winFrac.x)
+                        * smoothstep(0.08, 0.18, _winFrac.y) * smoothstep(0.92, 0.82, _winFrac.y);
+        float _wSparse = step(0.82, tkHash(_winCell + vec2(_bHE * 97.3, _bH2E * 53.1)));
+        float _bQuiet  = step(0.26, _bH2E);
+        vec3 _temp = mix(vec3(0.84, 0.92, 1.00), vec3(1.00, 0.86, 0.62), smoothstep(0.35, 0.82, _bHE));
+        float _camD = length(cameraPosition - vTkPos);
+        float _aaFade = mix(1.0, 0.55, smoothstep(550.0, 2200.0, _camD));
+        vec3 _softLit = _win * _wSparse * _cellEdge * _bQuiet * _temp * 0.46 * _aaFade;
+        totalEmissiveRadiance += _softLit * _wallMask * uNight * uBoost;
+      `);
+  };
+  mat.needsUpdate = true;
+}
+
+// Tokyo Tower TRUE DIRECTIONAL NORMAL-BASED FLOODLIGHT SHADER (Matches Real Photos 1 & 4 — ZERO "painted-on" flat look!)
+const ttLightUniforms = { uTime: { value: 0 }, uNight: { value: 1.0 }, uMode: { value: 0 } };
+function attachTokyoTowerLightShader(mat, isWhiteBand = false) {
+  mat.roughness = 0.34;
+  mat.metalness = 0.68;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = ttLightUniforms.uTime;
+    shader.uniforms.uNight = ttLightUniforms.uNight;
+    shader.uniforms.uMode = ttLightUniforms.uMode;
+    shader.uniforms.uIsWhite = { value: isWhiteBand ? 1.0 : 0.0 };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTtWPos;\nvarying vec3 vTtNrm;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTtWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvTtNrm = normalize(mat3(modelMatrix) * objectNormal);');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime, uNight, uIsWhite;\nuniform int uMode;\nvarying vec3 vTtWPos, vTtNrm;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float _y = vTtWPos.y;
+        float _h = clamp(_y / 333.0, 0.0, 1.0);
+        vec3 _N = normalize(vTtNrm);
+        // EXACT PHOTO-MATCHED TOKYO TOWER FLOODLIGHTING (Real painted red/white steel + 4 tight inner floodlight hotspots!)
+        vec3 _corePt = vec3(0.0, clamp(_y - 8.0, 12.0, 290.0), 0.0);
+        vec3 _toCore = normalize(_corePt - vTtWPos);
+        float _inward = max(0.0, dot(_N, _toCore));
+        float _underside = clamp(-_N.y * 0.72 + 0.28, 0.0, 1.0);
+        float _dirShade = 0.12 + 0.88 * clamp(_inward * 0.85 + _underside * 0.60, 0.0, 1.0);
+
+        // Tight radial falloff so outer steel legs remain crisp painted red/white steel while inner core blazes!
+        float _radDist = length(vTtWPos.xz);
+        float _coreMask = 0.22 + 0.78 * exp(-pow(_radDist / 20.0, 2.0));
+
+        // 4 Tight Real Floodlight Hotspots (exact vertical placement from real Tokyo Tower photography!)
+        float _pArch  = exp(-pow((_y - 26.0) / 24.0, 2.0)) * 1.55;  // Blazing golden core right above FootTown
+        float _pUnder = exp(-pow((_y - 135.0) / 14.0, 2.0)) * 1.35; // Focused orange pool right under 150m deck
+        float _pMidW  = exp(-pow((_y - 186.0) / 18.0, 2.0)) * 1.25; // Crisp champagne-white spotlight on 150-200m white band
+        float _pUpR   = exp(-pow((_y - 224.0) / 18.0, 2.0)) * 1.10; // Upper red band glow
+        float _pSpire = exp(-pow((_y - 282.0) / 26.0, 2.0)) * 1.15; // Upper broadcast mast glow
+        float _intensity = (0.08 + _pArch + _pUnder + _pMidW + _pUpR + _pSpire) * _coreMask * _dirShade;
+
+        vec3 _deepRedOrg = vec3(0.96, 0.20, 0.02);
+        vec3 _warmGold   = vec3(1.00, 0.68, 0.24);
+        vec3 _glow = mix(_deepRedOrg, _warmGold, clamp((_intensity - 0.35) * 0.75, 0.0, 1.0)) * _intensity * 1.18;
+        // White aviation band (158..204m) catches iconic warm golden-yellow floodlight (exact reference photo signature!)
+        if (uIsWhite > 0.5 && _y > 156.0 && _y < 206.0) {
+          _glow = mix(_glow, vec3(1.00, 0.76, 0.22) * _intensity * 1.32, 0.78);
+        }
+        if (uMode == 1) {
+          float _ph = _h * 6.283 + uTime * 0.9;
+          _glow = (0.45 + 0.55 * cos(_ph + vec3(0.0, 2.1, 4.2))) * _intensity * 0.95;
+        } else if (uMode == 2) {
+          _glow = mix(vec3(1.0, 0.24, 0.52), vec3(1.0, 0.72, 0.86), clamp(_intensity * 0.7, 0.0, 1.0)) * _intensity * 0.90;
+        }
+        totalEmissiveRadiance = _glow * uNight;
+      `);
+  };
+  mat.needsUpdate = true;
+}
+
+// ============================================================================
+// 4. LOAD 1:1 BLENDER DRACO GLB (Tokyo Tower + Azabudai + Roppongi + 9,000 Bldgs!)
+// ============================================================================
+const cityMats = [];
+const heroNightMats = [];
+let footTownMat = null;
+let roofEquipMat = null;
+let heroFinMat = null;
+let beaconMesh = null;
+
+// Crisp Rooftop Red Aviation Warning Beacons across Minato-ku Skyscrapers (matching Photo 4!)
+const roofBeacons = new THREE.InstancedMesh(new THREE.SphereGeometry(1.15, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff1e14 }), 140);
+{
+  const dB = new THREE.Object3D();
+  for (let i = 0; i < 140; i++) {
+    const r1 = Math.abs(Math.sin((i + 3) * 19.13) * 43758.5453) % 1;
+    const r2 = Math.abs(Math.sin((i + 11) * 73.71) * 43758.5453) % 1;
+    const r3 = Math.abs(Math.sin((i + 23) * 41.29) * 43758.5453) % 1;
+    const ang = r1 * Math.PI * 2;
+    const rad = 220 + Math.sqrt(r2) * 1850;
+    const bx = Math.cos(ang) * rad, bz = Math.sin(ang) * rad;
+    if (bx > 680 && bz > -150) { dB.scale.set(0,0,0); } else {
+      dB.position.set(bx, 75 + r3 * 135, bz);
+      dB.scale.set(1, 1, 1);
+    }
+    dB.updateMatrix();
+    roofBeacons.setMatrixAt(i, dB.matrix);
+  }
+  roofBeacons.instanceMatrix.needsUpdate = true;
+  scene.add(roofBeacons);
+}
+
+const gltfLoader = new GLTFLoader();
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+gltfLoader.setDRACOLoader(dracoLoader);
+
+// ============================================================================
+// 2B. DYNAMIC VOLUMETRIC CLOUDS (云雾/富士流云) + 48 FLOCKING BIRDS (飞鸟) + 3D AIRLINERS (动态客机)
+// ============================================================================
+const cloudUniforms = {
+  uTime: { value: 0 },
+  uCol:  { value: new THREE.Color(0x4e667e) },
+  uSunC: { value: new THREE.Color(0xffd2a8) },
+  uOp:   { value: 0.34 },
+};
+const cloudMat = new THREE.ShaderMaterial({
+  uniforms: cloudUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: `varying vec2 vUv; varying vec3 vWPos; void main(){ vUv=uv; vec4 wp=modelMatrix*vec4(position,1.0); vWPos=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `
+    uniform float uTime, uOp; uniform vec3 uCol, uSunC; varying vec2 vUv; varying vec3 vWPos;
+    float h21(vec2 p){ p=fract(p*vec2(127.1,311.7)); p+=dot(p,p+34.5); return fract(p.x*p.y); }
+    float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+    float fbm(vec2 p){ float v=0.0, a=0.5; for(int i=0;i<5;i++){ v+=a*vn(p); p=mat2(0.8,-0.6,0.6,0.8)*p*2.04; a*=0.5; } return v; }
+    void main(){
+      vec2 drift = vec2(uTime * 0.022, uTime * 0.008);
+      vec2 p = vWPos.xz * 0.00048 + drift;
+      float c = fbm(p);
+      float cLight = fbm(p + vec2(0.18, 0.12));
+      float mask = smoothstep(0.38, 0.76, c);
+      float silverEdge = clamp((c - cLight) * 2.4 + 0.5, 0.0, 1.0);
+      vec3 col = mix(uCol * 0.78, mix(uCol, uSunC, 0.45), silverEdge);
+      float radFade = 1.0 - smoothstep(3200.0, 10800.0, length(vWPos.xz));
+      gl_FragColor = vec4(col, mask * radFade * uOp);
+    }
+  `,
+});
+const cloudLayer1 = new THREE.Mesh(new THREE.PlaneGeometry(22000, 22000).rotateX(-Math.PI / 2), cloudMat);
+cloudLayer1.position.y = 540;
+const cloudLayer2 = new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), cloudMat);
+cloudLayer2.position.y = 880;
+scene.add(cloudLayer1, cloudLayer2);
+
+// 48 Volumetric 3D Drifting Cloud Puffs right around & grazing Tokyo Tower's upper spire (visible from ALL angles — zero fake orange halo!)
+const puffTex = (() => {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  const blobs = [
+    [256, 138, 128, 86, 0.34], [176, 148, 108, 72, 0.30], [338, 148, 110, 74, 0.30],
+    [218, 106,  92, 66, 0.28], [296, 112,  88, 64, 0.26], [118, 162,  76, 50, 0.22],
+    [394, 160,  78, 52, 0.22],
+  ];
+  for (const [bx, by, rx, ry, a] of blobs) {
+    ctx.save(); ctx.translate(bx, by); ctx.scale(1, ry / rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+    g.addColorStop(0.0, `rgba(255,255,255,${a})`);
+    g.addColorStop(0.55, `rgba(245,250,255,${a * 0.45})`);
+    g.addColorStop(1.0, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const ttCloudPuffMat = new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, color: 0x6c86a2, opacity: 0.44 });
+const ttCloudPuffs = [];
+for (let i = 0; i < 48; i++) {
+  const sp = new THREE.Sprite(ttCloudPuffMat);
+  const r1 = Math.abs(Math.sin((i + 1) * 19.31) * 43758.5453) % 1;
+  const r2 = Math.abs(Math.sin((i + 7) * 73.17) * 43758.5453) % 1;
+  const r3 = Math.abs(Math.sin((i + 13) * 41.89) * 43758.5453) % 1;
+  // Half drift closely around Tokyo Tower's upper spire (y=230..365m), half drift higher across Minato-ku (y=410..560m)
+  const isNear = i < 24;
+  const x = (r1 - 0.5) * (isNear ? 1150 : 2800);
+  const z = (r2 - 0.5) * (isNear ? 1150 : 2800);
+  const y = isNear ? (230 + r3 * 135) : (405 + r3 * 165);
+  const w = (isNear ? 240 : 420) + (i % 5) * 58;
+  sp.position.set(x, y, z);
+  sp.scale.set(w, w * 0.42, 1);
+  scene.add(sp);
+  ttCloudPuffs.push({ sp, spd: (isNear ? 6.5 : 11.0) + (i % 4) * 2.2, span: isNear ? 700 : 1550 });
+}
+
+// 10 Volumetric 3D Crepuscular Sunbeams / God Rays Piercing Down From Clouds (穿云丁达尔光束!)
+// Uses open-ended flared cones with Fresnel edge softening (ZERO hard polygon edges from ANY camera angle!)
+const godRayUniforms = {
+  uTime:      { value: 0 },
+  uColor:     { value: new THREE.Color(0xffbe72) },
+  uIntensity: { value: 0.0 },
+};
+const godRayMat = new THREE.ShaderMaterial({
+  uniforms: godRayUniforms,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  side: THREE.FrontSide,
+  vertexShader: `
+    varying vec2 vUv;
+    varying vec3 vNrmW;
+    varying vec3 vViewW;
+    varying float vCamDist;
+    void main(){
+      vUv = uv;
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vNrmW = normalize(mat3(modelMatrix) * normal);
+      vec3 toCam = cameraPosition - wp.xyz;
+      vCamDist = length(toCam);
+      vViewW = normalize(toCam);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }
+  `,
+  fragmentShader: `
+    uniform float uTime, uIntensity;
+    uniform vec3 uColor;
+    varying vec2 vUv;
+    varying vec3 vNrmW, vViewW;
+    varying float vCamDist;
+    void main(){
+      // Smooth Fresnel falloff so cylinder silhouette edges dissolve 100% seamlessly to zero!
+      float edgeSoft = pow(clamp(abs(dot(normalize(vNrmW), normalize(vViewW))), 0.0, 1.0), 2.35);
+      // Softly emerge from upper cloud gaps (vUv.y near 1) and dissolve mistily into city atmosphere (vUv.y near 0)
+      float topFade = smoothstep(1.0, 0.70, vUv.y);
+      float botFade = smoothstep(0.0, 0.56, vUv.y);
+      // Organic drifting cloud-gap shimmer & fine multi-shaft crepuscular striations
+      float streak = 0.62
+        + 0.24 * sin(vUv.x * 18.8495 + uTime * 0.16)
+        + 0.14 * cos(vUv.x * 37.6991 - uTime * 0.22 + vUv.y * 2.0);
+      float shimmer = 0.84 + 0.16 * sin(uTime * 0.42 + vUv.x * 6.2831);
+      // Fade cleanly if camera flies right inside a shaft
+      float proxFade = smoothstep(95.0, 340.0, vCamDist);
+      float alpha = edgeSoft * topFade * botFade * streak * shimmer * proxFade * uIntensity;
+      vec3 col = mix(uColor, vec3(1.0, 0.96, 0.84), smoothstep(0.45, 0.95, vUv.y) * 0.35);
+      gl_FragColor = vec4(col * alpha, alpha);
+    }
+  `,
+});
+const godRayGroup = new THREE.Group();
+const godRaySpecs = [
+  // Distant grand shafts piercing down from western clouds across the Mt. Fuji & Tokyo Tower horizon
+  { x: -1550, y: 390, z:  480, rTop:  62, rBot: 215, len: 1080, rz: -0.46, rx:  0.14 },
+  { x: -1180, y: 375, z:  260, rTop:  54, rBot: 190, len: 1020, rz: -0.44, rx:  0.12 },
+  { x:  -860, y: 360, z:   95, rTop:  48, rBot: 170, len:  960, rz: -0.43, rx:  0.13 },
+  { x:  -520, y: 345, z: -130, rTop:  44, rBot: 155, len:  900, rz: -0.42, rx:  0.11 },
+  // Mid-ground shafts cutting gracefully past Tokyo Tower & Azabudai Hills
+  { x:  -210, y: 315, z:  165, rTop:  36, rBot: 128, len:  820, rz: -0.40, rx:  0.12 },
+  { x:    85, y: 305, z:  -55, rTop:  34, rBot: 120, len:  780, rz: -0.39, rx:  0.11 },
+  // Warm shafts illuminating Shiba Park & Zojo-ji Temple courtyard
+  { x:   265, y: 270, z:  140, rTop:  30, rBot: 108, len:  700, rz: -0.38, rx:  0.10 },
+  { x:   460, y: 280, z: -210, rTop:  36, rBot: 126, len:  760, rz: -0.40, rx:  0.11 },
+  // Wide atmospheric horizon rays framing Mount Fuji's flanks
+  { x: -2450, y: 460, z:  980, rTop:  95, rBot: 310, len: 1280, rz: -0.48, rx:  0.15 },
+  { x: -2100, y: 440, z: -220, rTop:  82, rBot: 270, len: 1180, rz: -0.47, rx:  0.13 },
+];
+for (const s of godRaySpecs) {
+  const geo = new THREE.CylinderGeometry(s.rTop, s.rBot, s.len, 24, 1, true);
+  const mesh = new THREE.Mesh(geo, godRayMat);
+  mesh.position.set(s.x, s.y, s.z);
+  mesh.rotation.set(s.rx, 0, s.rz);
+  godRayGroup.add(mesh);
+}
+scene.add(godRayGroup);
+
+// 48 Animated Flocking Birds (飞鸟群 — streamlined body + swept flapping/gliding wings around Tokyo Tower & Shiba Park!)
+const BIRD_N = 48;
+const birdsGroup = new THREE.Group();
+const birdMat = new THREE.MeshStandardMaterial({ color: 0x1c2430, roughness: 0.7, side: THREE.DoubleSide });
+const birdBodyGeo = new THREE.ConeGeometry(0.28, 1.55, 5).rotateX(Math.PI / 2);
+const wingGeo = new THREE.BufferGeometry();
+wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+  0.0, 0.0, -0.35,  1.85, 0.0, 0.18,  0.0, 0.0, 0.42,
+  1.85, 0.0, 0.18,  2.45, 0.0, 0.52,  0.0, 0.0, 0.42,
+], 3));
+wingGeo.computeVertexNormals();
+const birdList = [];
+for (let i = 0; i < BIRD_N; i++) {
+  const b = new THREE.Group();
+  const body = new THREE.Mesh(birdBodyGeo, birdMat);
+  const wL = new THREE.Mesh(wingGeo, birdMat);
+  const wR = new THREE.Mesh(wingGeo, birdMat);
+  wR.scale.x = -1;
+  b.add(body, wL, wR);
+  const sc = 0.85 + (i % 4) * 0.22;
+  b.scale.setScalar(sc);
+  birdsGroup.add(b);
+  const flock = i % 3;
+  birdList.push({
+    g: b, wL, wR,
+    rad: (flock === 0 ? 95 : (flock === 1 ? 155 : 230)) + (i % 7) * 26,
+    cx: flock === 0 ? 0 : (flock === 1 ? 210 : -140),
+    cz: flock === 0 ? 0 : (flock === 1 ? 120 : 60),
+    y: 68 + (i % 9) * 18,
+    ang: (i / BIRD_N) * Math.PI * 2,
+    spd: (flock === 1 ? -1 : 1) * (0.18 + (i % 5) * 0.032),
+    flapSpd: 6.8 + (i % 4) * 1.1,
+    phase: i * 1.17,
+  });
+}
+scene.add(birdsGroup);
+
+// 4 Detailed 3D Dynamic Airliners (fuselage + swept wings + tail fin + red/green nav lights + soft feathered twin contrails!)
+const planes = [];
+const planeBodyMat = new THREE.MeshStandardMaterial({ color: 0xeef3f8, roughness: 0.35, metalness: 0.4 });
+const contrailUniforms = { uOp: { value: 0.16 } };
+const contrailMat = new THREE.ShaderMaterial({
+  uniforms: contrailUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform float uOp; varying vec2 vUv;
+    void main(){
+      // Twin-engine wispy contrail fading softly to 0 at both ends & edges (ZERO hard rectangular bar!)
+      float eng1 = exp(-pow((vUv.x - 0.32) / 0.10, 2.0));
+      float eng2 = exp(-pow((vUv.x - 0.68) / 0.10, 2.0));
+      float fadeStart = smoothstep(1.0, 0.88, vUv.y);
+      float fadeTail  = pow(smoothstep(0.0, 0.92, vUv.y), 1.8);
+      float a = (eng1 + eng2) * fadeStart * fadeTail * uOp;
+      gl_FragColor = vec4(0.92, 0.95, 1.0, a);
+    }
+  `,
+});
+for (let i = 0; i < 4; i++) {
+  const g = new THREE.Group();
+  const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.0, 22, 8).rotateX(Math.PI / 2), planeBodyMat);
+  const wings    = new THREE.Mesh(new THREE.BoxGeometry(22, 0.42, 3.8), planeBodyMat);
+  wings.position.z = 1.2;
+  const tailV    = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.8, 3.4), planeBodyMat);
+  tailV.position.set(0, 2.3, -9.5);
+  const tailH    = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.32, 2.2), planeBodyMat);
+  tailH.position.set(0, 0.5, -10.0);
+  const navRed   = new THREE.Mesh(new THREE.SphereGeometry(1.05, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff2418 }));
+  navRed.position.set(-11.2, 0.2, 1.2);
+  const navGrn   = new THREE.Mesh(new THREE.SphereGeometry(1.05, 6, 6), new THREE.MeshBasicMaterial({ color: 0x18ff68 }));
+  navGrn.position.set( 11.2, 0.2, 1.2);
+  const strobe   = new THREE.Mesh(new THREE.SphereGeometry(1.65, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  strobe.position.set(0, -1.4, 0);
+  const contrail = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 180).rotateX(-Math.PI / 2), contrailMat);
+  contrail.position.set(0, -0.3, -102);
+  g.add(fuselage, wings, tailV, tailH, navRed, navGrn, strobe, contrail);
+  scene.add(g);
+  const vx = (i % 2 === 0 ? 1 : -1) * (58 + i * 11);
+  const vz = (i < 2 ? 1 : -1) * (24 + i * 7);
+  g.rotation.y = Math.atan2(vx, vz);
+  planes.push({ g, strobe, contrail, x: -3400 + i * 2100, y: 560 + i * 105, z: -1800 + i * 1300, vx, vz });
+}
+
+// Live Multi-Avenue Tokyo Traffic: 260 Realistic Cars (Dark Body + Crisp Headlight/Taillight Bars) across 74 Real OSM Avenues!
+const OSM_CAR_N = 260;
+const osmBodyInst = new THREE.InstancedMesh(carBodyGeo, carBodyMat, OSM_CAR_N);
+const osmHeadInst = new THREE.InstancedMesh(headBarGeo, headBarMat, OSM_CAR_N);
+const osmTailInst = new THREE.InstancedMesh(tailBarGeo, tailBarMat, OSM_CAR_N);
+const osmTrafficPaths = [];
+const osmCars = [];
+scene.add(osmBodyInst, osmHeadInst, osmTailInst);
+fetch('./tokyo_roads.json?v=4').then(r => r.ok ? r.json() : []).then((paths) => {
+  for (const pts of paths) {
+    if (!pts || pts.length < 2) continue;
+    let totalLen = 0;
+    const segs = [];
+    for (let k = 0; k < pts.length - 1; k++) {
+      const dx = pts[k+1][0] - pts[k][0], dz = pts[k+1][1] - pts[k][1];
+      const len = Math.hypot(dx, dz);
+      if (len < 1) continue;
+      segs.push({ x0: pts[k][0], z0: pts[k][1], x1: pts[k+1][0], z1: pts[k+1][1], dx: dx/len, dz: dz/len, len, start: totalLen });
+      totalLen += len;
+    }
+    if (totalLen > 35) osmTrafficPaths.push({ segs, totalLen });
+  }
+  if (osmTrafficPaths.length > 0) {
+    for (let i = 0; i < OSM_CAR_N; i++) {
+      const pIdx = i % osmTrafficPaths.length;
+      const dir = (i % 2 === 0) ? 1 : -1;
+      osmCars.push({ pIdx, dir, s: Math.random() * osmTrafficPaths[pIdx].totalLen, spd: 11 + (i % 6) * 2.6, lane: dir * 2.6 });
+    }
+  }
+}).catch(() => {});
+
+// Load ONLY High-Rise / Rooftop Corporate Billboards (屋上広告塔 — mounted on steel roof legs, ZERO street-level floating signs!)
+const jpBillHTex = loadTileTex('./tex/tokyo_jp_billboards_h.jpg?v=1', true);
+const jpBillboardMats = [];
+fetch('./tokyo_billboards.json?v=6').then(r => r.ok ? r.json() : []).then((items) => {
+  const hMats = [];
+  for (let i = 0; i < 6; i++) {
+    const t = jpBillHTex.clone(); t.needsUpdate = true;
+    t.repeat.set(0.5, 1 / 3); t.offset.set((i % 2) * 0.5, 1.0 - (Math.floor(i / 2) + 1) / 3);
+    const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.72, roughness: 0.42, side: THREE.DoubleSide });
+    hMats.push(m); jpBillboardMats.push(m);
+  }
+  const billGroup = new THREE.Group();
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1c222c, roughness: 0.65, metalness: 0.72 });
+  for (const it of items) {
+    if (it.type !== 'h') continue; // Strictly rooftop corporate billboards only!
+    const mat = hMats[it.idx % 6];
+    const holder = new THREE.Group();
+    holder.position.set(it.x, it.y, it.z);
+    holder.rotation.y = it.ry;
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(it.w, it.h, 0.36), [frameMat, frameMat, frameMat, frameMat, mat, mat]);
+    // Twin dark steel roof-mount support legs anchoring the signboard firmly into the building roof
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.4, 0.42), frameMat);
+    legL.position.set(-it.w * 0.34, -it.h * 0.5 - 2.0, 0);
+    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.4, 0.42), frameMat);
+    legR.position.set( it.w * 0.34, -it.h * 0.5 - 2.0, 0);
+    holder.add(panel, legL, legR);
+    billGroup.add(holder);
+  }
+  scene.add(billGroup);
+}).catch(() => {});
+
+// Disabled overlapping PLATEAU tile overlay so zero duplicate buildings or coarse tower stubs collide with our 1:1 OSM city & Tokyo Tower!
+
+// High-Craft Branched Japanese Park Trees + Standalone AAA Sculpted Botanical Sakura Trees (sakura_tree_hero.glb!)
+const NORMAL_TREE_PALETTE = [0x1c3d24, 0x264b2c, 0x315932, 0x3c5e34, 0x56482a].map(hex => new THREE.Color(hex));
+// Subtle natural blossom tint variation layered over our photorealistic Somei-Yoshino alpha-cutout cherry blossom sprig texture!
+const SAKURA_TINT_PALETTE = [0xffffff, 0xffeef5, 0xffdfec, 0xffd2e4, 0xfff5f9].map(hex => new THREE.Color(hex));
+let parkTrunkInst = null, parkCrownInst = null, parkTreeData = [];
+let aaaSakuraGroup = null, aaaSakuraBlosMat = null;
+const sakuraTreeMatrices = [];
+
+// In Sakura Mode: keep 50% of existing park trees in their natural rich green/olive shades, and bloom the other 50% + temple sakura groves with our real AAA sakura GLB!
+const GREEN_TINT_MODES = [0x8eb88a, 0xa2cc98, 0xb6da9e, 0x9ac492, 0xc4b882].map(hex => new THREE.Color(hex));
+function applyTreeSeasonColors() {
+  const isNight = (currentTOD === 'night' || currentTOD === 'blue');
+  const isSunset = (currentTOD === 'sunset');
+  if (parkTrunkInst && parkCrownInst && parkTreeData.length) {
+    const dT = new THREE.Object3D();
+    for (let i = 0; i < parkTreeData.length; i++) {
+      const [tx, tz, sc, rot, tone] = parkTreeData[i];
+      const keepGreen = !sakuraMode || (i % 2 === 0);
+      dT.position.set(tx, 0.12, tz);
+      dT.rotation.set(0, rot, 0);
+      if (keepGreen) dT.scale.set(sc, sc * (0.92 + (i % 3) * 0.08), sc);
+      else dT.scale.set(0, 0, 0);
+      dT.updateMatrix();
+      parkTrunkInst.setMatrixAt(i, dT.matrix);
+      parkCrownInst.setMatrixAt(i, dT.matrix);
+      parkCrownInst.setColorAt(i, GREEN_TINT_MODES[tone % GREEN_TINT_MODES.length]);
+    }
+    parkTrunkInst.instanceMatrix.needsUpdate = true;
+    parkCrownInst.instanceMatrix.needsUpdate = true;
+    if (parkCrownInst.instanceColor) parkCrownInst.instanceColor.needsUpdate = true;
+  }
+  if (aaaSakuraGroup) aaaSakuraGroup.visible = sakuraMode;
+  if (aaaSakuraBlosMat) {
+    // Soft luminous Yozakura (night cherry blossom) uplight at night/dusk, natural sunlit petals by day!
+    aaaSakuraBlosMat.emissive.setHex(isNight ? 0xff9ec6 : (isSunset ? 0xffb8cf : 0xffdce8));
+    aaaSakuraBlosMat.emissiveIntensity = isNight ? 0.42 : (isSunset ? 0.20 : 0.08);
+  }
+}
+
+// Load Photorealistic Botanical Sakura Blossom Sprig, Green Broadleaf Sprig, Under-Tree Fallen Petals & Cherry Bark!
+const sakuraBlosTex = texLoader.load('./tex/sakura_blossom_alpha.png?v=1');
+sakuraBlosTex.colorSpace = THREE.SRGBColorSpace; sakuraBlosTex.anisotropy = 8;
+const greenLeafTex = texLoader.load('./tex/green_foliage_alpha.png?v=1');
+greenLeafTex.colorSpace = THREE.SRGBColorSpace; greenLeafTex.anisotropy = 8;
+const groundPetalTex = texLoader.load('./tex/sakura_ground_petals.png?v=1');
+groundPetalTex.colorSpace = THREE.SRGBColorSpace; groundPetalTex.anisotropy = 4;
+const sakuraBarkTex = loadTileTex('./tex/sakura_bark.jpg?v=1', true);
+
+function attachLeafWindSway(mat, amp = 0.032) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = ttLightUniforms.uTime;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float _sway = max(0.0, (position.y - 2.2) * ${amp.toFixed(4)});
+        transformed.x += sin(uTime * 1.45 + position.z * 0.7 + instanceMatrix[3][0] * 0.15) * _sway;
+        transformed.z += cos(uTime * 1.15 + position.x * 0.7 + instanceMatrix[3][2] * 0.15) * _sway * 0.7;
+      `);
+  };
+}
+
+function buildAAASakuraInstancedForest(spots) {
+  gltfLoader.load('./sakura_tree_hero.glb?v=2', (sGltf) => {
+    let trunkGeo = null, blosGeo = null;
+    sGltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.name.includes('Trunk')) trunkGeo = o.geometry;
+      else if (o.name.includes('Blossom')) blosGeo = o.geometry;
+    });
+    if (!trunkGeo || !blosGeo || !spots.length) return;
+
+    const barkMat = new THREE.MeshStandardMaterial({ map: sakuraBarkTex, color: 0xb89688, roughness: 0.90, metalness: 0.02 });
+    aaaSakuraBlosMat = new THREE.MeshStandardMaterial({
+      map: sakuraBlosTex,
+      alphaTest: 0.36,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+      roughness: 0.72,
+      metalness: 0.0,
+      emissive: 0xffb8cf,
+      emissiveMap: sakuraBlosTex,
+      emissiveIntensity: 0.14,
+    });
+    attachLeafWindSway(aaaSakuraBlosMat, 0.034);
+
+    const sTrunkInst = new THREE.InstancedMesh(trunkGeo, barkMat, spots.length);
+    const sBlosInst  = new THREE.InstancedMesh(blosGeo, aaaSakuraBlosMat, spots.length);
+    // Delicate fallen sakura petal carpet rings beneath EVERY blooming cherry tree!
+    const gpGeo = new THREE.PlaneGeometry(10.8, 10.8).rotateX(-Math.PI / 2);
+    const gpMat = new THREE.MeshBasicMaterial({
+      map: groundPetalTex, transparent: true, opacity: 0.78, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
+    const sGroundInst = new THREE.InstancedMesh(gpGeo, gpMat, spots.length);
+
+    const dS = new THREE.Object3D();
+    for (let i = 0; i < spots.length; i++) {
+      const [sx, sz, ssc, srot] = spots[i];
+      dS.position.set(sx, 0.12, sz);
+      dS.rotation.set(0, srot, 0);
+      dS.scale.set(ssc, ssc * (0.94 + (i % 3) * 0.07), ssc);
+      dS.updateMatrix();
+      sTrunkInst.setMatrixAt(i, dS.matrix);
+      sBlosInst.setMatrixAt(i, dS.matrix);
+      sBlosInst.setColorAt(i, SAKURA_TINT_PALETTE[i % SAKURA_TINT_PALETTE.length]);
+      dS.position.set(sx, 0.24, sz);
+      dS.scale.set(ssc, 1.0, ssc);
+      dS.updateMatrix();
+      sGroundInst.setMatrixAt(i, dS.matrix);
+    }
+    sTrunkInst.instanceMatrix.needsUpdate = true;
+    sBlosInst.instanceMatrix.needsUpdate = true;
+    sGroundInst.instanceMatrix.needsUpdate = true;
+    if (sBlosInst.instanceColor) sBlosInst.instanceColor.needsUpdate = true;
+
+    aaaSakuraGroup = new THREE.Group();
+    aaaSakuraGroup.add(sTrunkInst, sBlosInst, sGroundInst);
+    aaaSakuraGroup.visible = sakuraMode;
+    scene.add(aaaSakuraGroup);
+    applyTreeSeasonColors();
+  });
+}
+
+// Load Ultra-Fine Botanical Green Park Trees (green_tree_hero.glb + individual pointed leaf alpha cutout!)
+fetch('./tokyo_trees.json?v=9').then(r => r.ok ? r.json() : []).then((trees) => {
+  if (!trees.length) return;
+  parkTreeData = trees;
+
+  gltfLoader.load('./green_tree_hero.glb?v=1', (gGltf) => {
+    let gTrunkGeo = null, gLeafGeo = null;
+    gGltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      if (o.name.includes('Trunk')) gTrunkGeo = o.geometry;
+      else if (o.name.includes('Leaves')) gLeafGeo = o.geometry;
+    });
+    if (!gTrunkGeo || !gLeafGeo) return;
+
+    const gBarkMat = new THREE.MeshStandardMaterial({ map: sakuraBarkTex, color: 0x9c8270, roughness: 0.92, metalness: 0.02 });
+    const gLeafMat = new THREE.MeshStandardMaterial({
+      map: greenLeafTex,
+      alphaTest: 0.38,
+      side: THREE.DoubleSide,
+      vertexColors: true,
+      roughness: 0.80,
+      metalness: 0.0,
+    });
+    attachLeafWindSway(gLeafMat, 0.024);
+
+    // Rich natural Japanese Shiba Park evergreen & sunlit broadleaf tints over the crisp green leaf texture
+    const GREEN_TINT_PALETTE = [0x8eb88a, 0xa2cc98, 0xb6da9e, 0x9ac492, 0xc4b882].map(hex => new THREE.Color(hex));
+    parkTrunkInst = new THREE.InstancedMesh(gTrunkGeo, gBarkMat, trees.length);
+    parkCrownInst = new THREE.InstancedMesh(gLeafGeo, gLeafMat, trees.length);
+    const dT = new THREE.Object3D();
+    for (let i = 0; i < trees.length; i++) {
+      const [tx, tz, sc, rot, tone] = trees[i];
+      dT.position.set(tx, 0.12, tz);
+      dT.rotation.set(0, rot, 0);
+      dT.scale.set(sc, sc * (0.92 + (i % 3) * 0.08), sc);
+      dT.updateMatrix();
+      parkTrunkInst.setMatrixAt(i, dT.matrix);
+      parkCrownInst.setMatrixAt(i, dT.matrix);
+      parkCrownInst.setColorAt(i, GREEN_TINT_PALETTE[tone % GREEN_TINT_PALETTE.length]);
+    }
+    parkTrunkInst.instanceMatrix.needsUpdate = true;
+    parkCrownInst.instanceMatrix.needsUpdate = true;
+    if (parkCrownInst.instanceColor) parkCrownInst.instanceColor.needsUpdate = true;
+    scene.add(parkTrunkInst, parkCrownInst);
+    applyTreeSeasonColors();
+  });
+
+  // Register 50% of verified park positions for our standalone AAA Botanical Sakura GLB (keeping 50% rich green botanical trees!)
+  for (let i = 0; i < trees.length; i++) {
+    const [tx, tz, sc, rot] = trees[i];
+    if (i % 2 === 1) sakuraTreeMatrices.push([tx, tz, sc * 1.15, rot]);
+  }
+  // Curated Extra April Sakura Grove Spots around Zojo-ji Courtyard, Sando Avenue & Shiba Park!
+  for (let sx = 248; sx <= 346; sx += 15) {
+    sakuraTreeMatrices.push([sx,  94, 1.18 + (sx % 3) * 0.10, (sx * 0.7) % 6.28]);
+    sakuraTreeMatrices.push([sx, 174, 1.16 + (sx % 4) * 0.09, (sx * 1.3) % 6.28]);
+  }
+  for (let sx = 294; sx <= 346; sx += 13) {
+    sakuraTreeMatrices.push([sx, 114, 1.06 + (sx % 3) * 0.08, (sx * 1.9) % 6.28]);
+    sakuraTreeMatrices.push([sx, 154, 1.08 + (sx % 2) * 0.09, (sx * 2.4) % 6.28]);
+  }
+  for (let sz = 104; sz <= 164; sz += 14) {
+    sakuraTreeMatrices.push([214, sz, 1.24 + (sz % 3) * 0.09, (sz * 1.1) % 6.28]);
+  }
+  for (let i = 0; i < trees.length; i++) {
+    const [tx, tz, sc] = trees[i];
+    if (Math.hypot(tx - 110, tz - 55) < 260 && i % 2 === 0) {
+      const ang = (i * 2.39996) % 6.283;
+      sakuraTreeMatrices.push([tx + Math.cos(ang) * 8.2, tz + Math.sin(ang) * 8.2, Math.max(1.05, sc * 1.18), ang]);
+    }
+  }
+  const plazaSakura = [
+    [ 68,  34, 1.48, 0.4], [ 75,  24, 1.56, 1.8], [ 84,  38, 1.44, 3.1], [ 62,  46, 1.52, 4.5],
+    [ 78,  52, 1.60, 0.9], [ 92,  28, 1.48, 2.3], [ 56, -34, 1.30, 5.1], [ 68, -42, 1.34, 1.2],
+  ];
+  for (const ps of plazaSakura) sakuraTreeMatrices.push(ps);
+
+  // Anchor 65% of falling petals directly inside our real cherry tree canopies so petals shower organically down under every tree!
+  for (let i = 0; i < sakuraPetals.length; i++) {
+    const pt = sakuraPetals[i];
+    if (!pt.isCam && sakuraTreeMatrices.length > 0) {
+      const tree = sakuraTreeMatrices[i % sakuraTreeMatrices.length];
+      pt.treeIdx = i % sakuraTreeMatrices.length;
+      const rad = 1.2 + ((i * 1.618) % 1) * 4.2 * tree[2];
+      const ang = (i * 2.39996) % 6.283;
+      pt.x = tree[0] + Math.cos(ang) * rad;
+      pt.z = tree[1] + Math.sin(ang) * rad;
+      pt.y = 0.6 + ((i * 0.37) % 1) * (8.5 * tree[2]);
+      pt.fallSpd = 1.15 + (i % 6) * 0.24;
+      pt.driftX  = 0.85 + (i % 5) * 0.22;
+      pt.driftZ  = 0.35 + (i % 4) * 0.16;
+      pt.sc      = 0.42 + (i % 4) * 0.12;
+    }
+  }
+
+  buildAAASakuraInstancedForest(sakuraTreeMatrices);
+}).catch(() => {});
+
+// ============================================================================
+// 4B. 1,800 REAL CURVED 3D FALLING SAKURA PETALS (樱吹雪 Sakura Fubuki!)
+//     1,200 swirling across Tokyo Tower/Shiba Park/Zojo-ji + 600 camera-foreground petals!
+// ============================================================================
+const PETAL_MAX = 1800;
+const PETAL_CITY_N = 1200;
+const petalGeo = (() => {
+  // Sculpted authentic cupped cherry blossom petal with iconic V-notch tip!
+  const g = new THREE.BufferGeometry();
+  const verts = new Float32Array([
+     0.00,  0.00, -0.34, // base stem
+    -0.28,  0.04, -0.02, // left widest edge
+     0.28,  0.04, -0.02, // right widest edge
+    -0.20, -0.02,  0.34, // left petal lobe tip
+     0.00,  0.01,  0.22, // center V-notch indent
+     0.20, -0.02,  0.34, // right petal lobe tip
+  ]);
+  g.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+  g.setIndex([0, 1, 4,  0, 4, 2,  1, 3, 4,  4, 5, 2]);
+  g.computeVertexNormals();
+  return g;
+})();
+const petalMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.92 });
+const sakuraPetalInst = new THREE.InstancedMesh(petalGeo, petalMat, PETAL_MAX);
+sakuraPetalInst.frustumCulled = false;
+const sakuraPetals = [];
+const PETAL_COLS = [0xfff2f7, 0xffd0e3, 0xffb4d0, 0xffe4ef].map(h => new THREE.Color(h));
+for (let i = 0; i < PETAL_MAX; i++) {
+  const isCam = (i % 3 === 0); // Interleaved 1/3 camera-foreground + 2/3 citywide park petals at ANY density!
+  const r1 = Math.abs(Math.sin((i + 1) * 19.73) * 43758.5453) % 1;
+  const r2 = Math.abs(Math.sin((i + 5) * 47.29) * 43758.5453) % 1;
+  const r3 = Math.abs(Math.sin((i + 9) * 83.11) * 43758.5453) % 1;
+  sakuraPetals.push({
+    isCam,
+    x: isCam ? (r1 - 0.5) * 130 : (-340 + r1 * 820),
+    y: isCam ? (r2 - 0.5) * 85  : (4 + r2 * 210),
+    z: isCam ? (r3 - 0.5) * 130 : (-300 + r3 * 680),
+    fallSpd: (isCam ? 2.4 : 4.2) + (i % 7) * 0.48,
+    driftX:  (isCam ? 3.2 : 6.5) + (i % 5) * 0.75,
+    driftZ:  (isCam ? 1.4 : 2.6) + (i % 4) * 0.45,
+    rx: r1 * 6.28, ry: r2 * 6.28, rz: r3 * 6.28,
+    vrx: 1.4 + (i % 5) * 0.45, vry: 1.8 + (i % 4) * 0.52, vrz: 1.2 + (i % 3) * 0.4,
+    sc: isCam ? (0.48 + (i % 4) * 0.14) : (1.25 + (i % 5) * 0.34),
+    phase: i * 0.91,
+  });
+  sakuraPetalInst.setColorAt(i, PETAL_COLS[i % PETAL_COLS.length]);
+}
+if (sakuraPetalInst.instanceColor) sakuraPetalInst.instanceColor.needsUpdate = true;
+sakuraPetalInst.visible = false;
+scene.add(sakuraPetalInst);
+
+// Ribbed Japanese Kawara Ceramic Roof Tile Shader for Zojo-ji Temple (瓦屋根 — crisp corrugated roof tile rows!)
+function attachTempleRoofTileShader(mat) {
+  mat.roughness = 0.50;
+  mat.metalness = 0.24;
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vZrPos;\nvarying vec3 vZrNrm;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvZrPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvZrNrm = normalize(mat3(modelMatrix) * objectNormal);');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vZrPos, vZrNrm;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        // Corrugated Japanese smoked ibushi-gin kawara ceramic tile ribs running down each roof slope!
+        float _axis = abs(vZrNrm.x) > abs(vZrNrm.z) ? vZrPos.z : vZrPos.x;
+        float _rib = 0.5 + 0.5 * sin(_axis * 13.5);
+        float _row = smoothstep(0.08, 0.24, fract(vZrPos.y * 2.2));
+        float _tileShade = (0.74 + 0.34 * _rib) * (0.84 + 0.16 * _row);
+        diffuseColor.rgb *= _tileShade;
+      `);
+  };
+  mat.needsUpdate = true;
+}
+
+// Granite Courtyard Paving & Raked Gravel Shader for Zojo-ji Precinct & Plazas!
+function attachCourtyardStoneShader(mat, isGravel = false) {
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vStPos;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvStPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vStPos;\nfloat stH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }')
+      .replace('#include <color_fragment>', isGravel ? `#include <color_fragment>
+        float _g = stH(floor(vStPos.xz * 4.5));
+        float _rake = 0.94 + 0.06 * sin(vStPos.x * 7.5);
+        diffuseColor.rgb *= (0.86 + 0.16 * _g) * _rake;
+      ` : `#include <color_fragment>
+        vec2 _sg = abs(fract(vStPos.xz * 0.65) - 0.5);
+        float _seam = smoothstep(0.45, 0.495, max(_sg.x, _sg.y));
+        float _sv = 0.91 + 0.12 * stH(floor(vStPos.xz * 0.65));
+        diffuseColor.rgb *= _sv * (1.0 - _seam * 0.22);
+      `);
+  };
+  mat.needsUpdate = true;
+}
+
+gltfLoader.load('./tokyotower_1to1_draco.glb?v=13', (gltf) => {
+  const root = gltf.scene;
+  root.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const n = obj.name;
+    if (n.includes('TokyoBay')) {
+      obj.material = bayWaterMat;
+    } else if (n.includes('GroundPlane')) {
+      attachGroundPBRShader(obj.material);
+    } else if (n.includes('ShibaPark')) {
+      attachParkGrassShader(obj.material);
+    } else if (n.includes('ZojoRoof')) {
+      attachTempleRoofTileShader(obj.material);
+    } else if (n.includes('PlazaStone')) {
+      attachCourtyardStoneShader(obj.material, false);
+    } else if (n.includes('Sidewalk')) {
+      attachCourtyardStoneShader(obj.material, true);
+    } else if (n.includes('RoadsMajor')) {
+      attachRoadNightShader(obj.material);
+    } else if (n.includes('FootTown')) {
+      footTownMat = obj.material;
+      obj.material.color.setHex(0x282f3a);
+      obj.material.roughness = 0.58;
+    } else if (n.includes('RoofEquip')) {
+      roofEquipMat = obj.material;
+      obj.material.color.setHex(0x161f2c);
+      obj.material.roughness = 0.86;
+    } else if (n.includes('HeroFin')) {
+      heroFinMat = obj.material;
+      obj.material.color.setHex(0x2c384a);
+      obj.material.roughness = 0.45;
+    } else if (n.includes('TowerRed') || n.includes('TowerWhite')) {
+      attachTokyoTowerLightShader(obj.material, n.includes('TowerWhite'));
+    } else if (n.includes('BeaconRed')) {
+      beaconMesh = obj;
+      obj.material = new THREE.MeshBasicMaterial({ color: 0xff2018 });
+    } else if (n.includes('CityCool') || n.includes('CityWarm') || n.includes('CityMid') || n.includes('HeroGlass')) {
+      const style = (n.includes('HeroGlass') || n.includes('CityCool')) ? 'office' : (n.includes('CityWarm') ? 'old' : 'mansion');
+      obj.material.color.setHex(0x768290);
+      obj.material.roughness = style === 'office' ? 0.34 : 0.78;
+      // 3 distinct Japanese building styles (Modern Glass / Concrete Mansion / Older Showa Small-Window Concrete!)
+      attachTokyoWindowShader(obj.material, style, n.includes('HeroGlass') ? 0.72 : (style === 'old' ? 0.46 : 0.54));
+      cityMats.push(obj.material);
+    } else if (
+      n.includes('DeckGlass') || n.includes('DeckNeon') || n.includes('HeroCrown') ||
+      n.includes('ZojoRed') || n.includes('RainbowBridge') || n.includes('SodiumGlow') ||
+      n.includes('WarmWin') || n.includes('CoreDark') || n.includes('SignBlue') ||
+      n.includes('Traffic') || n.includes('Neon')
+    ) {
+      let bEmit = obj.material.emissiveIntensity || 0.9;
+      if (n.includes('SignBlue')) bEmit = 0.42;
+      else if (n.includes('ZojoWarmWin')) bEmit = 0.88; // Warm glowing Zojo-ji sanctuary shoji doors!
+      else if (n.includes('WarmWin')) bEmit = 0.55;
+      else if (n.includes('DeckGlass')) bEmit = 0.16; // Crisp dark glass deck (NOT a glowing white box!)
+      else if (n.includes('DeckNeon')) bEmit = 0.95;  // Delicate ice-blue rim strip!
+      else if (n.includes('HeroCrown')) bEmit = 0.0;  // Keep other buildings unlit!
+      obj.material.emissiveIntensity = bEmit;
+      heroNightMats.push({ mat: obj.material, baseEmit: bEmit });
+    }
+  });
+  scene.add(root);
+  if (typeof setTOD === 'function') setTOD(currentTOD);
+  document.getElementById('loader').classList.add('hidden');
+});
+
+// ============================================================================
+// 5. 150M MAIN DECK WALKABLE OBSERVATION HALL (with 4 Transparent Lookdown Glass Floors!)
+// ============================================================================
+const deck150Group = new THREE.Group();
+deck150Group.position.set(0, 147.8, 0);
+deck150Group.visible = false;
+{
+  const slateMat = new THREE.MeshStandardMaterial({ color: 0x181f2c, roughness: 0.34, metalness: 0.28 });
+  const woodMat  = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.62 });
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x9aa6b8, roughness: 0.28, metalness: 0.78 });
+  const glassFloorMat = new THREE.MeshPhysicalMaterial({
+    color: 0xa8dcff, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide
+  });
+  const ledAmber = new THREE.MeshBasicMaterial({ color: 0xfdba74 });
+  const ledIce   = new THREE.MeshBasicMaterial({ color: 0x7dd3fc });
+
+  // Outer observation corridor floor (with open square notches for Lookdown Windows!)
+  const floorRing = new THREE.Mesh(new THREE.RingGeometry(8.2, 16.4, 8).rotateX(-Math.PI / 2).rotateY(Math.PI / 8), slateMat);
+  const ceilingRing = new THREE.Mesh(new THREE.RingGeometry(8.2, 16.8, 8).rotateX(Math.PI / 2).rotateY(Math.PI / 8), slateMat);
+  ceilingRing.position.y = 4.2;
+  // Inner elevator core wall
+  const coreWall = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x202736, roughness: 0.55 }));
+  coreWall.position.y = 2.1;
+  // Perimeter safety handrail + warm LED floor cove strip
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(15.5, 0.07, 8, 8).rotateX(Math.PI / 2).rotateZ(Math.PI / 8), steelMat);
+  rail.position.y = 1.05;
+  const cove = new THREE.Mesh(new THREE.TorusGeometry(15.7, 0.05, 8, 8).rotateX(Math.PI / 2).rotateZ(Math.PI / 8), ledAmber);
+  cove.position.y = 0.08;
+  deck150Group.add(floorRing, ceilingRing, coreWall, rail, cove);
+
+  // 4 Signature "Lookdown Window" Transparent Glass Floor Panels + Viewing Benches + Ceiling Downlights!
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    const gx = Math.cos(a) * 13.8, gz = Math.sin(a) * 13.8;
+    // Recessed transparent Lookdown Window glass pane (look straight down 150m to FootTown!)
+    const gPane = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.2).rotateX(-Math.PI / 2), glassFloorMat);
+    gPane.position.set(gx, 0.05, gz);
+    gPane.rotation.y = -a;
+    // Glowing ice-blue safety border around each Lookdown Window
+    const gFrame = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.62, 4).rotateX(-Math.PI / 2).rotateY(Math.PI / 4), ledIce);
+    gFrame.position.set(gx, 0.06, gz);
+    // Warm wooden viewing bench beside the core
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.45, 0.72), woodMat);
+    bench.position.set(Math.cos(a + 0.45) * 9.4, 0.42, Math.sin(a + 0.45) * 9.4);
+    bench.rotation.y = -(a + 0.45) + Math.PI / 2;
+    // Recessed warm ceiling downlight
+    const dl = new THREE.Mesh(new THREE.CircleGeometry(0.26, 10).rotateX(Math.PI / 2), ledAmber);
+    dl.position.set(Math.cos(a + 0.35) * 12.2, 4.16, Math.sin(a + 0.35) * 12.2);
+    deck150Group.add(gPane, gFrame, bench, dl);
+  }
+}
+scene.add(deck150Group);
+
+// ============================================================================
+// 6. LANDMARKS, CAMERA PRESETS & CONTROLS
+// ============================================================================
+let curLang = (window.SkylinePortal && window.SkylinePortal.getStoredLang) ? window.SkylinePortal.getStoredLang() : 'zh';
+const T = (zh, en) => (curLang === 'en' ? en : zh);
+
+const LANDMARKS = [
+  { name: '🗼 东京塔 332.9m',       nameEn: '🗼 Tokyo Tower 332.9m',      pos: [0, 348, 0],           cls: 'tower' },
+  { name: '🔭 特别展望台 250m',     nameEn: '🔭 Top Deck 250m',           pos: [0, 260, 0],           cls: 'tower' },
+  { name: '🔭 主展望台 150m',       nameEn: '🔭 Main Deck 150m',          pos: [0, 164, 0],           cls: 'tower' },
+  { name: '🏙️ 麻布台之丘 325m',     nameEn: '🏙️ Azabudai Hills 325m',     pos: [-455, 340, -225],     cls: 'cbd' },
+  { name: '🏙️ 六本木之丘 238m',     nameEn: '🏙️ Roppongi Hills 238m',     pos: [-1465, 255, -202],    cls: 'cbd' },
+  { name: '🏙️ 虎之门之丘 266m',     nameEn: '🏙️ Toranomon Hills 266m',    pos: [368, 282, -926],      cls: 'cbd' },
+  { name: '⛩️ 增上寺大殿',          nameEn: '⛩️ Zojo-ji Temple',          pos: [250, 48, 132],        cls: 'red' },
+  { name: '🌉 彩虹大桥 · 东京湾',   nameEn: '🌉 Rainbow Bridge · Bay',    pos: [1605, 138, 2445],     cls: 'cbd' },
+  { name: '🗻 富士山 3,776m',       nameEn: '🗻 Mt. Fuji 3,776m',         pos: [-10660, 1520, 4300],  cls: 'cbd' },
+];
+const labelsLayer = document.getElementById('labels-layer');
+let labelsOn = true;
+const labelEls = LANDMARKS.map((lm) => {
+  const el = document.createElement('div');
+  el.className = `lbl-tag ${lm.cls}`;
+  el.textContent = curLang === 'en' ? lm.nameEn : lm.name;
+  labelsLayer.appendChild(el);
+  return { lm, el, pos: new THREE.Vector3(...lm.pos) };
+});
+
+const PRESETS = {
+  sakura_zojoji: { pos: new THREE.Vector3(  435,  40,  178), tgt: new THREE.Vector3( 110,  96,   56), tod: 'day'    }, // April Sakura Sea over Zojo-ji crimson eaves + full Tokyo Tower!
+  sakura_tower:  { pos: new THREE.Vector3(   89,  6.2,  44), tgt: new THREE.Vector3(   0, 124,    0), tod: 'day'    }, // Classic Shiba Park sakura branches framing Tokyo Tower towering into spring sky!
+  fuji_sunset:   { pos: new THREE.Vector3(  740, 162, -245), tgt: new THREE.Vector3(-140, 168,   48), tod: 'sunset' }, // Golden-hour Sunset: Tokyo Tower + Snow Mt. Fuji + Setting Sun + Volumetric Cloud God-Rays!
+  ref_dusk:      { pos: new THREE.Vector3( -760, 205,  135), tgt: new THREE.Vector3(  85, 130,  -15), tod: 'blue'   }, // Exact Reference Photo angle: WNW looking ESE -> Tokyo Tower + Tokyo Prince + Zojo-ji + WTC South!
+  zojoji_detail: { pos: new THREE.Vector3(  448,  46,  182), tgt: new THREE.Vector3( 272,  16,  134), tod: 'sunset' }, // Museum-grade Zojo-ji close-up: Sangedatsumon + Stone-Lantern Sando + Bell Tower + Daikonden!
+  zojoji:        { pos: new THREE.Vector3(  520, 118,  295), tgt: new THREE.Vector3( -60, 155,  -15), tod: 'sunset' }, // Photo 1: Coral-peach sunset over Zojo-ji + glowing Tokyo Tower + Roppongi Hills!
+  fuji:          { pos: new THREE.Vector3(  640, 210, -240), tgt: new THREE.Vector3(-280, 180,  110), tod: 'day'    }, // Photo 2: Crisp winter blue-sky Red-White Tokyo Tower + sunlit snow Mt. Fuji!
+  street:        { pos: new THREE.Vector3(    0,  11,  890), tgt: new THREE.Vector3(   0, 118,    0), tod: 'night'  }, // Photo 3: Telephoto sodium street canyon with European corner bldg & gliding traffic -> Tokyo Tower!
+  closeup:       { pos: new THREE.Vector3(  165,  88,  155), tgt: new THREE.Vector3(   0, 105,    0), tod: 'day'    }, // High-craft close-up of FootTown, parabolic steel arches, 3-bay truss & 150m mullions!
+  plaza:         { pos: new THREE.Vector3(   62,  3.2,  16), tgt: new THREE.Vector3(   0, 118,    0), tod: 'sunset' }, // Eye-level FootTown entrance plaza looking straight up through the 42m arches!
+  roppongi:      { pos: new THREE.Vector3(-1180, 235, -360), tgt: new THREE.Vector3(  20, 150,   40), tod: 'night'  }, // Classic Roppongi Hills view: Azabudai + Tokyo Tower + Bay!
+  bay:           { pos: new THREE.Vector3( 1250, 220, 1850), tgt: new THREE.Vector3( -80, 135,  -40), tod: 'night'  }, // Rainbow Bridge & Tokyo Bay looking toward Minato-ku!
+  topdown:       { pos: new THREE.Vector3( -180, 2400,  10), tgt: new THREE.Vector3(-180,   0,    0), tod: 'day'    }, // Strict North-Up 1:1 OSM check!
+};
+
+let inDeck150 = false, deckAngle = 0.6, deckYaw = -1.2, deckPitch = -0.15, dragging = false, lx = 0, ly = 0;
+const keys = {};
+let camAnim = null;
+
+window.addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'KeyH') document.body.classList.toggle('clean-ui'); });
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+renderer.domElement.addEventListener('pointerdown', (e) => { if (inDeck150) { dragging = true; lx = e.clientX; ly = e.clientY; } });
+window.addEventListener('pointerup', () => { dragging = false; });
+window.addEventListener('pointermove', (e) => {
+  if (!dragging || !inDeck150) return;
+  deckYaw -= (e.clientX - lx) * 0.004;
+  deckPitch = THREE.MathUtils.clamp(deckPitch - (e.clientY - ly) * 0.003, -0.85, 0.55);
+  lx = e.clientX; ly = e.clientY;
+});
+
+const PRESET_KEYS = Object.keys(PRESETS);
+let currentCamKey = 'ref_dusk';
+let currentTOD = 'night';
+
+function gotoPreset(key) {
+  inDeck150 = false; deck150Group.visible = false; controls.enabled = true;
+  currentCamKey = key;
+  // Tight zoom-out ceiling on all normal views so wheel-out NEVER exposes the outer map boundary!
+  controls.maxDistance = (key === 'bay' || key === 'topdown') ? 2450 : 1450;
+  controls.minDistance = (key === 'plaza' || key === 'sakura_tower') ? 55 : 65;
+  const sel = document.getElementById('cam-select');
+  if (sel && sel.value !== key) sel.value = key;
+  document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
+  const p = PRESETS[key];
+  if (!p) return;
+  camAnim = { t: 0, p0: camera.position.clone(), p1: p.pos.clone(), t0: controls.target.clone(), t1: p.tgt.clone() };
+  if (p.tod) setTOD(p.tod);
+}
+
+function enterDeck150() {
+  inDeck150 = true; camAnim = null; controls.enabled = false; deck150Group.visible = true;
+  document.getElementById('btn-mode-3d').classList.remove('active');
+  document.getElementById('btn-mode-150').classList.add('active');
+}
+
+let currentTowerLight = 'landmark';
+function setTowerLight(mode) {
+  currentTowerLight = mode;
+  document.querySelectorAll('[data-light]').forEach(b => b.classList.toggle('active', b.dataset.light === mode));
+  const lbl = document.getElementById('light-lbl');
+  if (mode === 'landmark') { lbl.textContent = T('经典暖橘', 'Landmark'); ttLightUniforms.uMode.value = 0; }
+  else if (mode === 'diamond') { lbl.textContent = T('钻石面纱', 'Diamond'); ttLightUniforms.uMode.value = 1; }
+  else { lbl.textContent = T('樱粉限定', 'Sakura'); ttLightUniforms.uMode.value = 2; }
+}
+
+// Live Lighting, Setting Sun Outline, God Rays, Bloom, Mt. Fuji Clouds & April Sakura Season State
+let cloudDensityMul = 1.0, baseCloudOp = 0.32, basePuffOp = 0.42;
+let sunGlowMul = 1.0, sunSizeDeg = 1.6, sunElevDeg = 7.5, sunAzOffDeg = 4.2;
+let godRayMul = 0.85, bloomMul = 1.0, bloomThresh = 0.82, expVal = 1.08;
+let baseGodRayOp = 0.0, baseSunGlow = 0.0, baseBloomStr = 0.28;
+let fujiWxMode = 'clear', fujiCapOn = false;
+let sakuraMode = false, petalsOn = true, petalDensMul = 1.0, sakuraFilterMul = 0.45;
+let jpFilterMode = 'none';
+
+function applyJpFilter() {
+  document.querySelectorAll('[data-jpfilt]').forEach(b => b.classList.toggle('active', b.dataset.jpfilt === jpFilterMode));
+  const wrap = document.getElementById('canvas-wrap');
+  const tint = document.getElementById('sakura-tint-layer');
+  const lbl  = document.getElementById('lbl-jp-filter');
+  const names = curLang === 'en'
+    ? { none: 'Natural', summer_jp: 'Summer Air', sakura_jp: 'Sakura Soft', fuji_film: 'Fuji Film', tokyo_blue: 'Tokyo Blue' }
+    : { none: '原色直出', summer_jp: '夏日清透', sakura_jp: '樱粉柔焦', fuji_film: '富士胶片', tokyo_blue: '日系冷蓝' };
+  if (lbl) lbl.textContent = names[jpFilterMode] || names.none;
+  if (!wrap || !tint) return;
+
+  if (jpFilterMode === 'summer_jp') {
+    // Shinkai / Fujifilm Pro400H Japanese Summer Daylight: crisp aqua sky, luminous greens, airy bright contrast!
+    wrap.style.filter = 'brightness(1.07) contrast(1.07) saturate(1.22) hue-rotate(-3deg)';
+    tint.style.background = 'linear-gradient(180deg, rgba(165, 232, 255, 0.14) 0%, rgba(255, 250, 235, 0.08) 55%, rgba(190, 240, 225, 0.10) 100%)';
+    tint.style.opacity = '0.72';
+  } else if (jpFilterMode === 'sakura_jp') {
+    wrap.style.filter = 'brightness(1.05) contrast(1.02) saturate(1.10) hue-rotate(-2deg)';
+    tint.style.background = 'radial-gradient(circle at 50% 35%, rgba(255, 214, 232, 0.18), rgba(255, 168, 208, 0.28))';
+    tint.style.opacity = String(Math.min(1.0, Math.max(0.35, sakuraFilterMul * 0.85)));
+  } else if (jpFilterMode === 'fuji_film') {
+    // Classic Japanese Fuji Eterna / Velvia Film: rich sunlit warmth, deep crisp shadows, cinema contrast!
+    wrap.style.filter = 'brightness(1.03) contrast(1.12) saturate(1.16) sepia(0.10) hue-rotate(-4deg)';
+    tint.style.background = 'radial-gradient(circle at 50% 45%, rgba(255, 238, 200, 0.10), rgba(80, 140, 155, 0.12))';
+    tint.style.opacity = '0.58';
+  } else if (jpFilterMode === 'tokyo_blue') {
+    // Japanese Cool Cyan Twilight Film (新海诚夜空/冷蓝氛围)
+    wrap.style.filter = 'brightness(1.02) contrast(1.10) saturate(1.14) hue-rotate(8deg)';
+    tint.style.background = 'linear-gradient(180deg, rgba(96, 175, 255, 0.16) 0%, rgba(110, 145, 230, 0.08) 100%)';
+    tint.style.opacity = '0.62';
+  } else {
+    wrap.style.filter = 'none';
+    if (sakuraMode && sakuraFilterMul > 0.01) {
+      tint.style.background = 'radial-gradient(circle at 50% 35%, rgba(255, 210, 228, 0.16), rgba(255, 168, 206, 0.24))';
+      tint.style.opacity = String(Math.min(1.0, sakuraFilterMul * 0.65));
+    } else {
+      tint.style.opacity = '0';
+    }
+  }
+}
+
+function applySakuraSeason() {
+  const btn = document.getElementById('btn-sakura-mode');
+  const st  = document.getElementById('lbl-sakura-state');
+  if (btn) btn.classList.toggle('active', sakuraMode);
+  if (st) st.textContent = sakuraMode ? T('满开中 · 点击关闭', 'Full Bloom · Click Off') : T('已关闭 · 点击开启', 'Off · Click to Bloom');
+  const pBtn = document.getElementById('btn-petal-toggle');
+  const pLbl = document.getElementById('lbl-petal-on');
+  if (pBtn) pBtn.classList.toggle('active', petalsOn);
+  if (pLbl) { pLbl.textContent = petalsOn ? T('开启', 'On') : T('关闭', 'Off'); pLbl.style.color = petalsOn ? '#fbcfe8' : '#94a3b8'; }
+  parkGrassUniforms.uSakura.value = sakuraMode ? 1.0 : 0.0;
+  applyJpFilter();
+  const showPetals = sakuraMode && petalsOn && petalDensMul > 0.01;
+  sakuraPetalInst.visible = showPetals;
+  sakuraPetalInst.count = showPetals ? Math.min(PETAL_MAX, Math.round(900 * petalDensMul)) : 0;
+  const lp = document.getElementById('lbl-petal-dens');
+  if (lp) lp.textContent = (!petalsOn || petalDensMul <= 0.01) ? T('关闭', 'Off') : `${Math.round(petalDensMul * 100)}%`;
+  const lf = document.getElementById('lbl-sakura-filt');
+  if (lf) lf.textContent = sakuraFilterMul <= 0.01 ? T('关闭', 'Off') : `${Math.round(sakuraFilterMul * 100)}%`;
+  applyTreeSeasonColors();
+}
+
+function setFujiWeather(mode) {
+  fujiWxMode = mode;
+  document.querySelectorAll('[data-fujiwx]').forEach(b => b.classList.toggle('active', b.dataset.fujiwx === mode));
+  const lbl = document.getElementById('lbl-fuji-wx');
+  const nightScale = (currentTOD === 'night') ? 0.40 : ((currentTOD === 'blue') ? 0.68 : 1.0);
+  // Separate Summit Cap Cloud toggle (independent from waist/foothill mist!)
+  const capBtn = document.getElementById('btn-fuji-cap');
+  const capLbl = document.getElementById('lbl-fuji-cap');
+  if (capBtn) capBtn.classList.toggle('active', fujiCapOn);
+  if (capLbl) { capLbl.textContent = fujiCapOn ? T('开启', 'On') : T('关闭', 'Off'); capLbl.style.color = fujiCapOn ? '#fde68a' : '#94a3b8'; }
+  fujiCapMesh.visible = fujiCapOn;
+  fujiCloudUniforms.uCapOp.value = fujiCapOn ? (0.72 * nightScale) : 0.0;
+
+  if (mode === 'off') {
+    if (lbl) lbl.textContent = T('晴朗无雾', 'Clear');
+    fujiCloudUniforms.uBeltOp.value = 0;
+    fujiCloudUniforms.uMistOp.value = 0;
+  } else if (mode === 'clear') {
+    if (lbl) lbl.textContent = T('山腰轻雾', 'Light Mist');
+    fujiCloudUniforms.uBeltOp.value = 0.28 * nightScale;
+    fujiCloudUniforms.uMistOp.value = 0.30 * nightScale;
+  } else if (mode === 'mist') {
+    if (lbl) lbl.textContent = T('山腰缠绕', 'Wrapping');
+    fujiCloudUniforms.uBeltOp.value = 0.58 * nightScale;
+    fujiCloudUniforms.uMistOp.value = 0.64 * nightScale;
+  } else {
+    if (lbl) lbl.textContent = T('厚重浓雾', 'Dense Fog');
+    fujiCloudUniforms.uBeltOp.value = 0.82 * nightScale;
+    fujiCloudUniforms.uMistOp.value = 0.85 * nightScale;
+    if (currentTOD === 'day') { fujiCloudUniforms.uTopCol.value.setHex(0xc8d4e0); fujiCloudUniforms.uBotCol.value.setHex(0x52647a); }
+    else if (currentTOD === 'sunset') { fujiCloudUniforms.uTopCol.value.setHex(0xb8969e); fujiCloudUniforms.uBotCol.value.setHex(0x4a465c); }
+  }
+  fujiCloudGroup.visible = fujiCapOn || (mode !== 'off');
+  if (mode !== 'overcast') {
+    if (currentTOD === 'day') { fujiCloudUniforms.uTopCol.value.setHex(0xffffff); fujiCloudUniforms.uBotCol.value.setHex(0x8eb4de); }
+    else if (currentTOD === 'sunset') { fujiCloudUniforms.uTopCol.value.setHex(0xffd2a4); fujiCloudUniforms.uBotCol.value.setHex(0x887092); }
+  }
+}
+
+function applyCloudDensity() {
+  const m = cloudDensityMul;
+  cloudUniforms.uOp.value = Math.min(0.95, baseCloudOp * m);
+  ttCloudPuffMat.opacity = Math.min(0.95, basePuffOp * m);
+  const vis = m > 0.01;
+  cloudLayer1.visible = vis; cloudLayer2.visible = vis;
+  for (let i = 0; i < ttCloudPuffs.length; i++) ttCloudPuffs[i].sp.visible = vis;
+  const lbl = document.getElementById('lbl-cloud');
+  if (lbl) lbl.textContent = m <= 0.01 ? T('关闭', 'Off') : `${Math.round(m * 100)}%`;
+}
+
+function applySunAndLighting() {
+  // Position setting sun right on Mount Fuji's right shoulder (base compass WSW 248.2 deg + live offset!)
+  const azRad = ((248.2 + sunAzOffDeg) * Math.PI) / 180;
+  const elDeg = (currentTOD === 'day') ? Math.max(26, sunElevDeg + 22) : sunElevDeg;
+  const elRad = (elDeg * Math.PI) / 180;
+  const sx = Math.sin(azRad) * Math.cos(elRad);
+  const sy = Math.sin(elRad);
+  const sz = -Math.cos(azRad) * Math.cos(elRad);
+  if (currentTOD === 'sunset' || currentTOD === 'blue') {
+    skyUniforms.uSunDir.value.set(sx, sy, sz).normalize();
+    if (currentTOD === 'sunset') sunLight.position.set(sx * 2200, Math.max(240, sy * 2200), sz * 2200);
+  }
+  skyUniforms.uSunSize.value = (sunSizeDeg * Math.PI) / 180;
+  skyUniforms.uSunGlow.value = baseSunGlow * sunGlowMul;
+  skyUniforms.uSunRayAmt.value = godRayMul;
+
+  const effRay = Math.min(0.32, baseGodRayOp * godRayMul);
+  godRayUniforms.uIntensity.value = effRay;
+  godRayGroup.visible = effRay > 0.002;
+
+  bloomPass.strength = baseBloomStr * bloomMul;
+  bloomPass.threshold = bloomThresh;
+  renderer.toneMappingExposure = expVal;
+
+  const setTxt = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+  setTxt('lbl-sun-glow', sunGlowMul <= 0.01 ? T('关闭', 'Off') : `${Math.round(sunGlowMul * 100)}%`);
+  setTxt('lbl-sun-size', `${sunSizeDeg.toFixed(1)}°`);
+  setTxt('lbl-sun-elev', `${sunElevDeg.toFixed(1)}°`);
+  setTxt('lbl-sun-az',   `${sunAzOffDeg >= 0 ? '+' : ''}${sunAzOffDeg.toFixed(1)}°`);
+  setTxt('lbl-godray',   godRayMul <= 0.01 ? T('关闭', 'Off') : `${Math.round(godRayMul * 100)}%`);
+  setTxt('lbl-bloom',    bloomMul <= 0.01 ? T('关闭', 'Off') : `${Math.round(bloomMul * 100)}%`);
+  setTxt('lbl-bloom-th', bloomThresh.toFixed(2));
+  const isoVal = Math.round(50 + Math.max(0, expVal - 0.65) * 290);
+  setTxt('lbl-exp',      `ISO ${isoVal} (${expVal.toFixed(2)})`);
+}
+
+function updateTodLabelText() {
+  const lbl = document.getElementById('tod-lbl');
+  if (!lbl) return;
+  if (sakuraMode) {
+    if (currentTOD === 'summer') lbl.textContent = T('夏日樱晴', 'Summer Sakura');
+    else if (currentTOD === 'day') lbl.textContent = T('四月樱晴', 'April Sakura');
+    else if (currentTOD === 'sunset') lbl.textContent = T('樱霞黄昏', 'Sakura Sunset');
+    else if (currentTOD === 'blue') lbl.textContent = T('暮色夜樱', 'Sakura Dusk');
+    else lbl.textContent = T('东京夜樱', 'Night Sakura');
+  } else {
+    if (currentTOD === 'summer') lbl.textContent = T('夏日晴空', 'Summer Sky');
+    else if (currentTOD === 'day') lbl.textContent = T('冬日晴空', 'Winter Sky');
+    else if (currentTOD === 'sunset') lbl.textContent = T('晚霞黄昏', 'Golden Sunset');
+    else if (currentTOD === 'blue') lbl.textContent = T('东京暮色', 'Blue Hour');
+    else lbl.textContent = T('港区夜景', 'Minato Night');
+  }
+}
+
+function setTOD(tod) {
+  currentTOD = tod;
+  document.querySelectorAll('[data-tod]').forEach(b => b.classList.toggle('active', b.dataset.tod === tod));
+  const lbl = document.getElementById('tod-lbl');
+  if (tod === 'summer') {
+    lbl.textContent = '夏日晴空';
+    // Vivid Japanese August Summer Sky (新海诚《天气之子》/ 宫崎骏夏日晴空 + 积雨云 + 通透阳光!)
+    skyUniforms.uTop.value.setHex(0x0b52d6); skyUniforms.uMid.value.setHex(0x46b0f8); skyUniforms.uHoriz.value.setHex(0xe2f7ff); skyUniforms.uStars.value = 0;
+    skyUniforms.uSunDir.value.set(-0.46, 0.78, 0.42).normalize();
+    skyUniforms.uSunCol.value.setHex(0xfffbe8);
+    baseSunGlow = 0.68; baseGodRayOp = 0.055; baseBloomStr = 0.16;
+    godRayUniforms.uColor.value.setHex(0xfffef0);
+    scene.fog.color.setHex(0xb8e0f8); scene.fog.density = 0.000048;
+    sunLight.position.set(1400, 2100, 1100);
+    sunLight.intensity = 3.15; sunLight.color.setHex(0xfffdf2); hemiLight.intensity = 1.85; hemiLight.color.setHex(0xd4eeff); hemiLight.groundColor.setHex(0x6e8276);
+    groundSkirtMat.color.setHex(0x909aa6);
+    waterUniforms.uDeep.value.setHex(0x0d5c9a); waterUniforms.uGlow.value.setHex(0x68ccf4); waterUniforms.uFog.value.setHex(0xb8e0f8);
+    ttLightUniforms.uNight.value = 0.0; cityWinUniforms.uNight.value = 0.0;
+    ttLightBase.intensity = 0; ttLightMid.intensity = 0; ttLightTop.intensity = 0;
+    roofBeacons.visible = false;
+    if (footTownMat) footTownMat.color.setHex(0xe4e0d8);
+    if (roofEquipMat) roofEquipMat.color.setHex(0x848c98);
+    if (heroFinMat) heroFinMat.color.setHex(0xd4dce6);
+    cloudUniforms.uCol.value.setHex(0xffffff); cloudUniforms.uSunC.value.setHex(0xffffff); baseCloudOp = 0.62;
+    ttCloudPuffMat.color.setHex(0xffffff); basePuffOp = 0.72; applyCloudDensity(); applySunAndLighting();
+    fujiUniforms.uFogCol.value.setHex(0xb8e0f8); fujiUniforms.uDayAmt.value = 1.05; fujiUniforms.uSnowWarm.value.setHex(0xe8eef6); fujiUniforms.uSnowCool.value.setHex(0x668eb8);
+    fujiCloudUniforms.uTopCol.value.setHex(0xffffff); fujiCloudUniforms.uBotCol.value.setHex(0x8ac0ec); setFujiWeather(fujiWxMode);
+    contrailUniforms.uOp.value = 0.42;
+    jpBillboardMats.forEach(m => m.emissiveIntensity = 0.06);
+    cityMats.forEach(m => m.color.setHex(0xecf2f8));
+    farCityMat.color.setHex(0xdce6f0); farCityMat.emissiveIntensity = 0.0;
+    heroNightMats.forEach(h => h.mat.emissiveIntensity = 0.0);
+  } else if (tod === 'day') {
+    lbl.textContent = '冬日晴空';
+    skyUniforms.uTop.value.setHex(0x1b64cc); skyUniforms.uMid.value.setHex(0x5fa6ef); skyUniforms.uHoriz.value.setHex(0xcce4fa); skyUniforms.uStars.value = 0;
+    skyUniforms.uSunDir.value.set(-0.62, 0.56, 0.55).normalize();
+    skyUniforms.uSunCol.value.setHex(0xfff4d6);
+    baseSunGlow = 0.55; baseGodRayOp = 0.04; baseBloomStr = 0.12;
+    godRayUniforms.uColor.value.setHex(0xfff6e0);
+    scene.fog.color.setHex(0x9ec6eb); scene.fog.density = 0.000055;
+    sunLight.position.set(1600, 1450, 1250);
+    sunLight.intensity = 2.85; sunLight.color.setHex(0xfff9ee); hemiLight.intensity = 1.65; hemiLight.color.setHex(0xc8e2ff); hemiLight.groundColor.setHex(0x6e7886);
+    groundSkirtMat.color.setHex(0x88929e);
+    waterUniforms.uDeep.value.setHex(0x164e82); waterUniforms.uGlow.value.setHex(0x6db6ea); waterUniforms.uFog.value.setHex(0x9ec6eb);
+    ttLightUniforms.uNight.value = 0.0; cityWinUniforms.uNight.value = 0.0;
+    ttLightBase.intensity = 0; ttLightMid.intensity = 0; ttLightTop.intensity = 0;
+    roofBeacons.visible = false;
+    if (footTownMat) footTownMat.color.setHex(0xdad6ce);
+    if (roofEquipMat) roofEquipMat.color.setHex(0x7c8490);
+    if (heroFinMat) heroFinMat.color.setHex(0xc8d0da);
+    cloudUniforms.uCol.value.setHex(0xffffff); cloudUniforms.uSunC.value.setHex(0xfff9ee); baseCloudOp = 0.44;
+    ttCloudPuffMat.color.setHex(0xf8fbff); basePuffOp = 0.56; applyCloudDensity(); applySunAndLighting();
+    fujiUniforms.uFogCol.value.setHex(0x9ec6eb); fujiUniforms.uDayAmt.value = 1.0; fujiUniforms.uSnowWarm.value.setHex(0xfff6e2); fujiUniforms.uSnowCool.value.setHex(0x7ca2cc);
+    fujiCloudUniforms.uTopCol.value.setHex(0xffffff); fujiCloudUniforms.uBotCol.value.setHex(0x88b0dc); setFujiWeather(fujiWxMode);
+    contrailUniforms.uOp.value = 0.34;
+    jpBillboardMats.forEach(m => m.emissiveIntensity = 0.08);
+    cityMats.forEach(m => m.color.setHex(0xe2e8f0));
+    farCityMat.color.setHex(0xd6dee8); farCityMat.emissiveIntensity = 0.0;
+    heroNightMats.forEach(h => h.mat.emissiveIntensity = 0.0);
+  } else if (tod === 'sunset') {
+    lbl.textContent = '晚霞黄昏';
+    // Restored Approved Luminous Coral-Peach Sunset + Delicate Setting Sun Outline beside Mt. Fuji!
+    skyUniforms.uTop.value.setHex(0x4b6ba8); skyUniforms.uMid.value.setHex(0x9a82a6); skyUniforms.uHoriz.value.setHex(0xff9a6c); skyUniforms.uStars.value = 0.04;
+    skyUniforms.uSunCol.value.setHex(0xffa454);
+    baseSunGlow = 0.90; baseGodRayOp = 0.085; baseBloomStr = 0.28;
+    godRayUniforms.uColor.value.setHex(0xffb868);
+    scene.fog.color.setHex(0x5a627a); scene.fog.density = 0.00012;
+    sunLight.intensity = 1.05; sunLight.color.setHex(0xffcca0); hemiLight.intensity = 1.18; hemiLight.color.setHex(0xdcb4c6); hemiLight.groundColor.setHex(0x40384c);
+    groundSkirtMat.color.setHex(0x282e3c);
+    waterUniforms.uDeep.value.setHex(0x18263e); waterUniforms.uGlow.value.setHex(0x9e8296); waterUniforms.uFog.value.setHex(0x5a627a);
+    ttLightUniforms.uNight.value = 1.20; cityWinUniforms.uNight.value = 0.76; // Crisp sparse windows + blazing Tokyo Tower!
+    ttLightBase.intensity = 0; ttLightMid.intensity = 0; ttLightTop.intensity = 0;
+    roofBeacons.visible = false;
+    if (footTownMat) footTownMat.color.setHex(0x585a68);
+    if (roofEquipMat) roofEquipMat.color.setHex(0x424654);
+    if (heroFinMat) heroFinMat.color.setHex(0x7e8290);
+    cloudUniforms.uCol.value.setHex(0xd8a2ac); cloudUniforms.uSunC.value.setHex(0xffc68c); baseCloudOp = 0.46;
+    ttCloudPuffMat.color.setHex(0xf2b8a2); basePuffOp = 0.46; applyCloudDensity(); applySunAndLighting();
+    fujiUniforms.uFogCol.value.setHex(0x7c6882); fujiUniforms.uDayAmt.value = 0.56; fujiUniforms.uSnowWarm.value.setHex(0xffcfa0); fujiUniforms.uSnowCool.value.setHex(0x626484);
+    fujiCloudUniforms.uTopCol.value.setHex(0xffd2a4); fujiCloudUniforms.uBotCol.value.setHex(0x887092); setFujiWeather(fujiWxMode);
+    contrailUniforms.uOp.value = 0.22;
+    jpBillboardMats.forEach(m => m.emissiveIntensity = 0.38);
+    cityMats.forEach(m => m.color.setHex(0x767e8e));
+    farCityMat.color.setHex(0x4c5668); farCityMat.emissiveIntensity = 0.16;
+    heroNightMats.forEach(h => h.mat.emissiveIntensity = h.baseEmit * 0.88);
+  } else if (tod === 'blue') {
+    lbl.textContent = '东京暮色';
+    skyUniforms.uTop.value.setHex(0x1a2c3e); skyUniforms.uMid.value.setHex(0x273e54); skyUniforms.uHoriz.value.setHex(0x3c5266); skyUniforms.uStars.value = 0.0;
+    skyUniforms.uSunCol.value.setHex(0x9888b0);
+    baseSunGlow = 0.0; baseGodRayOp = 0.0; baseBloomStr = 0.26;
+    godRayUniforms.uColor.value.setHex(0x9ab4d4);
+    scene.fog.color.setHex(0x2c3f52); scene.fog.density = 0.00014;
+    sunLight.position.set(1600, 1450, 1250);
+    sunLight.intensity = 0.62; sunLight.color.setHex(0xc4d8ec); hemiLight.intensity = 1.68; hemiLight.color.setHex(0x9ab8d6); hemiLight.groundColor.setHex(0x465260);
+    groundSkirtMat.color.setHex(0x26303c);
+    waterUniforms.uDeep.value.setHex(0x16283a); waterUniforms.uGlow.value.setHex(0x38526c); waterUniforms.uFog.value.setHex(0x2c3f52);
+    ttLightUniforms.uNight.value = 1.24; cityWinUniforms.uNight.value = 0.78;
+    ttLightBase.intensity = 0; ttLightMid.intensity = 0; ttLightTop.intensity = 0;
+    roofBeacons.visible = false;
+    if (footTownMat) footTownMat.color.setHex(0x525a66);
+    if (roofEquipMat) roofEquipMat.color.setHex(0x404854);
+    if (heroFinMat) heroFinMat.color.setHex(0x96a0ae);
+    cloudUniforms.uCol.value.setHex(0x465f78); cloudUniforms.uSunC.value.setHex(0x7c9cb8); baseCloudOp = 0.32;
+    ttCloudPuffMat.color.setHex(0x6a849e); basePuffOp = 0.42; applyCloudDensity(); applySunAndLighting();
+    fujiUniforms.uFogCol.value.setHex(0x2c3f52); fujiUniforms.uDayAmt.value = 0.25; fujiUniforms.uSnowWarm.value.setHex(0xa8bfd8); fujiUniforms.uSnowCool.value.setHex(0x3a526c);
+    fujiCloudUniforms.uTopCol.value.setHex(0x7692b2); fujiCloudUniforms.uBotCol.value.setHex(0x324862); setFujiWeather(fujiWxMode);
+    contrailUniforms.uOp.value = 0.14;
+    jpBillboardMats.forEach(m => m.emissiveIntensity = 0.30);
+    cityMats.forEach(m => m.color.setHex(0x96a2b0));
+    farCityMat.color.setHex(0x566474); farCityMat.emissiveIntensity = 0.14;
+    heroNightMats.forEach(h => h.mat.emissiveIntensity = h.baseEmit * 0.90);
+  } else {
+    lbl.textContent = '港区夜景';
+    skyUniforms.uTop.value.setHex(0x09131e); skyUniforms.uMid.value.setHex(0x112030); skyUniforms.uHoriz.value.setHex(0x1c3044); skyUniforms.uStars.value = 0.55;
+    baseSunGlow = 0.0; baseGodRayOp = 0.0; baseBloomStr = 0.30;
+    scene.fog.color.setHex(0x142434); scene.fog.density = 0.00014;
+    sunLight.position.set(1600, 1450, 1250);
+    sunLight.intensity = 0.42; sunLight.color.setHex(0x98b4d0); hemiLight.intensity = 0.78;
+    groundSkirtMat.color.setHex(0x161e2a);
+    waterUniforms.uDeep.value.setHex(0x0c1c2c); waterUniforms.uGlow.value.setHex(0x243e58); waterUniforms.uFog.value.setHex(0x142434);
+    ttLightUniforms.uNight.value = 1.24; cityWinUniforms.uNight.value = 0.88;
+    ttLightBase.intensity = 0; ttLightMid.intensity = 0; ttLightTop.intensity = 0;
+    roofBeacons.visible = false;
+    if (footTownMat) footTownMat.color.setHex(0x38404c);
+    if (roofEquipMat) roofEquipMat.color.setHex(0x28303c);
+    if (heroFinMat) heroFinMat.color.setHex(0x5c6674);
+    cloudUniforms.uCol.value.setHex(0x20354a); cloudUniforms.uSunC.value.setHex(0x446684); baseCloudOp = 0.26;
+    ttCloudPuffMat.color.setHex(0x3a5068); basePuffOp = 0.34; applyCloudDensity(); applySunAndLighting();
+    fujiUniforms.uFogCol.value.setHex(0x142434); fujiUniforms.uDayAmt.value = 0.10;
+    fujiCloudUniforms.uTopCol.value.setHex(0x38506e); fujiCloudUniforms.uBotCol.value.setHex(0x162436); setFujiWeather(fujiWxMode);
+    contrailUniforms.uOp.value = 0.08;
+    jpBillboardMats.forEach(m => m.emissiveIntensity = 0.35);
+    cityMats.forEach(m => m.color.setHex(0x566270));
+    farCityMat.color.setHex(0x34404e); farCityMat.emissiveIntensity = 0.16;
+    heroNightMats.forEach(h => h.mat.emissiveIntensity = h.baseEmit * 0.95);
+  }
+  // April Sakura Mode: dreamy pastel spring sky, rose-blush cloud rims & warm pink mountain air!
+  if (sakuraMode) {
+    if (tod === 'day' || tod === 'summer') {
+      lbl.textContent = (tod === 'summer') ? '夏日樱晴' : '四月樱晴';
+      skyUniforms.uTop.value.setHex(0x3676e6); skyUniforms.uMid.value.setHex(0x90baf2); skyUniforms.uHoriz.value.setHex(0xfcdce4);
+      scene.fog.color.setHex(0xd4cee4); scene.fog.density = 0.000062;
+      cloudUniforms.uCol.value.setHex(0xfff5f8); cloudUniforms.uSunC.value.setHex(0xffe4ec);
+      ttCloudPuffMat.color.setHex(0xfff2f6);
+      fujiUniforms.uFogCol.value.setHex(0xc8c6e0); fujiUniforms.uSnowWarm.value.setHex(0xfff6f2);
+      if (fujiWxMode !== 'overcast') { fujiCloudUniforms.uTopCol.value.setHex(0xffffff); fujiCloudUniforms.uBotCol.value.setHex(0xa8b8e2); }
+    } else if (tod === 'sunset') {
+      lbl.textContent = '樱霞黄昏';
+      skyUniforms.uTop.value.setHex(0x525ea2); skyUniforms.uMid.value.setHex(0xc48ab8); skyUniforms.uHoriz.value.setHex(0xffa69c);
+      scene.fog.color.setHex(0x7c627e);
+      cloudUniforms.uCol.value.setHex(0xe8a8bc); ttCloudPuffMat.color.setHex(0xf8bec8);
+    } else if (tod === 'blue') {
+      lbl.textContent = '暮色夜樱';
+    } else {
+      lbl.textContent = '东京夜樱';
+    }
+  }
+  updateTodLabelText();
+  applySakuraSeason();
+}
+
+// Camera Dropdown, Stepper & Quick Preset Chips
+const camSelectEl = document.getElementById('cam-select');
+camSelectEl.addEventListener('change', (e) => gotoPreset(e.target.value));
+document.getElementById('btn-cam-prev').addEventListener('click', () => {
+  const idx = (PRESET_KEYS.indexOf(currentCamKey) - 1 + PRESET_KEYS.length) % PRESET_KEYS.length;
+  gotoPreset(PRESET_KEYS[idx]);
+});
+document.getElementById('btn-cam-next').addEventListener('click', () => {
+  const idx = (PRESET_KEYS.indexOf(currentCamKey) + 1) % PRESET_KEYS.length;
+  gotoPreset(PRESET_KEYS[idx]);
+});
+document.querySelectorAll('[data-cam]').forEach(b => b.addEventListener('click', () => gotoPreset(b.dataset.cam)));
+document.querySelectorAll('[data-light]').forEach(b => b.addEventListener('click', () => setTowerLight(b.dataset.light)));
+document.querySelectorAll('[data-tod]').forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.tod;
+  // Auto-pair Summer Daylight with crisp Japanese Summer Film filter!
+  if (t === 'summer' && jpFilterMode === 'none') jpFilterMode = 'summer_jp';
+  else if (t !== 'summer' && jpFilterMode === 'summer_jp') jpFilterMode = 'none';
+  setTOD(t);
+}));
+document.querySelectorAll('[data-jpfilt]').forEach(b => b.addEventListener('click', () => {
+  jpFilterMode = b.dataset.jpfilt;
+  applyJpFilter();
+}));
+document.querySelectorAll('[data-fujiwx]').forEach(b => b.addEventListener('click', () => setFujiWeather(b.dataset.fujiwx)));
+document.getElementById('btn-fuji-cap').addEventListener('click', () => {
+  fujiCapOn = !fujiCapOn;
+  setFujiWeather(fujiWxMode);
+});
+document.getElementById('btn-sakura-mode').addEventListener('click', () => {
+  sakuraMode = !sakuraMode;
+  // Auto-switch Tokyo Tower night illumination to Sakura Pink Limited Edition during April Sakura Season!
+  setTowerLight(sakuraMode ? 'sakura' : 'landmark');
+  if (sakuraMode && jpFilterMode === 'none') jpFilterMode = 'sakura_jp';
+  else if (!sakuraMode && jpFilterMode === 'sakura_jp') jpFilterMode = 'none';
+  setTOD(currentTOD);
+});
+document.getElementById('btn-petal-toggle').addEventListener('click', () => {
+  petalsOn = !petalsOn;
+  updateTodLabelText();
+  applySakuraSeason();
+});
+document.getElementById('ctrl-petal-dens').addEventListener('input', (e) => {
+  petalDensMul = Number(e.target.value) / 100;
+  updateTodLabelText();
+  applySakuraSeason();
+});
+document.getElementById('ctrl-sakura-filt').addEventListener('input', (e) => {
+  sakuraFilterMul = Number(e.target.value) / 100;
+  updateTodLabelText();
+  applySakuraSeason();
+});
+
+// Right-Side Lighting & Sun Outline Console Wiring
+document.getElementById('btn-light-console').addEventListener('click', (e) => {
+  const panel = document.getElementById('light-console');
+  panel.classList.toggle('hidden');
+  e.currentTarget.classList.toggle('active', !panel.classList.contains('hidden'));
+});
+document.getElementById('ctrl-sun-glow').addEventListener('input', (e) => { sunGlowMul = Number(e.target.value) / 100; applySunAndLighting(); });
+document.getElementById('ctrl-sun-size').addEventListener('input', (e) => { sunSizeDeg = Number(e.target.value) / 10; applySunAndLighting(); });
+document.getElementById('ctrl-sun-elev').addEventListener('input', (e) => { sunElevDeg = Number(e.target.value) / 10; applySunAndLighting(); });
+document.getElementById('ctrl-sun-az').addEventListener('input',   (e) => { sunAzOffDeg = Number(e.target.value) / 10; applySunAndLighting(); });
+document.getElementById('ctrl-godray').addEventListener('input',   (e) => { godRayMul = Number(e.target.value) / 100; applySunAndLighting(); });
+document.getElementById('ctrl-bloom').addEventListener('input',    (e) => { bloomMul = Number(e.target.value) / 100; applySunAndLighting(); });
+document.getElementById('ctrl-bloom-th').addEventListener('input', (e) => { bloomThresh = Number(e.target.value) / 100; applySunAndLighting(); });
+document.getElementById('ctrl-cloud').addEventListener('input',    (e) => { cloudDensityMul = Number(e.target.value) / 100; applyCloudDensity(); });
+document.getElementById('ctrl-exp').addEventListener('input',      (e) => { expVal = Number(e.target.value) / 100; applySunAndLighting(); });
+document.getElementById('btn-reset-light').addEventListener('click', () => {
+  sunGlowMul = 1.0; sunSizeDeg = 1.6; sunElevDeg = 7.5; sunAzOffDeg = 4.2;
+  godRayMul = 0.85; bloomMul = 1.0; bloomThresh = 0.82; cloudDensityMul = 1.0; expVal = 1.08;
+  fujiCapOn = false; petalDensMul = 1.0; sakuraFilterMul = 0.45;
+  document.getElementById('ctrl-sun-glow').value = 100;
+  document.getElementById('ctrl-sun-size').value = 16;
+  document.getElementById('ctrl-sun-elev').value = 75;
+  document.getElementById('ctrl-sun-az').value   = 42;
+  document.getElementById('ctrl-godray').value   = 85;
+  document.getElementById('ctrl-bloom').value    = 100;
+  document.getElementById('ctrl-bloom-th').value = 82;
+  document.getElementById('ctrl-cloud').value    = 100;
+  document.getElementById('ctrl-exp').value      = 108;
+  document.getElementById('ctrl-petal-dens').value = 100;
+  document.getElementById('ctrl-sakura-filt').value = 45;
+  setFujiWeather('clear'); applyCloudDensity(); applySunAndLighting(); applySakuraSeason();
+});
+
+document.getElementById('btn-intro-3d').addEventListener('click', () => { document.getElementById('intro').classList.add('gone'); gotoPreset('fuji_sunset'); });
+document.getElementById('btn-labels').addEventListener('click', (e) => { labelsOn = !labelsOn; e.currentTarget.classList.toggle('active', labelsOn); labelsLayer.style.display = labelsOn ? 'block' : 'none'; });
+document.getElementById('btn-clean-ui').addEventListener('click', () => document.body.classList.add('clean-ui'));
+document.getElementById('btn-restore-ui').addEventListener('click', () => document.body.classList.remove('clean-ui'));
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ============================================================================
+// 7. FULL BILINGUAL (ZH / EN) ENGINE & DUAL-CITY AIRLINE PORTAL
+// ============================================================================
+function applyTokyoLang(lang) {
+  curLang = lang === 'en' ? 'en' : 'zh';
+  const en = curLang === 'en';
+  document.title = en
+    ? 'Tokyo Tower 332.9m · 1:1 Minato Skyline 3D'
+    : '东京塔 332.9m · 1:1 港区实景 3D 漫游';
+
+  const setText = (sel, zh, enTxt) => {
+    const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+    if (el) el.textContent = en ? enTxt : zh;
+  };
+
+  setText('#tt-load-msg', '正在加载 1:1 东京塔 333M · 14,500 栋港区建筑与 5,700 条真实街道...', 'Loading 1:1 Tokyo Tower 333m · 14,500 Minato buildings & 5,700 real streets...');
+  setText('#tt-intro-title', '东京 · 东京塔', 'Tokyo · Tokyo Tower');
+  setText('#tt-intro-sub', '1:1 WGS-84 港区实景 · 红白经典东京塔 332.9m × 麻布台之丘 325m × 六本木 × 增上寺 × 彩虹大桥 × 远眺富士山', '1:1 WGS-84 Minato Skyline · Tokyo Tower 332.9m × Azabudai Hills × Roppongi × Zojo-ji × Rainbow Bridge × Mt. Fuji');
+  setText('#btn-intro-3d', '🗼 开始游览 · 落日港区实景', '🗼 Start Tour · Minato Sunset');
+  setText('#tt-intro-meta', '1:1 真实港区实景 · 9,000+ 栋真实港区建筑 · Landmark Light & 钻石面纱灯光秀', '1:1 Minato-ku Skyline · 9,000+ OSM Buildings · Landmark Light & Diamond Veil');
+  setText('#tt-intro-sh-link', '🏙️ 切换上海陆家嘴', '🏙️ Switch to Shanghai Lujiazui');
+  setText('#tt-brand-h1', '东京塔 333M · 港区实景', 'Tokyo Tower 333m · Minato');
+  setText('#btn-light-console', '🎛️ 光影控制台', '🎛️ Lighting');
+  setText('#btn-labels', '🏷️ 地标标注', '🏷️ Labels');
+  setText('#btn-clean-ui', '👁️ 隐藏UI', '👁️ Hide UI');
+  setText('#btn-restore-ui', '👁️ 显示界面 (H)', '👁️ Show UI (H)');
+  setText('#bottom-hint', '🖱️ 拖拽旋转 · 滚轮缩放 · 左侧下拉切换机位与氛围 · 右侧实时调节太阳轮廓/光芒/Bloom/云层 · 按 H 隐藏 UI', '🖱️ Drag to orbit · Scroll to zoom · Left: presets & sky · Right: sun, rays, bloom & clouds · Press H to hide UI');
+
+  // Left panel section headers
+  const leftSecs = document.querySelectorAll('.side-panel .sec-title');
+  if (leftSecs[0]) leftSecs[0].firstElementChild.textContent = en ? '📸 Camera Presets' : '📸 经典机位选择';
+  if (leftSecs[1]) leftSecs[1].firstElementChild.textContent = en ? '✨ Tower Illumination' : '✨ 东京塔官方夜间点灯';
+  if (leftSecs[2]) leftSecs[2].firstElementChild.textContent = en ? '🌅 Tokyo 24H Sky' : '🌅 东京 24H 氛围';
+  if (leftSecs[3]) leftSecs[3].firstElementChild.textContent = en ? '🎞️ Japanese Film Filter' : '🎞️ 日系电影滤镜';
+
+  // Camera dropdown options
+  const camMap = {
+    sakura_zojoji: ['🌸 增上寺樱海 × 东京塔', '🌸 Zojo-ji Sakura × Tower'],
+    sakura_tower:  ['🌸 芝公园樱枝仰望东京塔', '🌸 Shiba Park Sakura Frame'],
+    fuji_sunset:   ['🌅 落日富士山 × 东京塔', '🌅 Mt. Fuji Sunset × Tower'],
+    ref_dusk:      ['🌆 暮色实景大片 · 原图复刻', '🌆 Tokyo Dusk Cinema Angle'],
+    zojoji_detail: ['⛩️ 增上寺精细全景 · 参道', '⛩️ Zojo-ji Temple Detail'],
+    zojoji:        ['🌇 增上寺晚霞 × 东京塔', '🌇 Zojo-ji Sunset Glow'],
+    fuji:          ['🗻 冬日晴空 × 富士山同框', '🗻 Crisp Winter × Mt. Fuji'],
+    street:        ['🚗 街道长焦 × 东京塔夜景', '🚗 Street Telephoto Night'],
+    closeup:       ['🗼 东京塔精细结构特写', '🗼 Tower Lattice Close-up'],
+    plaza:         ['🚶 塔下广场入口仰望', '🚶 FootTown Plaza Lookup'],
+    roppongi:      ['🌃 六本木视角（塔+麻布台）', '🌃 Roppongi Hills Skyline'],
+    bay:           ['🌉 彩虹大桥 × 港区天际线', '🌉 Rainbow Bridge & Bay'],
+    topdown:       ['🧭 OSM 1:1 顶视图核验', '🧭 OSM 1:1 Top-Down Map'],
+  };
+  document.querySelectorAll('#cam-select option').forEach((opt) => {
+    const pair = camMap[opt.value];
+    if (pair) opt.textContent = en ? pair[1] : pair[0];
+  });
+  setText('[data-cam="sakura_zojoji"]', '🌸 樱海寺庙', '🌸 Sakura');
+  setText('[data-cam="fuji_sunset"]',   '🌅 落日富士', '🌅 Fuji');
+  setText('[data-cam="sakura_tower"]',  '🗼 樱枝仰望', '🗼 Lookup');
+
+  // Tower illumination buttons
+  setText('[data-light="landmark"]', '🧡 经典暖橘', '🧡 Classic');
+  setText('[data-light="diamond"]',  '💎 钻石面纱', '💎 Diamond');
+  setText('[data-light="sakura"]',   '🌸 樱粉限定', '🌸 Sakura');
+
+  // TOD 5-buttons
+  setText('[data-tod="summer"]', '🌴夏', '🌴Sum');
+  setText('[data-tod="day"]',    '☀️冬', '☀️Win');
+  setText('[data-tod="sunset"]', '🌇霞', '🌇Sun');
+  setText('[data-tod="blue"]',   '🌆蓝', '🌆Blu');
+  setText('[data-tod="night"]',  '🌃夜', '🌃Ngt');
+
+  // JP Film Filter 5-buttons
+  setText('[data-jpfilt="none"]',       '原色', 'Raw');
+  setText('[data-jpfilt="summer_jp"]',  '夏日', 'Sum');
+  setText('[data-jpfilt="sakura_jp"]',  '樱粉', 'Sak');
+  setText('[data-jpfilt="fuji_film"]',  '胶片', 'Film');
+  setText('[data-jpfilt="tokyo_blue"]', '冷蓝', 'Blue');
+
+  // Sakura toggle main title
+  const skBtn = document.getElementById('btn-sakura-mode');
+  if (skBtn && skBtn.firstElementChild) skBtn.firstElementChild.textContent = en ? '🌸 April Sakura Season' : '🌸 四月樱花季';
+
+  // Right console headers & sliders
+  const rSecs = document.querySelectorAll('#light-console .sec-title');
+  if (rSecs[0]) { rSecs[0].children[0].textContent = en ? '🎛️ Sun & Light Console' : '🎛️ 太阳与光影控制台'; rSecs[0].children[1].textContent = en ? 'Live' : '实时调节'; }
+  if (rSecs[1]) rSecs[1].children[0].textContent = en ? '🗻 Mt. Fuji Mist' : '🗻 富士山腰/山脚云雾';
+  if (rSecs[2]) { rSecs[2].children[0].textContent = en ? '🌸 Sakura Tuning' : '🌸 樱花季微调'; rSecs[2].children[1].textContent = en ? 'April' : '四月氛围'; }
+
+  const ctrlLabels = [
+    ['☀️ 太阳轮廓亮度', '☀️ Sun Disc Glow'],
+    ['🟠 太阳轮廓大小', '🟠 Sun Disc Size'],
+    ['📐 落日高度角',   '📐 Sun Elevation'],
+    ['🧭 太阳左右位置', '🧭 Sun Azimuth'],
+    ['✨ 日照光芒 / 穿云光束', '✨ Sunburst / God Rays'],
+    ['💫 Bloom 泛光强度', '💫 Bloom Strength'],
+    ['🎯 Bloom 触发阈值', '🎯 Bloom Threshold'],
+    ['☁️ 绕塔云层浓淡', '☁️ Skyline Clouds'],
+    ['📷 相机 ISO / 曝光', '📷 Camera ISO / Exp'],
+    ['🌸 飘落花瓣密度', '🌸 Falling Petals'],
+    ['🎀 樱粉胶片滤镜', '🎀 Sakura Tint'],
+  ];
+  document.querySelectorAll('#light-console .ctrl-head').forEach((hd, i) => {
+    if (ctrlLabels[i] && hd.firstElementChild) hd.firstElementChild.textContent = en ? ctrlLabels[i][1] : ctrlLabels[i][0];
+  });
+  setText('[data-fujiwx="off"]',      '关闭', 'Off');
+  setText('[data-fujiwx="clear"]',    '🌫️轻雾', '🌫️Light');
+  setText('[data-fujiwx="mist"]',     '☁️缠绕', '☁️Wrap');
+  setText('[data-fujiwx="overcast"]', '⛈️浓雾', '⛈️Dense');
+  const capBtn = document.getElementById('btn-fuji-cap');
+  if (capBtn && capBtn.firstElementChild) capBtn.firstElementChild.textContent = en ? '🏔️ Summit Cap Cloud' : '🏔️ 山顶笠云（单独开关）';
+  const petBtn = document.getElementById('btn-petal-toggle');
+  if (petBtn && petBtn.firstElementChild) petBtn.firstElementChild.textContent = en ? '🌸 Falling Petals (Trees)' : '🌸 樱花飘落特效（含树下）';
+  setText('#btn-reset-light', '↺ 还原默认日落光影', '↺ Reset Sunset Defaults');
+
+  // 3D Landmark Badges
+  labelEls.forEach((item) => {
+    item.el.textContent = en ? item.lm.nameEn : item.lm.name;
+  });
+
+  // Refresh dynamic readouts
+  setTowerLight(currentTowerLight);
+  updateTodLabelText();
+  applyJpFilter();
+  setFujiWeather(fujiWxMode);
+  applyCloudDensity();
+  applySunAndLighting();
+  applySakuraSeason();
+}
+
+const skylinePortal = window.SkylinePortal ? window.SkylinePortal.init({
+  city: 'tokyo',
+  mount: '.hud-top',
+  insertBefore: '.top-actions',
+  introMount: '#intro',
+  getCurrentTod: () => currentTOD,
+  onLangChange: applyTokyoLang,
+  onTakeoff: () => {
+    const startP = camera.position.clone();
+    const liftP = startP.clone().add(new THREE.Vector3(0, 260, 0));
+    camAnim = { t: 0, p0: startP, p1: liftP, t0: controls.target.clone(), t1: controls.target.clone().add(new THREE.Vector3(0, 140, 0)) };
+  },
+}) : null;
+
+// Handle inbound flight from Shanghai (skip intro, sync TOD / sakura / preset, aerial swoop-in!)
+if (skylinePortal && skylinePortal.arrivalParams) {
+  const ap = skylinePortal.arrivalParams;
+  document.getElementById('intro').classList.add('gone');
+  const validPresets = PRESET_KEYS;
+  const targetPreset = validPresets.includes(ap.preset) ? ap.preset : 'fuji_sunset';
+  if (ap.sakura) {
+    sakuraMode = true;
+    setTowerLight('sakura');
+    jpFilterMode = 'sakura_jp';
+  }
+  const targetP = PRESETS[targetPreset];
+  if (targetP) {
+    // Place camera higher in the sky so it smoothly swoops down into Tokyo Minato!
+    camera.position.copy(targetP.pos).add(new THREE.Vector3(180, 260, -140));
+    controls.target.copy(targetP.tgt);
+    gotoPreset(targetPreset);
+  }
+  const allowedTod = ['summer', 'day', 'sunset', 'blue', 'night'];
+  if (ap.tod && allowedTod.includes(ap.tod)) {
+    if (ap.tod === 'summer' && jpFilterMode === 'none') jpFilterMode = 'summer_jp';
+    setTOD(ap.tod);
+  }
+} else {
+  // Default landing sky state behind intro
+  setTOD('sunset');
+}
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+const tmpV = new THREE.Vector3();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+  elapsed += dt;
+  ttLightUniforms.uTime.value = elapsed;
+  waterUniforms.uTime.value = elapsed;
+  cloudUniforms.uTime.value = elapsed;
+  godRayUniforms.uTime.value = elapsed;
+  fujiCloudUniforms.uTime.value = elapsed;
+
+  // Animate 1,800 Swirling 3D Falling Sakura Petals (樱吹雪 Sakura Fubuki — citywide + camera foreground!)
+  if (sakuraPetalInst.visible && sakuraPetalInst.count > 0) {
+    const dP = new THREE.Object3D();
+    const nP = sakuraPetalInst.count;
+    const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+    for (let i = 0; i < nP; i++) {
+      const pt = sakuraPetals[i];
+      const windWave = Math.sin(elapsed * 0.75 + pt.phase) * 2.2;
+      pt.x += (pt.driftX + windWave) * dt;
+      pt.y -= pt.fallSpd * dt;
+      pt.z += (pt.driftZ + Math.cos(elapsed * 0.62 + pt.phase) * 1.4) * dt;
+      pt.rx += pt.vrx * dt; pt.ry += pt.vry * dt; pt.rz += pt.vrz * dt;
+      let px, py, pz;
+      if (pt.isCam) {
+        // Wrap smoothly in a 130x85x130 volume centered around the camera so petals flutter gracefully in ANY view!
+        if (pt.x > 65) pt.x -= 130; if (pt.x < -65) pt.x += 130;
+        if (pt.y < -42) pt.y += 85; if (pt.y > 43) pt.y -= 85;
+        if (pt.z > 65) pt.z -= 130; if (pt.z < -65) pt.z += 130;
+        px = cx + pt.x; py = Math.max(1.2, cy + pt.y); pz = cz + pt.z;
+      } else if (pt.treeIdx !== undefined && sakuraTreeMatrices.length > 0) {
+        // Under-canopy falling sakura shower directly from each real blooming cherry tree's branches!
+        const tree = sakuraTreeMatrices[pt.treeIdx];
+        if (pt.y < 0.35) {
+          const rad = 1.0 + ((i * 1.618 + elapsed * 0.37) % 1) * 4.4 * tree[2];
+          const ang = (i * 2.39996 + elapsed * 0.9) % 6.283;
+          pt.x = tree[0] + Math.cos(ang) * rad;
+          pt.z = tree[1] + Math.sin(ang) * rad;
+          pt.y = (5.6 + (i % 5) * 0.95) * tree[2];
+        }
+        px = pt.x; py = pt.y; pz = pt.z;
+      } else {
+        if (pt.y < 1.2) { pt.y = 185 + (i % 45); pt.x = -340 + ((i * 37.3 + elapsed * 11) % 820); }
+        if (pt.x > 490) pt.x -= 820;
+        if (pt.z > 390) pt.z -= 680;
+        px = pt.x; py = pt.y; pz = pt.z;
+      }
+      dP.position.set(px, py, pz);
+      dP.rotation.set(pt.rx, pt.ry, pt.rz);
+      dP.scale.setScalar(pt.sc);
+      dP.updateMatrix();
+      sakuraPetalInst.setMatrixAt(i, dP.matrix);
+    }
+    sakuraPetalInst.instanceMatrix.needsUpdate = true;
+  }
+  // Gently drift the 48 3D volumetric cloud puffs past Tokyo Tower's upper spire & skyline
+  for (let i = 0; i < ttCloudPuffs.length; i++) {
+    const cp = ttCloudPuffs[i];
+    cp.sp.position.x += cp.spd * dt;
+    if (cp.sp.position.x > cp.span) cp.sp.position.x = -cp.span;
+  }
+  if (beaconMesh) beaconMesh.material.color.setHex(Math.sin(elapsed * 4.5) > 0 ? 0xff2218 : 0x450806);
+
+  // Animate 48 Natural Flocking Birds (flap-then-glide cycles + subtle banking!) & 4 Detailed 3D Airliners!
+  for (let i = 0; i < birdList.length; i++) {
+    const b = birdList[i];
+    b.ang += b.spd * dt;
+    const bx = b.cx + Math.cos(b.ang) * b.rad;
+    const bz = b.cz + Math.sin(b.ang) * b.rad;
+    const by = b.y + Math.sin(elapsed * 1.1 + b.phase) * 4.5;
+    b.g.position.set(bx, by, bz);
+    // Align forward tangent along circular flight path + gentle inward bank
+    b.g.rotation.set(0, -b.ang + (b.spd > 0 ? 0 : Math.PI), b.spd > 0 ? -0.18 : 0.18);
+    // Natural soaring cycle: flap actively for 60% of cycle, glide gracefully for 40%
+    const glideEnv = Math.max(0.12, Math.sin(elapsed * 0.9 + b.phase));
+    const flap = Math.sin(elapsed * b.flapSpd + b.phase) * 0.56 * glideEnv;
+    b.wL.rotation.z = flap;
+    b.wR.rotation.z = -flap;
+  }
+  for (let i = 0; i < planes.length; i++) {
+    const pl = planes[i];
+    pl.x += pl.vx * dt; pl.z += pl.vz * dt;
+    if (pl.x > 4600) pl.x = -4600;
+    if (pl.x < -4600) pl.x = 4600;
+    if (pl.z > 4600) pl.z = -4600;
+    if (pl.z < -4600) pl.z = 4600;
+    pl.g.position.set(pl.x, pl.y, pl.z);
+    pl.strobe.visible = (Math.sin(elapsed * 5.2 + i * 2.1) > 0.45);
+  }
+
+  // Animate Tokyo Street Canyon Cars (Dark Sedan Body + Thin Headlight/Taillight Bars!)
+  const dCar = new THREE.Object3D();
+  for (let i = 0; i < CAR_N; i++) {
+    const sc = streetCars[i];
+    sc.s = (sc.s + sc.spd * sc.dir * dt + 1400) % 1400;
+    const zPos = 80 + sc.s;
+    dCar.rotation.set(0, 0, 0);
+    dCar.position.set(sc.laneX, 1.05, zPos);
+    dCar.updateMatrix();
+    streetBodyInst.setMatrixAt(i, dCar.matrix);
+    dCar.position.set(sc.laneX, 0.92, zPos + sc.dir * 2.12);
+    dCar.updateMatrix();
+    streetHeadInst.setMatrixAt(i, dCar.matrix);
+    dCar.position.set(sc.laneX, 0.92, zPos - sc.dir * 2.12);
+    dCar.updateMatrix();
+    streetTailInst.setMatrixAt(i, dCar.matrix);
+  }
+  streetBodyInst.instanceMatrix.needsUpdate = true;
+  streetHeadInst.instanceMatrix.needsUpdate = true;
+  streetTailInst.instanceMatrix.needsUpdate = true;
+
+  // Animate 260 Live Cars across all 74 Real OSM Minato-ku Avenues!
+  if (osmCars.length > 0) {
+    for (let i = 0; i < osmCars.length; i++) {
+      const c = osmCars[i];
+      const path = osmTrafficPaths[c.pIdx];
+      c.s = (c.s + c.spd * c.dir * dt + path.totalLen) % path.totalLen;
+      let seg = path.segs[0];
+      for (let k = 0; k < path.segs.length; k++) {
+        if (c.s <= path.segs[k].start + path.segs[k].len) { seg = path.segs[k]; break; }
+      }
+      const t = (c.s - seg.start) / seg.len;
+      const nx = -seg.dz * c.lane, nz = seg.dx * c.lane;
+      const cx = seg.x0 + (seg.x1 - seg.x0) * t + nx;
+      const cz = seg.z0 + (seg.z1 - seg.z0) * t + nz;
+      const ang = Math.atan2(seg.dx * c.dir, seg.dz * c.dir);
+      dCar.rotation.set(0, ang, 0);
+      dCar.position.set(cx, 1.02, cz);
+      dCar.updateMatrix();
+      osmBodyInst.setMatrixAt(i, dCar.matrix);
+      dCar.position.set(cx + seg.dx * c.dir * 2.12, 0.90, cz + seg.dz * c.dir * 2.12);
+      dCar.updateMatrix();
+      osmHeadInst.setMatrixAt(i, dCar.matrix);
+      dCar.position.set(cx - seg.dx * c.dir * 2.12, 0.90, cz - seg.dz * c.dir * 2.12);
+      dCar.updateMatrix();
+      osmTailInst.setMatrixAt(i, dCar.matrix);
+    }
+    osmBodyInst.instanceMatrix.needsUpdate = true;
+    osmHeadInst.instanceMatrix.needsUpdate = true;
+    osmTailInst.instanceMatrix.needsUpdate = true;
+  }
+
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 1.35);
+    const e = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.t0, camAnim.t1, e);
+    if (camAnim.t >= 1) camAnim = null;
+    controls.update();
+  } else if (inDeck150) {
+    if (keys['KeyA'] || keys['ArrowLeft'])  deckAngle -= dt * 0.42;
+    if (keys['KeyD'] || keys['ArrowRight']) deckAngle += dt * 0.42;
+    if (keys['KeyW'] || keys['ArrowUp'])    deckAngle += dt * 0.28;
+    if (keys['KeyS'] || keys['ArrowDown'])  deckAngle -= dt * 0.28;
+    const rad = 14.2;
+    camera.position.set(Math.cos(deckAngle) * rad, 150.8, Math.sin(deckAngle) * rad);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(deckPitch, deckYaw, 0);
+  } else {
+    controls.update();
+  }
+  // Strictly prevent camera from clipping below ground OR drifting/zooming out past the real 1:1 Minato-ku boundary!
+  if (!inDeck150) {
+    if (camera.position.y < 3.0) camera.position.y = 3.0;
+    const maxCamY = (currentCamKey === 'topdown') ? 2450 : 620;
+    if (!camAnim && camera.position.y > maxCamY) camera.position.y = maxCamY;
+    controls.target.x = THREE.MathUtils.clamp(controls.target.x, -850, 750);
+    controls.target.z = THREE.MathUtils.clamp(controls.target.z, -800, 800);
+    controls.target.y = THREE.MathUtils.clamp(controls.target.y, 0.5, 340);
+    if (!camAnim && currentCamKey !== 'bay' && currentCamKey !== 'topdown') {
+      const horizR = Math.hypot(camera.position.x, camera.position.z);
+      if (horizR > 1520) {
+        const sc = 1520 / horizR;
+        camera.position.x *= sc;
+        camera.position.z *= sc;
+      }
+    }
+  }
+
+  if (labelsOn && !document.body.classList.contains('clean-ui')) {
+    const w = window.innerWidth, h = window.innerHeight;
+    for (const item of labelEls) {
+      tmpV.copy(item.pos).project(camera);
+      if (tmpV.z > 1 || tmpV.z < -1) { item.el.style.display = 'none'; continue; }
+      const sx = (tmpV.x * 0.5 + 0.5) * w, sy = (-tmpV.y * 0.5 + 0.5) * h;
+      if (sx < -60 || sx > w + 60 || sy < -30 || sy > h + 30) { item.el.style.display = 'none'; continue; }
+      item.el.style.display = 'block';
+      item.el.style.left = `${sx}px`;
+      item.el.style.top  = `${sy}px`;
+    }
+  }
+  composer.render();
+}
+animate();
+</script>
+</body>
+</html>

@@ -64,7 +64,10 @@ const directorState = {};  // latest director lighting/weather/modeling override
 
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  let rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+  let rel;
+  if (urlPath === '/' || urlPath === '') rel = 'index.html';
+  else if (urlPath === '/tokyo' || urlPath === '/tokyo/') rel = 'tokyotower.html';
+  else rel = urlPath.replace(/^\/+/, '');
   const full = path.normalize(path.join(ROOT, rel));
   if (!full.startsWith(ROOT)) { res.writeHead(403); res.end('Forbidden'); return; }
 

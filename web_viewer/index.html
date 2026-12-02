@@ -7,6 +7,7 @@
 <title>上海 · 陆家嘴 1:1 电影级实景 &amp; 546M 云端观光厅</title>
 <link rel="preconnect" href="https://fonts.loli.net" crossorigin />
 <link href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+<script src="./skyline_portal.js?v=2"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #05070c; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #e8edf5; user-select: none; }
@@ -618,7 +619,7 @@
       <button class="intro-btn-secondary" id="btn-start-118f">🔭 直达 546M 观光厅</button>
     </div>
   </div>
-  <div class="intro-footer">建议使用 Chrome 浏览器体验 · 3D 实景航拍 · 118F 546M 云端观光厅 · <a href="./happyvalley" style="color:#7dd3fc;text-decoration:none;">🎢 上海欢乐谷</a> · <a href="./credits.html" style="color:#fde68a;text-decoration:none;">素材来源</a> · <a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none;">GitHub</a></div>
+  <div class="intro-footer">建议使用 Chrome 浏览器体验 · 3D 实景航拍 · 直升机巡航 · 118F 546M 云端观光厅 · <a href="./credits.html" style="color:#fde68a;text-decoration:none;">素材来源</a> · <a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none;">GitHub</a></div>
 </div>
 <div id="corner-links">
   <a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener" title="查看 GitHub 开源仓库">
@@ -662,7 +663,6 @@
   <div class="mode-switch">
     <button class="mode-btn active" id="btn-mode-3d">🏙️ 3D 航拍</button>
     <button class="mode-btn" id="btn-mode-118f">🔭 进入 118F 观光厅</button>
-    <a class="mode-btn" href="./happyvalley" style="text-decoration:none; display:inline-flex; align-items:center;" title="一键传送至上海欢乐谷 3D 交互游乐园">🎢 上海欢乐谷</a>
     <button class="mode-btn" id="btn-bgm-toggle" title="快捷键 M：开启/关闭背景音乐">🎵 音乐: 关</button>
     <button class="mode-btn" id="btn-bgm-next" title="快捷键 N：随机切换上海氛围配乐（老上海爵士夜 / 东方意境）">⏭ 切歌</button>
     <button class="mode-btn" id="btn-clean-ui" title="快捷键 H：隐藏全部 UI 界面（纯净观景/截屏模式）">👁️ 隐藏UI</button>
@@ -896,6 +896,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -2381,8 +2382,11 @@ const NIGHT_ONLY_NAMES = new Set([
 // Load 1:1 GLB Geometry & apply Cycles-matched 24-Hour PBR Materials + Real Sunlight Shadows!
 const wireframeMeshes = [];
 const gltfLoader = new GLTFLoader();
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+gltfLoader.setDRACOLoader(dracoLoader);
 gltfLoader.load(
-  './lujiazui_1to1.glb?v=15',
+  './lujiazui_1to1_draco.glb?v=15',
   (gltf) => {
     const root = gltf.scene;
     root.traverse((obj) => {
@@ -2953,13 +2957,44 @@ function applyPreset(key, instant = false) {
   };
 }
 
+let shLang = (window.SkylinePortal && window.SkylinePortal.getStoredLang) ? window.SkylinePortal.getStoredLang() : 'zh';
+const SH_LM_EN = {
+  sh:        ['Shanghai Tower', '632m · 120° twisting double-skin glass facade, warm gold spiral spine, crown truss & 118F Observation Deck (546m).'],
+  swfc:      ['Shanghai World Financial Center', '492m · Deep cobalt mirror glass body, iconic trapezoidal sky-portal & 100F glass skywalk.'],
+  jm:        ['Jin Mao Tower', '420.5m · SOM 16-tier octagonal pagoda in brushed platinum steel with cool architectural uplighting.'],
+  op:        ['Oriental Pearl Tower', '468m · Iconic crimson ruby spheres, geodesic space-frame lattice & ice-blue riverside plaza.'],
+  aurora:    ['Aurora Plaza', '185m · Warm golden curtain wall with signature riverside AURORA / I ♥ SH giant LED screen.'],
+  citi:      ['Citigroup Tower', '180m · Deep ocean-blue louvered riverside LED facade facing The Bund.'],
+  ifc:       ['Shanghai IFC', '260m / 250m · Chamfered diamond twin towers aligned 1:1 to OSM WGS-84.'],
+  boc:       ['Bank of China Tower', '226m · Precision WGS-84 Lujiazui landmark.'],
+  peace:     ['The Bund · Fairmont Peace Hotel', '77m · Historic Art Deco landmark on the western bank of the Huangpu River.'],
+  sinarmas:  ['North Bund · Sinar Mas Plaza', '320m · Tallest tower in Puxi / North Bund with glowing magnolia-petal crown.'],
+  rafflesnb: ['Raffles City The Bund', '263m · Shanghai’s tallest twin towers on the North Bund waterfront.'],
+  yangpubr:  ['Yangpu Bridge', '208m · Iconic inverted-Y diamond pylon cable-stayed bridge spanning the Huangpu River.'],
+  nanpubr:   ['Nanpu Bridge', '150m · Double-H pylon cable-stayed bridge with its famous 360° spiral Puxi approach.'],
+  shimao:    ['Shimao International Plaza', '333.3m · Twin-spire supertall icon on Nanjing Road & People’s Square.'],
+  bundctr:   ['Bund Center', '198m · Golden lotus crown landmark rising behind The Bund heritage skyline.'],
+  tomson:    ['Tomson Riviera', '153m · Champagne-gold riverside luxury residences facing The Bund.'],
+  shimaoriv: ['Shimao Riviera Garden', '192m · Iconic 7-tower luxury residential skyline along the Pudong riverfront.'],
+  babaiban:  ['Nextage / Yaohan Hub', '220m · Major Pudong commercial skyline cluster south of Lujiazui.'],
+  lupubr:    ['Lupu Bridge', '148m · 550m steel arch rainbow bridge linking Puxi and the Expo waterfront.'],
+  westbund:  ['West Bund AI Tower', '235m · Xuhui West Bund twin towers, Media Port & Tank Shanghai art center.'],
+  chinaart:  ['China Art Museum', '69m · Former China Pavilion "Crown of the East" with vermilion dougong brackets.'],
+  mapudong:  ['Museum of Art Pudong (MAP)', '30m · Jean Nouvel’s white granite cube with panoramic mirror-hall sunset gallery.'],
+  harbourcity:['Harbour City & Shipyard 1862', '212m · North Pudong financial waterfront, Mandarin Oriental & historic 1862 brick shipyard.'],
+};
+
 const labelsLayer = document.getElementById('labels-layer');
 const pinEls = LANDMARKS.map((lm) => {
   const el = document.createElement('div');
   el.className = 'lm-pin';
-  el.innerHTML = `${lm.name}<small>${lm.h}m</small>`;
+  const enInfo = SH_LM_EN[lm.id];
+  el.innerHTML = `${(shLang === 'en' && enInfo) ? enInfo[0] : lm.name}<small>${lm.h}m</small>`;
   el.addEventListener('click', () => {
-    document.getElementById('focus-desc').innerHTML = `<strong style="color:#f6d38b">${lm.name} (${lm.h}m)</strong><br>${lm.desc}`;
+    const useEn = shLang === 'en' && enInfo;
+    const nm = useEn ? enInfo[0] : lm.name;
+    const ds = useEn ? enInfo[1] : lm.desc;
+    document.getElementById('focus-desc').innerHTML = `<strong style="color:#f6d38b">${nm} (${lm.h}m)</strong><br>${ds}`;
     const target = b2t(lm.bx, lm.by, lm.h * 0.55);
     const offset = new THREE.Vector3(-280, Math.max(120, lm.h * 0.45), 340);
     camAnim = {
@@ -4753,14 +4788,15 @@ function formatHourStr(h) {
   const hh = Math.floor(norm);
   const mm = Math.floor((norm - hh) * 60);
   const pad = (n) => String(n).padStart(2, '0');
-  let phase = '夜景';
-  if (norm >= 0.0 && norm < 5.3) phase = '午夜熄灯';
-  else if (norm >= 5.3 && norm < 7.5) phase = '日出';
-  else if (norm >= 7.5 && norm < 11.5) phase = '上午';
-  else if (norm >= 11.5 && norm < 14.5) phase = '正午';
-  else if (norm >= 14.5 && norm < 16.3) phase = '午后';
-  else if (norm >= 16.3 && norm < 17.6) phase = '日落';
-  else if (norm >= 17.6 && norm < 19.0) phase = '蓝调';
+  const en = shLang === 'en';
+  let phase = en ? 'Night' : '夜景';
+  if (norm >= 0.0 && norm < 5.3) phase = en ? 'Midnight' : '午夜熄灯';
+  else if (norm >= 5.3 && norm < 7.5) phase = en ? 'Sunrise' : '日出';
+  else if (norm >= 7.5 && norm < 11.5) phase = en ? 'Morning' : '上午';
+  else if (norm >= 11.5 && norm < 14.5) phase = en ? 'Noon' : '正午';
+  else if (norm >= 14.5 && norm < 16.3) phase = en ? 'Afternoon' : '午后';
+  else if (norm >= 16.3 && norm < 17.6) phase = en ? 'Sunset' : '日落';
+  else if (norm >= 17.6 && norm < 19.0) phase = en ? 'Blue Hour' : '蓝调';
   return `${pad(hh)}:${pad(mm)} ${phase}`;
 }
 
@@ -4775,6 +4811,8 @@ function lerpMatCol(mat, nightHex, dayHex, t) {
 
 const WEATHER_NAMES_DAY   = { clear: '晴空微云', overcast: '阴云密布', rain: '申城阵雨', storm: '雷暴云海', snow: '申城飞雪' };
 const WEATHER_NAMES_NIGHT = { clear: '晴夜微云', overcast: '阴夜多云', rain: '魔都夜雨', storm: '雷暴云海', snow: '申城夜雪' };
+const WEATHER_NAMES_DAY_EN   = { clear: 'Clear Sky', overcast: 'Overcast', rain: 'Rain Shower', storm: 'Thunderstorm', snow: 'Snowfall' };
+const WEATHER_NAMES_NIGHT_EN = { clear: 'Clear Night', overcast: 'Cloudy Night', rain: 'Night Rain', storm: 'Thunderstorm', snow: 'Night Snow' };
 
 let lastCloudPct = 100;
 let groundIsDayMap = false;
@@ -4821,7 +4859,12 @@ function applyAtmosphere() {
   const stSun = document.getElementById('st-sun');
   if (stSun) stSun.textContent = `${altDeg.toFixed(1)} °`;
   const wv = document.getElementById('weather-val');
-  if (wv) wv.textContent = (dayFac > 0.45 ? WEATHER_NAMES_DAY : WEATHER_NAMES_NIGHT)[weatherMode] || weatherMode;
+  if (wv) {
+    const wMap = shLang === 'en'
+      ? (dayFac > 0.45 ? WEATHER_NAMES_DAY_EN : WEATHER_NAMES_NIGHT_EN)
+      : (dayFac > 0.45 ? WEATHER_NAMES_DAY : WEATHER_NAMES_NIGHT);
+    wv.textContent = wMap[weatherMode] || weatherMode;
+  }
 
   // Hide nighttime streetlamp/taillight dots during bright daylight -> ZERO white dandruff specks on daytime streets!
   const showNightDots = (nightF > 0.08);
@@ -5041,7 +5084,7 @@ function applyAtmosphere() {
   for (const pt of deckPointLights) pt.intensity = ptInt;
   const shDateEl = document.getElementById('sh-date-val');
   if (shDateEl) {
-    shDateEl.textContent = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date());
+    shDateEl.textContent = new Intl.DateTimeFormat(shLang === 'en' ? 'en-US' : 'zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: shLang === 'en' ? 'short' : 'long', day: 'numeric', weekday: 'short' }).format(new Date());
   }
   scene118.environment = scene3D.environment;
   glassWall.material.envMap = scene3D.environment;
@@ -5066,7 +5109,7 @@ function setLiveSyncState(on) {
   const btnA = document.getElementById('btn-mode-auto-wx');
   const btnM = document.getElementById('btn-mode-manual-wx');
   if (pill) pill.classList.toggle('manual', !on);
-  if (txt)  txt.textContent = on ? '自动实况中' : '手动模式';
+  if (txt)  txt.textContent = on ? (shLang === 'en' ? 'Live' : '自动实况中') : (shLang === 'en' ? 'Manual' : '手动模式');
   if (btnA) btnA.classList.toggle('active', on);
   if (btnM) btnM.classList.toggle('active', !on);
   if (!on && liveSyncTimer) { clearInterval(liveSyncTimer); liveSyncTimer = null; }
@@ -5148,8 +5191,24 @@ function decodeWMO(code) {
   return { label: '多云', mode: 'clear' };
 }
 function degToCompassCN(deg) {
-  const dirs = ['北风', '东北风', '东风', '东南风', '南风', '西南风', '西风', '西北风'];
+  const dirs = shLang === 'en'
+    ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+    : ['北风', '东北风', '东风', '东南风', '南风', '西南风', '西风', '西北风'];
   return dirs[Math.round(((deg % 360) / 45)) % 8];
+}
+const WMO_EN_MAP = { '晴朗': 'Clear', '少云': 'Partly Cloudy', '多云': 'Cloudy', '阴天': 'Overcast', '雾': 'Fog', '小雨': 'Light Rain', '阵雨': 'Showers', '中雨': 'Rain', '大雨': 'Heavy Rain', '降雪': 'Snow', '雷暴': 'Storm' };
+let lastLiveWxCache = null;
+function renderLiveWxText() {
+  if (!lastLiveWxCache) return;
+  const { label, feels, wDir, wSpd } = lastLiveWxCache;
+  const dEl = document.getElementById('wx-desc');
+  const wEl = document.getElementById('wx-wind');
+  if (dEl) {
+    dEl.textContent = shLang === 'en'
+      ? `${WMO_EN_MAP[label] || label} · Feels ${feels.toFixed(1)}°C`
+      : `${label} · 体感 ${feels.toFixed(1)}°C`;
+  }
+  if (wEl) wEl.textContent = `${degToCompassCN(wDir)} ${wSpd.toFixed(0)}km/h`;
 }
 function getShanghaiNowHour() {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date());
@@ -5186,9 +5245,9 @@ async function fetchShanghaiWeather(applyToScene = true) {
     const cc   = cur.cloud_cover ?? 40;
 
     document.getElementById('wx-temp').textContent  = `${(cur.temperature_2m ?? 0).toFixed(1)}°C`;
-    document.getElementById('wx-desc').textContent  = `${wmo.label} · 体感 ${(cur.apparent_temperature ?? 0).toFixed(1)}°C`;
+    lastLiveWxCache = { label: wmo.label, feels: cur.apparent_temperature ?? 0, wDir, wSpd };
+    renderLiveWxText();
     document.getElementById('wx-cloud').textContent = `${cc}%`;
-    document.getElementById('wx-wind').textContent  = `${degToCompassCN(wDir)} ${wSpd.toFixed(0)}km/h`;
     document.getElementById('wx-hum').textContent   = `${cur.relative_humidity_2m ?? '--'}%`;
     document.getElementById('wx-sun').textContent   = `${sr}/${ss}`;
 
@@ -5330,17 +5389,21 @@ document.getElementById('btn-clouds').addEventListener('click', () => toggleClou
 document.getElementById('btn-u-clouds')?.addEventListener('click', () => toggleClouds(true));
 const SHOW_MODE_MAP = { auto: 0, ignite: 1, color: 2, gold: 3, steady: 4, ice: 4 };
 const SHOW_MODE_LABELS = { ice: '冰蓝经典', auto: '综合大秀', ignite: '逐层点亮', color: '浦江炫彩', gold: '鎏金盛典', steady: '冰蓝经典' };
+const SHOW_MODE_LABELS_EN = { ice: 'Ice Classic', auto: 'Grand Show', ignite: 'Ignite Rise', color: 'Neon Prism', gold: 'Royal Gold', steady: 'Ice Classic' };
 const savedShowKey = localStorage.getItem('sh546m_user_showmode');
+let currentShowKey = (savedShowKey && SHOW_MODE_MAP[savedShowKey] !== undefined) ? savedShowKey : 'ice';
 let lightShowMode = (savedShowKey && SHOW_MODE_MAP[savedShowKey] !== undefined) ? SHOW_MODE_MAP[savedShowKey] : 4;
 let showTime = 7.8;
 
 function applyLightShowChoice(key, saveLocal = true) {
   if (SHOW_MODE_MAP[key] === undefined) return;
+  currentShowKey = key;
   lightShowMode = SHOW_MODE_MAP[key];
   if (saveLocal) { try { localStorage.setItem('sh546m_user_showmode', key); } catch (_) {} }
   document.querySelectorAll('[data-showmode]').forEach(b => b.classList.toggle('active', b.dataset.showmode === key));
   const uEl = document.getElementById('user-show-val');
-  if (uEl) uEl.textContent = SHOW_MODE_LABELS[key] || '冰蓝经典';
+  const lblMap = shLang === 'en' ? SHOW_MODE_LABELS_EN : SHOW_MODE_LABELS;
+  if (uEl) uEl.textContent = lblMap[key] || lblMap.ice;
   if (!lightShowOn) {
     lightShowOn = true;
     document.getElementById('btn-show')?.classList.add('active');
@@ -6324,7 +6387,7 @@ function updateBgmBtn() {
   const b = document.getElementById('btn-bgm-toggle');
   if (!b) return;
   b.classList.toggle('active', bgmPlaying);
-  b.textContent = bgmPlaying ? '🎵 音乐: 开' : '🎵 音乐: 关';
+  b.textContent = bgmPlaying ? (shLang === 'en' ? '🎵 Music: On' : '🎵 音乐: 开') : (shLang === 'en' ? '🎵 Music: Off' : '🎵 音乐: 关');
 }
 function startBgmSafe(showToast = false) {
   if (!bgmAudioEl) return;
@@ -7851,6 +7914,234 @@ function animate() {
     stPitch.textContent = `${Math.round(deckPitch * 180 / Math.PI)} °`;
   }
 }
+// ============================================================================
+// FULL BILINGUAL (ZH / EN) ENGINE & DUAL-CITY AIRLINE PORTAL (SHANGHAI <-> TOKYO)
+// ============================================================================
+function applyShanghaiLang(lang) {
+  shLang = lang === 'en' ? 'en' : 'zh';
+  const en = shLang === 'en';
+  document.title = en
+    ? 'Shanghai Lujiazui · 1:1 3D Skyline & 546m 118F Deck'
+    : '上海 · 陆家嘴 1:1 电影级实景 & 546M 云端观光厅';
+
+  const setText = (sel, zh, enTxt) => {
+    const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+    if (el) el.textContent = en ? enTxt : zh;
+  };
+
+  setText('#load-msg', '正在加载 1:1 陆家嘴高清无损 2K 材质与三维实景...', 'Loading 1:1 Shanghai Lujiazui 3D Skyline & 2K PBR Textures...');
+  setText('.intro-title', '上海 · 陆家嘴', 'Shanghai · Lujiazui');
+  setText('.intro-sub', '登临 546 米上海之巅 · 俯瞰黄浦江畔三件套天际线', 'Ascend to 546m Top of Shanghai · Overlook the Huangpu River & Iconic Three-Tower Skyline');
+  setText('#btn-start-3d', '▶ 开始游览 · 3D 实景', '▶ Start Tour · 3D Skyline');
+  setText('#btn-start-118f', '🔭 直达 546M 观光厅', '🔭 Enter 546m 118F Deck');
+  setText('.brand-card h1', '上海三件套实景', 'Lujiazui Skyline');
+
+  // Top mode switch bar
+  setText('#btn-mode-3d', '🏙️ 3D 航拍', '🏙️ 3D Aerial');
+  setText('#btn-mode-118f', '🔭 进入 118F 观光厅', '🔭 118F Deck');
+  const bgmBtn = document.getElementById('btn-bgm-toggle');
+  if (bgmBtn) bgmBtn.textContent = bgmPlaying ? (en ? '🎵 Music: On' : '🎵 音乐: 开') : (en ? '🎵 Music: Off' : '🎵 音乐: 关');
+  setText('#btn-bgm-next', '⏭ 切歌', '⏭ Next');
+  setText('#btn-clean-ui', '👁️ 隐藏UI', '👁️ Hide UI');
+  setText('#btn-restore-ui', '👁️ 显示界面 (H)', '👁️ Show UI (H)');
+
+  const drawerBtn = document.getElementById('btn-drawer-toggle');
+  if (drawerBtn) {
+    const collapsed = document.body.classList.contains('drawer-collapsed');
+    drawerBtn.textContent = collapsed ? (en ? '▶ Menu' : '▶ 展开菜单') : (en ? '◀ Hide' : '◀ 收起菜单');
+  }
+
+  // Left 3D Presets panel
+  const p3dTitles = document.querySelectorAll('#panel-3d .panel-title');
+  if (p3dTitles[0] && p3dTitles[0].firstElementChild) p3dTitles[0].firstElementChild.textContent = en ? 'Camera Presets' : '经典机位预设';
+  if (p3dTitles[1] && p3dTitles[1].firstElementChild) p3dTitles[1].firstElementChild.textContent = en ? 'Scene & Lighting' : '建筑建模与光影控制';
+
+  const presetLabels = {
+    drone:      ['无人机三件套英雄视角', '图3',    'Drone Hero Three-Towers', 'Hero'],
+    lookup:     ['📸 经典仰望三件套',   '仰拍大片', '📸 Classic Street Lookup', 'Low Angle'],
+    godseye:    ['上帝视角垂直俯拍',     '顶视云海', 'Top-Down Cloud Sea', 'God’s Eye'],
+    cloudsea:   ['云海蓝调长焦三件套',   '420m',   'Blue Hour Cloud Telephoto', '420m'],
+    aerial:     ['浦江高空俯瞰全景',     '震旦+花旗', 'Huangpu Aerial Panorama', 'Bund View'],
+    riverfront: ['滨江视角 (震旦/花旗/明珠)', 'LED双屏', 'Riverside LED Waterfront', 'LED Show'],
+    osmplan:    ['OSM 1:1 顶视地图核验', 'WGS-84', 'OSM 1:1 Top-Down Map', 'WGS-84'],
+  };
+  Object.keys(presetLabels).forEach((k) => {
+    const b = document.querySelector(`#panel-3d [data-preset="${k}"]`);
+    if (b && b.children.length >= 2) {
+      b.children[0].textContent = en ? presetLabels[k][2] : presetLabels[k][0];
+      b.children[1].textContent = en ? presetLabels[k][3] : presetLabels[k][1];
+    }
+  });
+  const heliBtn = document.getElementById('btn-heli-cam');
+  if (heliBtn && heliBtn.children.length >= 2) {
+    heliBtn.children[0].textContent = en ? '🚁 Helicopter Orbit Cam' : '🚁 航拍直升机固定轨道拍摄';
+  }
+
+  setText('#btn-u-labels', '🏷️ 建筑名称', '🏷️ Labels');
+  setText('#btn-u-clouds', '☁️ 分层云海', '☁️ Clouds');
+  setText('#btn-u-show',   '🎆 动态灯光', '🎆 Light Show');
+  setText('#btn-labels',   '🏷️ 建筑名称', '🏷️ Labels');
+  setText('#btn-clouds',   '☁️ 分层云海', '☁️ Clouds');
+  setText('#btn-show',     '🎆 动态灯光秀', '🎆 Light Show');
+  setText('#btn-wire',     '🕸️ 线框检查', '🕸️ Wireframe');
+  setText('#btn-orbit',    '🔄 自动环绕', '🔄 Auto Orbit');
+
+  const userShowLbl = document.querySelector('#user-show-val')?.previousElementSibling;
+  if (userShowLbl) userShowLbl.textContent = en ? 'Three-Towers Show' : '三件套灯光秀（个人偏好）';
+  const dirShowLbl = document.querySelector('#show-act-val')?.previousElementSibling;
+  if (dirShowLbl) dirShowLbl.textContent = en ? 'Light Show Theme' : '三件套灯光秀主题';
+
+  const smTxt = {
+    ice: ['💎冰蓝', '💎Ice'], auto: ['✨大秀', '✨Show'], ignite: ['🔥点亮', '🔥Rise'],
+    color: ['🌈炫彩', '🌈Neon'], gold: ['👑鎏金', '👑Gold'],
+  };
+  document.querySelectorAll('[data-showmode]').forEach((b) => {
+    const p = smTxt[b.dataset.showmode];
+    if (p) b.textContent = en ? p[1] : p[0];
+  });
+  const uEl = document.getElementById('user-show-val');
+  const sMap = en ? SHOW_MODE_LABELS_EN : SHOW_MODE_LABELS;
+  if (uEl) uEl.textContent = sMap[currentShowKey] || sMap.ice;
+
+  // 118F Panel
+  setText('[data-dtab="spots"]',  '🔭 观景瞬移', '🔭 Viewpoints');
+  setText('[data-dtab="avatar"]', '✨ 形象动作', '✨ Avatar');
+  const spotMap = {
+    swfc: ['🏙️ 环球风洞', '🏙️ SWFC Portal'], jinmao: ['🗼 俯瞰金茂', '🗼 Jin Mao'],
+    bund: ['🌊 明珠外滩', '🌊 Pearl & Bund'], signwall: ['✨ 546m打卡', '✨ 546m Wall'],
+    postoffice: ['📮 空中邮局', '📮 Sky Post'], cafe: ['☕ 云端咖啡', '☕ Sky Café'],
+    wishtree: ['🌳 云端许愿', '🌳 Wish Tree'], down: ['⬇️ 边缘俯视', '⬇️ Look Down'],
+  };
+  Object.keys(spotMap).forEach((k) => setText(`[data-look="${k}"]`, spotMap[k][0], spotMap[k][1]));
+  setText('#btn-deck-reset', '↺ 回北窗前', '↺ North Window');
+  setText('.deck-sub-lbl', '玩家动漫形象（动捕骨骼 · R 切换跑步）', 'Avatar & Emotes (Press R to Run)');
+  setText('[data-avatar="vroid_girl"]',    '🌸 樱花', '🌸 Sakura');
+  setText('[data-avatar="vroid_fashion"]', '✨ 潮酷', '✨ Chic');
+  setText('[data-avatar="vroid_boy"]',     '🧥 少年', '🧥 Youth');
+  setText('[data-emote="Wave"]',  '👋 挥手(1)', '👋 Wave(1)');
+  setText('[data-emote="Photo"]', '✌️ 自拍(2)', '✌️ Pose(2)');
+  setText('[data-emote="Idle"]',  '🧍 站立(3)', '🧍 Idle(3)');
+  setText('#btn-drop-coffee', '☕ 放下咖啡', '☕ Put Down');
+
+  // Right Panel: Weather, Time, Telemetry, Focus
+  const rTitles = document.querySelectorAll('.hud-right .panel-title');
+  if (rTitles[0] && rTitles[0].firstElementChild) rTitles[0].firstElementChild.textContent = en ? 'Shanghai Live Weather' : '上海实时气象 & 日期';
+  if (rTitles[1] && rTitles[1].firstElementChild) rTitles[1].firstElementChild.textContent = en ? 'Live Telemetry' : '实时遥测 / 坐标核验';
+  if (rTitles[2] && rTitles[2].firstElementChild) rTitles[2].firstElementChild.textContent = en ? 'Focused Landmark' : '当前聚焦地标';
+
+  setText('#live-pill-txt', '实况显示', 'Live');
+  setText('#btn-mode-auto-wx', '📡 自动实况', '📡 Live Sync');
+  setText('#btn-mode-manual-wx', '🎛️ 手动调节', '🎛️ Manual');
+
+  const wxKvs = document.querySelectorAll('.wx-kv');
+  const wxKvNames = [
+    ['云量 ', 'Clouds '], ['风力 ', 'Wind '], ['湿度 ', 'Hum '], ['日出/落 ', 'Sun '],
+  ];
+  wxKvs.forEach((el, i) => {
+    if (wxKvNames[i] && el.firstChild && el.firstChild.nodeType === 3) {
+      el.firstChild.nodeValue = en ? wxKvNames[i][1] : wxKvNames[i][0];
+    }
+  });
+
+  const hrBtns = {
+    '6.35': ['🌅日出', '🌅Dawn'], '13.25': ['☀️白天', '☀️Day'], '16.85': ['🌇日落', '🌇Sunset'],
+    '17.85': ['🌆蓝调', '🌆Blue'], '21.5': ['🌙深夜', '🌙Night'],
+  };
+  Object.keys(hrBtns).forEach((k) => setText(`[data-hour="${k}"]`, hrBtns[k][0], hrBtns[k][1]));
+
+  const wxTitle = document.querySelector('#weather-val')?.previousElementSibling;
+  if (wxTitle) wxTitle.textContent = en ? 'Weather FX' : '实时天气特效';
+  const wxBtns = {
+    clear: ['☀️晴', '☀️Clr'], overcast: ['☁️阴', '☁️Ovc'], rain: ['🌧️雨', '🌧️Rain'],
+    storm: ['⛈️雷', '⛈️Stm'], snow: ['❄️雪', '❄️Snow'],
+  };
+  Object.keys(wxBtns).forEach((k) => setText(`[data-weather="${k}"]`, wxBtns[k][0], wxBtns[k][1]));
+
+  const statKs = document.querySelectorAll('#telemetry-card .stat-k');
+  const statLbls = [
+    ['当前海拔 Z', 'Altitude Z'], ['相机方位角', 'Heading'], ['俯仰角 Pitch', 'Pitch'], ['太阳高度角', 'Sun Elev'],
+  ];
+  statKs.forEach((el, i) => { if (statLbls[i]) el.textContent = en ? statLbls[i][1] : statLbls[i][0]; });
+
+  const focusEl = document.getElementById('focus-desc');
+  if (focusEl && !focusEl.querySelector('strong')) {
+    focusEl.textContent = en
+      ? 'Real-time 24H solar lighting, Open-Meteo Shanghai live weather & 1:1 546m 118F Observation Deck with live skyline views!'
+      : '已升级 24 小时真实太阳物理日照、Open-Meteo 上海实时天气同步，以及 118F 观光厅 1:1 实时动态外景透窗！';
+  }
+
+  // Mobile bar, corner links, chat placeholders
+  setText('#btn-mob-left',  '🧭 机位/菜单', '🧭 Menu');
+  setText('#btn-mob-right', '🌤️ 气象/信息', '🌤️ Sky');
+  setText('#btn-mob-clean', '👁️ 纯净', '👁️ Clean');
+  setText('#btn-chat-send', '发送', 'Send');
+  const chatIn = document.getElementById('chat-input');
+  if (chatIn) chatIn.placeholder = en ? 'Type message, press Enter...' : '输入世界聊天文字，按 Enter 发送...';
+  const nickIn = document.getElementById('nick-input');
+  if (nickIn) nickIn.placeholder = en ? 'Nickname' : '我的昵称';
+  setText('#corner-links a[href="./credits.html"]', '素材来源 · Credits', 'Credits & Roadmap');
+
+  // Refresh ALL 23 3D Landmark Pins!
+  pinEls.forEach(({ lm, el }) => {
+    const enInfo = SH_LM_EN[lm.id];
+    el.innerHTML = `${(en && enInfo) ? enInfo[0] : lm.name}<small>${lm.h}m</small>`;
+  });
+
+  // Refresh dynamic hour, live date & weather readouts
+  const shDateEl = document.getElementById('sh-date-val');
+  if (shDateEl) {
+    shDateEl.textContent = new Intl.DateTimeFormat(en ? 'en-US' : 'zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: en ? 'short' : 'long', day: 'numeric', weekday: 'short' }).format(new Date());
+  }
+  renderLiveWxText();
+  const timeValEl = document.getElementById('time-val');
+  if (timeValEl) timeValEl.textContent = formatHourStr(currentHour);
+  const wv = document.getElementById('weather-val');
+  if (wv) {
+    const wMap = en
+      ? (currentDayFac > 0.45 ? WEATHER_NAMES_DAY_EN : WEATHER_NAMES_NIGHT_EN)
+      : (currentDayFac > 0.45 ? WEATHER_NAMES_DAY : WEATHER_NAMES_NIGHT);
+    wv.textContent = wMap[weatherMode] || weatherMode;
+  }
+}
+
+const skylinePortal = window.SkylinePortal ? window.SkylinePortal.init({
+  city: 'shanghai',
+  mount: '.hud-top',
+  insertBefore: '.mode-switch',
+  introMount: '#intro-overlay',
+  getCurrentTod: () => {
+    const h = ((currentHour % 24) + 24) % 24;
+    if (h >= 7.5 && h < 16.0) return 'day';
+    if (h >= 16.0 && h < 17.5) return 'sunset';
+    if (h >= 17.5 && h < 19.0) return 'blue';
+    return 'night';
+  },
+  onLangChange: applyShanghaiLang,
+  onTakeoff: () => {
+    if (activeMode === '3d') {
+      const p0 = cam3D.position.clone();
+      const p1 = p0.clone().add(new THREE.Vector3(0, 320, 0));
+      camAnim = { t: 0, dur: 0.9, p0, p1, t0: controls.target.clone(), t1: controls.target.clone().add(new THREE.Vector3(0, 160, 0)), f0: cam3D.fov, f1: Math.min(72, cam3D.fov + 14) };
+    }
+  },
+}) : null;
+
+// Handle inbound flight from Tokyo (skip intro, sync time-of-day or 118F deck, smooth aerial swoop-in!)
+if (skylinePortal && skylinePortal.arrivalParams) {
+  const ap = skylinePortal.arrivalParams;
+  const todToHour = { summer: 13.25, day: 13.25, sunset: 16.85, blue: 17.85, night: 21.5 };
+  if (ap.tod && todToHour[ap.tod] !== undefined) {
+    setHourManual(todToHour[ap.tod]);
+  }
+  if (ap.mode === '118f') {
+    dismissIntro('118f');
+  } else {
+    // High-altitude swoop-in approach over Lujiazui!
+    cam3D.position.set(-1050, 920, 1180);
+    dismissIntro('3d');
+  }
+}
+
 animate();
 </script>
 </body>

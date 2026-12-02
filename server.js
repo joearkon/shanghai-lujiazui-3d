@@ -25,6 +25,9 @@ const MIME = {
   '.webp': 'image/webp',
   '.svg':  'image/svg+xml',
   '.ico':  'image/x-icon',
+  '.mp3':  'audio/mpeg',
+  '.ogg':  'audio/ogg',
+  '.wav':  'audio/wav',
 };
 
 // --- Minimal RFC-6455 WebSocket Framing Helpers ---
@@ -74,9 +77,27 @@ const server = http.createServer((req, res) => {
   fs.stat(full, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); res.end('Not Found'); return; }
     const ext = path.extname(full).toLowerCase();
+    const ctype = MIME[ext] || 'application/octet-stream';
+    const range = req.headers.range;
+    if (range && ext === '.mp3') {
+      const m = range.match(/bytes=(\d*)-(\d*)/);
+      const start = m && m[1] ? parseInt(m[1], 10) : 0;
+      const end = m && m[2] ? Math.min(st.size - 1, parseInt(m[2], 10)) : st.size - 1;
+      res.writeHead(206, {
+        'Content-Type': ctype,
+        'Content-Range': `bytes ${start}-${end}/${st.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': (end - start + 1),
+        'Access-Control-Allow-Origin': '*',
+      });
+      if (req.method === 'HEAD') { res.end(); return; }
+      fs.createReadStream(full, { start, end }).pipe(res);
+      return;
+    }
     res.writeHead(200, {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Content-Type': ctype,
       'Content-Length': st.size,
+      'Accept-Ranges': 'bytes',
       'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
       'Access-Control-Allow-Origin': '*',
     });

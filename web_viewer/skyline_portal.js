@@ -539,6 +539,167 @@
         .sp-wp-card.locked { display: none; }
         .sp-intro-langbar { top: 10px; right: 12px; }
       }
+
+      /* Luxury Floating Single-Track Saxophone Music Player & Copyright Popover */
+      .sp-music {
+        position: fixed;
+        bottom: 16px;
+        z-index: 42;
+        width: 298px;
+        border-radius: 16px;
+        background: linear-gradient(155deg, rgba(12, 18, 34, 0.86), rgba(18, 24, 44, 0.88));
+        backdrop-filter: blur(20px) saturate(145%);
+        -webkit-backdrop-filter: blur(20px) saturate(145%);
+        border: 1px solid rgba(246, 206, 108, 0.28);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        padding: 10px 12px 10px;
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+        transition: width 0.22s ease, opacity 0.35s ease, transform 0.22s ease;
+        pointer-events: auto;
+      }
+      .sp-music.pos-right { right: 16px; }
+      .sp-music.pos-left  { left: 16px; }
+      body.clean-ui .sp-music,
+      body.intro-mode .sp-music { opacity: 0 !important; pointer-events: none !important; }
+      .sp-music.collapsed {
+        width: auto;
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+      .sp-music.collapsed .sp-m-body { display: none; }
+      .sp-music.collapsed .sp-m-head { margin-bottom: 0; }
+      .sp-m-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        margin-bottom: 8px;
+      }
+      .sp-m-info {
+        display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;
+        cursor: pointer;
+      }
+      .sp-m-eq {
+        width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+        background: linear-gradient(135deg, rgba(245, 185, 66, 0.22), rgba(251, 146, 60, 0.18));
+        border: 1px solid rgba(246, 206, 108, 0.48);
+        display: flex; align-items: center; justify-content: center; gap: 2px;
+      }
+      .sp-m-bar {
+        width: 2.5px; height: 6px; border-radius: 2px; background: #fde68a;
+        transition: height 0.2s;
+      }
+      .sp-music.playing .sp-m-bar:nth-child(1) { animation: spEq 0.72s ease-in-out infinite alternate; }
+      .sp-music.playing .sp-m-bar:nth-child(2) { animation: spEq 0.56s ease-in-out 0.15s infinite alternate; }
+      .sp-music.playing .sp-m-bar:nth-child(3) { animation: spEq 0.84s ease-in-out 0.30s infinite alternate; }
+      @keyframes spEq { 0% { height: 4px; } 100% { height: 14px; } }
+      .sp-m-txt { min-width: 0; flex: 1; }
+      .sp-m-title {
+        font-size: 12px; font-weight: 700; color: #fff7e6;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .sp-m-info:hover .sp-m-title { color: #fde68a; }
+      .sp-m-artist {
+        font-size: 10px; color: #94a3b8;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .sp-m-head-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+      .sp-m-mini {
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.06);
+        color: #cbd5e1; border-radius: 999px;
+        font-size: 10px; font-weight: 600; padding: 3px 7px;
+        cursor: pointer; transition: all 0.16s;
+      }
+      .sp-m-mini:hover, .sp-m-mini.active {
+        border-color: rgba(253, 224, 150, 0.65);
+        background: rgba(245, 185, 66, 0.18);
+        color: #fde68a;
+      }
+      .sp-m-prog-row {
+        display: flex; align-items: center; gap: 7px; margin-bottom: 8px;
+      }
+      .sp-m-time {
+        font-size: 10px; color: #94a3b8; font-variant-numeric: tabular-nums;
+        min-width: 31px;
+      }
+      .sp-m-bar-wrap {
+        flex: 1; height: 14px; display: flex; align-items: center; cursor: pointer;
+      }
+      .sp-m-track {
+        width: 100%; height: 4px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14); overflow: hidden; position: relative;
+      }
+      .sp-m-fill {
+        width: 0%; height: 100%; border-radius: 999px;
+        background: linear-gradient(90deg, #f5b942, #fb923c, #fda4af);
+      }
+      .sp-m-ctrls {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      }
+      .sp-m-btns { display: flex; align-items: center; gap: 5px; }
+      .sp-m-btn {
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: #e2e8f0; border-radius: 9px;
+        padding: 5px 9px; font-size: 11px; font-weight: 600;
+        cursor: pointer; transition: all 0.16s;
+        display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      }
+      .sp-m-btn:hover { border-color: rgba(253, 224, 150, 0.58); color: #fff; background: rgba(255, 255, 255, 0.12); }
+      .sp-m-btn.primary {
+        background: linear-gradient(135deg, #f59e0b, #ea580c);
+        border-color: rgba(253, 224, 150, 0.72);
+        color: #fff; box-shadow: 0 3px 12px rgba(245, 158, 11, 0.34);
+      }
+      .sp-m-btn.primary:hover { filter: brightness(1.08); }
+      .sp-m-btn.loop-on {
+        background: rgba(245, 185, 66, 0.20);
+        border-color: rgba(253, 224, 150, 0.65);
+        color: #fde68a;
+      }
+      .sp-m-vol-wrap {
+        display: flex; align-items: center; gap: 4px; color: #94a3b8; font-size: 11px;
+      }
+      .sp-m-vol {
+        width: 54px; accent-color: #f5b942; cursor: pointer; height: 3px;
+      }
+
+      /* Copyright Attribution Glass Popover */
+      .sp-m-copy {
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 10px);
+        left: 0; right: 0;
+        padding: 12px 13px;
+        border-radius: 14px;
+        background: linear-gradient(160deg, rgba(10, 16, 32, 0.96), rgba(18, 24, 44, 0.96));
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(253, 224, 150, 0.42);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.76);
+        color: #e2e8f0; font-size: 11px; line-height: 1.55;
+      }
+      .sp-m-copy.open {
+        display: block;
+        opacity: 1;
+      }
+      .sp-m-copy-hd {
+        display: flex; align-items: center; justify-content: space-between;
+        color: #fde68a; font-weight: 700; font-size: 11.5px; margin-bottom: 6px;
+      }
+      .sp-m-copy-close {
+        border: none; background: transparent; color: #94a3b8; cursor: pointer;
+        font-size: 13px; padding: 0 3px;
+      }
+      .sp-m-copy-close:hover { color: #fff; }
+      .sp-m-copy-meta {
+        padding: 6px 8px; border-radius: 8px; margin-bottom: 7px;
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 10.5px; color: #cbd5e1;
+      }
+      .sp-m-copy-meta b { color: #fff7e6; }
+      @media (max-width: 768px) {
+        .sp-music { bottom: 64px; width: 274px; }
+        .sp-music.pos-right, .sp-music.pos-left { right: 12px; left: auto; }
+      }
     `;
     document.head.appendChild(style);
   }
@@ -1268,12 +1429,238 @@
       warp.querySelector('#sp-warp-eyebrow').textContent = c.warpEyebrow;
       warp.querySelector('#sp-warp-skip').textContent = c.skipBtn;
       renderWorldPanel();
+      if (typeof renderMusicText === 'function') renderMusicText();
 
       document.querySelectorAll('[data-splang]').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.splang === lang);
       });
       document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
     }
+
+    // 4. Unified Luxury Single-Track Music Player (ONLY: Jellyrose & Ethereasonic - CATHY Saxophone Pure!)
+    const TRACK_SRC = './audio/bgm_cathy_sax.mp3?v=1';
+    const musicAudio = new Audio(TRACK_SRC);
+    musicAudio.preload = 'metadata';
+
+    let musicLoop = true;
+    let musicVol = 0.42;
+    let musicPlaying = false;
+    let musicFadeTimer = null;
+    try {
+      const savedLoop = localStorage.getItem('skyline_bgm_loop');
+      if (savedLoop === '0') musicLoop = false;
+      const savedVol = parseFloat(localStorage.getItem('skyline_bgm_vol'));
+      if (!isNaN(savedVol) && savedVol >= 0 && savedVol <= 1) musicVol = savedVol;
+    } catch (_) {}
+    musicAudio.loop = musicLoop;
+    musicAudio.volume = musicVol;
+
+    const musicEl = document.createElement('div');
+    musicEl.className = `sp-music ${opts.musicPos === 'bottom-left' ? 'pos-left' : 'pos-right'}`;
+    musicEl.id = 'sp-music-player';
+    musicEl.innerHTML = `
+      <div class="sp-m-copy" id="sp-m-copy" role="dialog" aria-label="Music Copyright">
+        <div class="sp-m-copy-hd">
+          <span id="sp-mc-title"></span>
+          <button type="button" class="sp-m-copy-close" id="sp-mc-close" aria-label="Close">✕</button>
+        </div>
+        <div class="sp-m-copy-meta" id="sp-mc-meta"></div>
+        <div id="sp-mc-desc"></div>
+      </div>
+      <div class="sp-m-head">
+        <div class="sp-m-info" id="sp-m-info" title="Click for copyright notice">
+          <div class="sp-m-eq"><span class="sp-m-bar"></span><span class="sp-m-bar"></span><span class="sp-m-bar"></span></div>
+          <div class="sp-m-txt">
+            <div class="sp-m-title" id="sp-m-title">CATHY (萨克斯纯享版)</div>
+            <div class="sp-m-artist">Jellyrose · Ethereasonic</div>
+          </div>
+        </div>
+        <div class="sp-m-head-btns">
+          <button type="button" class="sp-m-mini" id="sp-m-copy-btn">© 版权</button>
+          <button type="button" class="sp-m-mini" id="sp-m-fold" title="收起 / 展开">—</button>
+        </div>
+      </div>
+      <div class="sp-m-body">
+        <div class="sp-m-prog-row">
+          <span class="sp-m-time" id="sp-m-cur">00:00</span>
+          <div class="sp-m-bar-wrap" id="sp-m-seek">
+            <div class="sp-m-track"><div class="sp-m-fill" id="sp-m-fill"></div></div>
+          </div>
+          <span class="sp-m-time" id="sp-m-dur" style="text-align:right;">--:--</span>
+        </div>
+        <div class="sp-m-ctrls">
+          <div class="sp-m-btns">
+            <button type="button" class="sp-m-btn primary" id="sp-m-play">▶ 播放</button>
+            <button type="button" class="sp-m-btn" id="sp-m-stop">⏹ 停止</button>
+            <button type="button" class="sp-m-btn loop-on" id="sp-m-loop">🔁 循环</button>
+          </div>
+          <div class="sp-m-vol-wrap">
+            <span>🔊</span>
+            <input type="range" class="sp-m-vol" id="sp-m-vol" min="0" max="100" step="2" value="${Math.round(musicVol * 100)}" aria-label="Volume" />
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(musicEl);
+
+    function fmtAudioSec(sec) {
+      if (!isFinite(sec) || sec < 0) return '--:--';
+      const s = Math.floor(sec);
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function renderMusicText() {
+      const en = lang === 'en';
+      const playBtn = musicEl.querySelector('#sp-m-play');
+      const stopBtn = musicEl.querySelector('#sp-m-stop');
+      const loopBtn = musicEl.querySelector('#sp-m-loop');
+      const copyBtn = musicEl.querySelector('#sp-m-copy-btn');
+      const titleEl = musicEl.querySelector('#sp-m-title');
+
+      if (titleEl) titleEl.textContent = en ? 'CATHY (Saxophone Pure)' : 'CATHY (萨克斯纯享版)';
+      if (playBtn) playBtn.textContent = musicPlaying ? (en ? '⏸ Pause' : '⏸ 暂停') : (en ? '▶ Play' : '▶ 播放');
+      if (stopBtn) stopBtn.textContent = en ? '⏹ Stop' : '⏹ 停止';
+      if (loopBtn) {
+        loopBtn.textContent = musicLoop ? (en ? '🔁 Loop' : '🔁 循环') : (en ? '➡️ Once' : '➡️ 单次');
+        loopBtn.classList.toggle('loop-on', musicLoop);
+      }
+      if (copyBtn) copyBtn.textContent = en ? '© Info' : '© 版权';
+
+      musicEl.querySelector('#sp-mc-title').textContent = en ? '🎷 Music Copyright & Attribution' : '🎷 音乐版权与正版购曲说明';
+      musicEl.querySelector('#sp-mc-meta').innerHTML = en
+        ? '<b>Track:</b> CATHY (Saxophone Pure Edition)<br><b>Artist:</b> Jellyrose &amp; Ethereasonic'
+        : '<b>曲目：</b>CATHY (萨克斯纯享版)<br><b>演奏 / 出品：</b>Jellyrose &amp; Ethereasonic';
+      musicEl.querySelector('#sp-mc-desc').textContent = en
+        ? 'This track was personally purchased by the site creator for ambient listening within this 3D skyline showcase. All copyrights remain strictly with the original artists and rights holders. Please contact via GitHub for any rights inquiry.'
+        : '本曲目由站长个人正版购买，仅作为本站双城 3D 实景氛围配乐欣赏使用；音乐完整著作权归原作者及版权方所有。如版权方有任何异议，请通过 GitHub 联系立即下架处理。';
+    }
+
+    function musicPlay(fadeIn = false) {
+      if (musicFadeTimer) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
+      if (fadeIn && !musicPlaying) musicAudio.volume = Math.min(0.05, musicVol);
+      else musicAudio.volume = musicVol;
+      const p = musicAudio.play();
+      if (p && p.then) {
+        p.then(() => {
+          musicPlaying = true;
+          musicEl.classList.add('playing');
+          renderMusicText();
+          if (fadeIn && musicVol > 0.06) {
+            let v = musicAudio.volume;
+            musicFadeTimer = setInterval(() => {
+              v = Math.min(musicVol, v + 0.035);
+              musicAudio.volume = v;
+              if (v >= musicVol || !musicPlaying) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
+            }, 65);
+          }
+        }).catch(() => {});
+      }
+    }
+
+    function musicPause() {
+      if (musicFadeTimer) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
+      musicAudio.pause();
+      musicPlaying = false;
+      musicEl.classList.remove('playing');
+      renderMusicText();
+    }
+
+    function musicStop() {
+      musicPause();
+      try { musicAudio.currentTime = 0; } catch (_) {}
+      musicEl.querySelector('#sp-m-cur').textContent = '00:00';
+      musicEl.querySelector('#sp-m-fill').style.width = '0%';
+    }
+
+    function musicToggle() {
+      if (musicPlaying) musicPause();
+      else musicPlay(true);
+    }
+
+    musicAudio.addEventListener('loadedmetadata', () => {
+      musicEl.querySelector('#sp-m-dur').textContent = fmtAudioSec(musicAudio.duration);
+    });
+    musicAudio.addEventListener('timeupdate', () => {
+      const cur = musicAudio.currentTime || 0;
+      const dur = musicAudio.duration || 0;
+      musicEl.querySelector('#sp-m-cur').textContent = fmtAudioSec(cur);
+      if (dur > 0) {
+        musicEl.querySelector('#sp-m-dur').textContent = fmtAudioSec(dur);
+        musicEl.querySelector('#sp-m-fill').style.width = `${Math.min(100, (cur / dur) * 100).toFixed(2)}%`;
+      }
+    });
+    musicAudio.addEventListener('ended', () => {
+      if (!musicLoop) {
+        musicPlaying = false;
+        musicEl.classList.remove('playing');
+        renderMusicText();
+      }
+    });
+
+    musicEl.querySelector('#sp-m-play').addEventListener('click', () => musicToggle());
+    musicEl.querySelector('#sp-m-stop').addEventListener('click', () => musicStop());
+    musicEl.querySelector('#sp-m-loop').addEventListener('click', () => {
+      musicLoop = !musicLoop;
+      musicAudio.loop = musicLoop;
+      try { localStorage.setItem('skyline_bgm_loop', musicLoop ? '1' : '0'); } catch (_) {}
+      renderMusicText();
+    });
+    musicEl.querySelector('#sp-m-vol').addEventListener('input', (e) => {
+      musicVol = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+      musicAudio.volume = musicVol;
+      try { localStorage.setItem('skyline_bgm_vol', String(musicVol)); } catch (_) {}
+    });
+    musicEl.querySelector('#sp-m-seek').addEventListener('click', (e) => {
+      if (!isFinite(musicAudio.duration) || musicAudio.duration <= 0) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      musicAudio.currentTime = ratio * musicAudio.duration;
+    });
+
+    const copyPop = musicEl.querySelector('#sp-m-copy');
+    const copyBtnEl = musicEl.querySelector('#sp-m-copy-btn');
+    const toggleCopyrightPop = (e) => {
+      if (e) e.stopPropagation();
+      const isOpen = copyPop.classList.toggle('open');
+      copyBtnEl.classList.toggle('active', isOpen);
+    };
+    copyBtnEl.addEventListener('click', toggleCopyrightPop);
+    musicEl.querySelector('#sp-m-info').addEventListener('click', () => {
+      if (musicEl.classList.contains('collapsed')) {
+        musicEl.classList.remove('collapsed');
+        musicEl.querySelector('#sp-m-fold').textContent = '—';
+      } else {
+        toggleCopyrightPop();
+      }
+    });
+    musicEl.querySelector('#sp-mc-close').addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyPop.classList.remove('open');
+      copyBtnEl.classList.remove('active');
+    });
+    musicEl.querySelector('#sp-m-fold').addEventListener('click', (e) => {
+      e.stopPropagation();
+      copyPop.classList.remove('open');
+      copyBtnEl.classList.remove('active');
+      const folded = musicEl.classList.toggle('collapsed');
+      e.currentTarget.textContent = folded ? '🎷' : '—';
+    });
+    document.addEventListener('click', (e) => {
+      if (!musicEl.contains(e.target)) {
+        copyPop.classList.remove('open');
+        copyBtnEl.classList.remove('active');
+      }
+    });
+
+    // Save playback timestamp before cross-city flight so music resumes seamlessly!
+    window.addEventListener('beforeunload', () => {
+      try {
+        sessionStorage.setItem('skyline_bgm_resume', JSON.stringify({
+          playing: musicPlaying,
+          time: musicAudio.currentTime || 0,
+        }));
+      } catch (_) {}
+    });
 
     function setLang(nextLang) {
       if (nextLang !== 'zh' && nextLang !== 'en') return;
@@ -1325,6 +1712,19 @@
       document.body.appendChild(veil);
       setTimeout(() => veil.classList.add('gone'), 520);
       setTimeout(() => veil.remove(), 1250);
+      // Seamlessly resume CATHY Saxophone if it was playing before takeoff!
+      try {
+        const raw = sessionStorage.getItem('skyline_bgm_resume');
+        if (raw) {
+          const st = JSON.parse(raw);
+          if (st && st.playing) {
+            musicAudio.addEventListener('loadedmetadata', () => {
+              if (st.time > 0 && st.time < musicAudio.duration) musicAudio.currentTime = st.time;
+            }, { once: true });
+            musicPlay(true);
+          }
+        }
+      } catch (_) {}
     }
 
     renderPortalText();
@@ -1338,6 +1738,13 @@
       flyToOtherCity: (params) => triggerFlight(params, defaultDest),
       arrivalParams,
       cities: CITIES,
+      music: {
+        play: musicPlay,
+        pause: musicPause,
+        stop: musicStop,
+        toggle: musicToggle,
+        isPlaying: () => musicPlaying,
+      },
     };
   }
 

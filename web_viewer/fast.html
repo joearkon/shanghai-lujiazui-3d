@@ -7,7 +7,7 @@
 <title>上海 · 陆家嘴 1:1 电影级实景 &amp; 546M 云端观光厅</title>
 <link rel="preconnect" href="https://fonts.loli.net" crossorigin />
 <link href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
-<script src="./skyline_portal.js?v=2"></script>
+<script src="./skyline_portal.js?v=4"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #05070c; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #e8edf5; user-select: none; }
@@ -601,7 +601,6 @@
 </style>
 </head>
 <body class="intro-mode">
-<audio id="bgm-audio" preload="auto" src="./audio/bgm_shanghai_jazz.mp3?v=1"></audio>
 <div id="loader">
   <div class="spinner"></div>
   <div id="load-msg">正在加载 1:1 陆家嘴高清无损 2K 材质与三维实景...</div>
@@ -663,8 +662,6 @@
   <div class="mode-switch">
     <button class="mode-btn active" id="btn-mode-3d">🏙️ 3D 航拍</button>
     <button class="mode-btn" id="btn-mode-118f">🔭 进入 118F 观光厅</button>
-    <button class="mode-btn" id="btn-bgm-toggle" title="快捷键 M：开启/关闭背景音乐">🎵 音乐: 关</button>
-    <button class="mode-btn" id="btn-bgm-next" title="快捷键 N：随机切换上海氛围配乐（老上海爵士夜 / 东方意境）">⏭ 切歌</button>
     <button class="mode-btn" id="btn-clean-ui" title="快捷键 H：隐藏全部 UI 界面（纯净观景/截屏模式）">👁️ 隐藏UI</button>
   </div>
 </div>
@@ -6368,67 +6365,23 @@ window.addEventListener('keyup', (e) => {
   }
 }, true);
 document.querySelectorAll('[data-run-toggle]').forEach(b => b.addEventListener('click', () => setRunToggle118(!runToggle118)));
-// --- CURATED SHANGHAI BGM RANDOM PLAYLIST + CINEMATIC INTRO SCREEN CONTROLLER ---
+// --- UNIFIED SINGLE-TRACK SAXOPHONE BGM DELEGATION (CATHY · via SkylinePortal Music Player) ---
 let introActive = true;
 let introTime = 0;
-let bgmPlaying = false;
-const BGM_PLAYLIST = [
-  { title: '老上海爵士夜 · 浦江灯火', src: './audio/bgm_shanghai_jazz.mp3?v=1' },
-  { title: '东方意境 · 江南雅韵',     src: './audio/bgm_oriental_mist.mp3?v=1' },
-];
-let bgmTrackIdx = Math.floor(Math.random() * BGM_PLAYLIST.length);
-const bgmAudioEl = document.getElementById('bgm-audio');
-if (bgmAudioEl) {
-  bgmAudioEl.src = BGM_PLAYLIST[bgmTrackIdx].src;
-  bgmAudioEl.volume = 0.36;
-  bgmAudioEl.addEventListener('ended', () => { if (bgmPlaying) nextBgmTrack(true); });
+function isBgmPlaying() {
+  return !!(typeof skylinePortal !== 'undefined' && skylinePortal && skylinePortal.music && skylinePortal.music.isPlaying());
 }
-function updateBgmBtn() {
-  const b = document.getElementById('btn-bgm-toggle');
-  if (!b) return;
-  b.classList.toggle('active', bgmPlaying);
-  b.textContent = bgmPlaying ? (shLang === 'en' ? '🎵 Music: On' : '🎵 音乐: 开') : (shLang === 'en' ? '🎵 Music: Off' : '🎵 音乐: 关');
-}
-function startBgmSafe(showToast = false) {
-  if (!bgmAudioEl) return;
-  if (!bgmPlaying) bgmAudioEl.volume = 0.04;
-  const p = bgmAudioEl.play();
-  if (p && p.then) {
-    p.then(() => {
-      bgmPlaying = true;
-      updateBgmBtn();
-      if (showToast && typeof showRoomToast === 'function') {
-        showRoomToast(`🎵 正在播放 (${bgmTrackIdx + 1}/${BGM_PLAYLIST.length})：${BGM_PLAYLIST[bgmTrackIdx].title}`);
-      }
-      let vol = bgmAudioEl.volume;
-      const fade = setInterval(() => {
-        vol = Math.min(0.36, vol + 0.03);
-        if (bgmAudioEl) bgmAudioEl.volume = vol;
-        if (vol >= 0.36 || !bgmPlaying) clearInterval(fade);
-      }, 75);
-    }).catch(() => {});
+function startBgmSafe() {
+  if (typeof skylinePortal !== 'undefined' && skylinePortal && skylinePortal.music) {
+    skylinePortal.music.play(true);
   }
 }
-function nextBgmTrack(autoAdvance = false) {
-  if (!bgmAudioEl) return;
-  bgmTrackIdx = (bgmTrackIdx + 1) % BGM_PLAYLIST.length;
-  bgmAudioEl.src = BGM_PLAYLIST[bgmTrackIdx].src;
-  bgmAudioEl.load();
-  bgmPlaying = false;
-  startBgmSafe(!autoAdvance);
-}
+function nextBgmTrack() {}
 function toggleBgm() {
-  if (!bgmAudioEl) return;
-  if (bgmPlaying) {
-    bgmAudioEl.pause();
-    bgmPlaying = false;
-    updateBgmBtn();
-  } else {
-    startBgmSafe(true);
+  if (typeof skylinePortal !== 'undefined' && skylinePortal && skylinePortal.music) {
+    skylinePortal.music.toggle();
   }
 }
-document.getElementById('btn-bgm-toggle')?.addEventListener('click', toggleBgm);
-document.getElementById('btn-bgm-next')?.addEventListener('click', () => nextBgmTrack(false));
 
 // --- STUDIO AMBIENT & INTERACTIVE SOUND FX ENGINE (Rain Loop, Rolling Thunder, Espresso Steam, Camera Shutter, UI Chime) ---
 const sfxRainLoop = new Audio('./audio/sfx_rain_loop.mp3?v=1');
@@ -6441,7 +6394,7 @@ const SFX_BANK = {
   chime:   new Audio('./audio/sfx_ui_chime.mp3?v=1'),
 };
 function playSfx(name, vol = 0.55) {
-  if (!bgmPlaying && introActive) return;
+  if (!isBgmPlaying() && introActive) return;
   const src = SFX_BANK[name];
   if (!src) return;
   try {
@@ -6452,7 +6405,7 @@ function playSfx(name, vol = 0.55) {
 }
 function syncRainAmbience() {
   const isRain = (weatherMode === 'rain' || weatherMode === 'storm');
-  if (!isRain || (!bgmPlaying && introActive)) {
+  if (!isRain || (!isBgmPlaying() && introActive)) {
     sfxRainLoop.pause();
     return;
   }
@@ -7939,9 +7892,6 @@ function applyShanghaiLang(lang) {
   // Top mode switch bar
   setText('#btn-mode-3d', '🏙️ 3D 航拍', '🏙️ 3D Aerial');
   setText('#btn-mode-118f', '🔭 进入 118F 观光厅', '🔭 118F Deck');
-  const bgmBtn = document.getElementById('btn-bgm-toggle');
-  if (bgmBtn) bgmBtn.textContent = bgmPlaying ? (en ? '🎵 Music: On' : '🎵 音乐: 开') : (en ? '🎵 Music: Off' : '🎵 音乐: 关');
-  setText('#btn-bgm-next', '⏭ 切歌', '⏭ Next');
   setText('#btn-clean-ui', '👁️ 隐藏UI', '👁️ Hide UI');
   setText('#btn-restore-ui', '👁️ 显示界面 (H)', '👁️ Show UI (H)');
 
@@ -8109,6 +8059,7 @@ const skylinePortal = window.SkylinePortal ? window.SkylinePortal.init({
   mount: '.hud-top',
   insertBefore: '.mode-switch',
   introMount: '#intro-overlay',
+  musicPos: 'bottom-right',
   getCurrentTod: () => {
     const h = ((currentHour % 24) + 24) % 24;
     if (h >= 7.5 && h < 16.0) return 'day';

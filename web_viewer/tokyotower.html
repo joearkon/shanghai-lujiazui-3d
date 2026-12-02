@@ -186,7 +186,7 @@
   body.clean-ui #btn-restore-ui { display: block; }
   @media (max-width: 768px) { .side-panel, .light-console { width: 204px; } #bottom-hint { display: none; } }
 </style>
-<script src="./skyline_portal.js?v=2"></script>
+<script src="./skyline_portal.js?v=4"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1841,7 +1841,11 @@ let inDeck150 = false, deckAngle = 0.6, deckYaw = -1.2, deckPitch = -0.15, dragg
 const keys = {};
 let camAnim = null;
 
-window.addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'KeyH') document.body.classList.toggle('clean-ui'); });
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'KeyH') document.body.classList.toggle('clean-ui');
+  if (e.code === 'KeyM' && typeof skylinePortal !== 'undefined' && skylinePortal && skylinePortal.music) skylinePortal.music.toggle();
+});
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 renderer.domElement.addEventListener('pointerdown', (e) => { if (inDeck150) { dragging = true; lx = e.clientX; ly = e.clientY; } });
 window.addEventListener('pointerup', () => { dragging = false; });
@@ -2309,7 +2313,11 @@ document.getElementById('btn-reset-light').addEventListener('click', () => {
   setFujiWeather('clear'); applyCloudDensity(); applySunAndLighting(); applySakuraSeason();
 });
 
-document.getElementById('btn-intro-3d').addEventListener('click', () => { document.getElementById('intro').classList.add('gone'); gotoPreset('fuji_sunset'); });
+document.getElementById('btn-intro-3d').addEventListener('click', () => {
+  document.getElementById('intro').classList.add('gone');
+  gotoPreset('fuji_sunset');
+  if (typeof skylinePortal !== 'undefined' && skylinePortal && skylinePortal.music) skylinePortal.music.play(true);
+});
 document.getElementById('btn-labels').addEventListener('click', (e) => { labelsOn = !labelsOn; e.currentTarget.classList.toggle('active', labelsOn); labelsLayer.style.display = labelsOn ? 'block' : 'none'; });
 document.getElementById('btn-clean-ui').addEventListener('click', () => document.body.classList.add('clean-ui'));
 document.getElementById('btn-restore-ui').addEventListener('click', () => document.body.classList.remove('clean-ui'));
@@ -2454,6 +2462,7 @@ const skylinePortal = window.SkylinePortal ? window.SkylinePortal.init({
   mount: '.hud-top',
   insertBefore: '.top-actions',
   introMount: '#intro',
+  musicPos: 'bottom-left',
   getCurrentTod: () => currentTOD,
   onLangChange: applyTokyoLang,
   onTakeoff: () => {

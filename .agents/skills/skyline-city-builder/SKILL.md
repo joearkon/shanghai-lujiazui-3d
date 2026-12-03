@@ -44,9 +44,10 @@ Read [references/blender_and_draco.md](./references/blender_and_draco.md) before
 3. Model botanical trees / seasonal hero assets as standalone GLBs with real alpha-cutout textures and outward-transferred spherical normals (never low-poly icosahedron balls).
 4. Run Blender headless (`D:\Program Files\blender\blender.exe --background --python ...`) and export Draco 14-bit GLB (`<= 3.5 MB` target).
 
-### Stage 3: Three.js Web Viewer, 24H Atmosphere & Shaders
-Read [references/threejs_and_pitfalls.md](./references/threejs_and_pitfalls.md) before writing WebGL code.
-1. Use `WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true })` + `ACESFilmicToneMapping` + `RenderPass` + `UnrealBloomPass` (**NEVER append a raw `ShaderPass` after `UnrealBloomPass` without `OutputPass`**).
+### Stage 3: Three.js Web Viewer, Unified UI Design, 24H Atmosphere & Shaders
+Read [references/ui_design_system.md](./references/ui_design_system.md) AND [references/threejs_and_pitfalls.md](./references/threejs_and_pitfalls.md) before writing any HTML/CSS or WebGL code.
+1. Match the exact **Skyline 3D UI & Typography Design System** (`Noto Serif SC` + `Noto Sans SC` via `fonts.loli.net`, obsidian frosted-glass cards, editorial split Intro, compact `248px` left / `244px` right consoles, pill buttons, `H` clean-UI mode, floating pill 3D landmark tags) so every city looks unmistakably part of the same studio product as Shanghai & Tokyo.
+2. Use `WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true })` + `ACESFilmicToneMapping` + `RenderPass` + `UnrealBloomPass` (**NEVER append a raw `ShaderPass` after `UnrealBloomPass` without `OutputPass`**).
 2. Build 4–5 distinct Time-of-Day presets + non-destructive CSS film filters + custom signature seasonal toggle + live right-side lighting console.
 3. Enforce strict anti-clipping camera bounds (`minDistance`, `maxDistance`, horizontal radius clamp, altitude ceiling, ground floor `y >= 2.5`) so mouse-wheel zooming NEVER exposes the outer map edge.
 

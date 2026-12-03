@@ -116,32 +116,35 @@ All reference photos are bundled in `.agents/skills/skyline-city-builder/bluepri
 ### 3.4 Right-Side Winter & Lighting Console
 - `❄️ 飘雪强度 / Snowfall` (`0% – 200%`, default `100%`)
 - `☃️ 积雪厚度 / Snow Cover` (`40% – 100%`, live `uSnowCover` uniform)
+- `🎞️ 35mm 胶片颗粒 / Film Grain` (`0% – 150%`, default `75%` — zero-loss monochrome analog grain + subtle vignette)
 - `🏮 煤气灯暖度 / Gas Lamp Glow` (`0% – 200%`)
 - `🌊 运河倒影 / Mirror Reflect` (`0% – 200%`)
 - `🌫️ 寒雾浓度 / Winter Mist` (`0% – 200%`)
 - `💫 Bloom 泛光 / Bloom` & `📷 相机 ISO / Exposure`
 - `🕯️ 雪灯之路限定 / Snow Light Path` ON/OFF toggle + `💙 蓝灯饰 / Blue Garlands` ON/OFF toggle
-- `↺ 还原默认雪夜光影 / Reset Winter Defaults`
+- `↺ 还原默认胶片雪景 / Reset Winter Film Defaults`
 
-### 3.5 Eight Curated Camera Presets & Strict Anti-Clipping Bounds
-- Default `controls.minDistance = 22`, `controls.maxDistance = 680` (relaxed to `1350` ONLY for `tengu_view`, `harbor_aerial`, `topdown`).
-- Clamp `camera.position.y >= 2.2` and `<= 420` (except `topdown`), and horizontal distance from origin `<= 900m` (normal views) so wheel zoom-out NEVER exposes any outer map edge.
+### 3.5 Nine Curated Camera Presets & Strict Anti-Clipping Bounds
+- Default `controls.minDistance = 22`, `controls.maxDistance = 680` (relaxed to `1450` ONLY for `otaru_ropeway`, `harbor_aerial`, `topdown`).
+- Clamp `camera.position.y >= 2.2` and `<= 520` (except `topdown`), and horizontal distance from origin `<= 950m` (normal views) so wheel zoom-out NEVER exposes any outer map edge.
 - Presets:
-  1. `asakusa_classic` — 📸 浅草桥经典雪夜（Default Hero! Mirrors `otaru_canal_night.jpg`）
-  2. `snow_light_path` — 🕯️ 雪灯之路运河水面特写
-  3. `promenade_walk` — 🚶 石板步道煤气灯雪夜（Mirrors `otaru_snow_story.jpg`）
-  4. `warehouse_icicles` — ❄️ 石造仓库冰柱与暖窗特写
-  5. `chuo_bridge` — 🌉 中央桥俯瞰运河游船
-  6. `tengu_view` — 🏔️ 远眺天狗山滑雪场夜场全景
-  7. `harbor_aerial` — 🚁 小樽港与石狩湾雪国航拍
-  8. `topdown` — 🧭 OSM 1:1 顶视地图核验
+  1. `otaru_ropeway` — 🚠 天狗山红白 OTARU 缆车 × 暮色雪坡（**USER HERO SHOT 1** · 复刻 `user_ref_otaru_ropeway_film.jpg`）
+  2. `telephoto_taxi_street` — 🚕 200mm 长焦雪坡 × 电线杆 × 复古出租车（**USER HERO SHOT 2** · 复刻 `user_ref_otaru_telephoto_street_film.jpg`）
+  3. `jr_snow_station` — 🚉 JR 雪国月台 × 富士蓝阴影 × 积雪站牌（**USER HERO SHOT 3** · 复刻 `user_ref_jr_station_film.jpg`）
+  4. `asakusa_classic` — 📸 浅草桥经典雪夜运河（复刻 `otaru_shot1_canal_night.jpg`）
+  5. `promenade_walk` — 🚶 石板步道煤气灯雪夜（复刻 `otaru_shot3_snow_story.jpg`）
+  6. `snow_light_path` — 🕯️ 雪灯之路运河水面浮球特写
+  7. `warehouse_icicles` — ❄️ 石造仓库冰柱与暖窗特写
+  8. `harbor_aerial` — 🚁 小樽港与石狩湾高空雪国航拍
+  9. `topdown` — 🧭 OSM 1:1 顶视地图核验
 
 ### 3.6 3D Floating Landmarks (ZH / EN)
+- `🚠 天狗山红白缆车 OTARU` / `🚠 Mt. Tengu OTARU Ropeway`
+- `🚕 船见坂 · 200mm 雪街` / `🚕 Funamizaka Snow Slope`
+- `🚉 JR 小樽雪国月台` / `🚉 JR Otaru Snow Station`
 - `🌉 浅草桥 · 经典机位` / `🌉 Asakusa Bridge`
 - `🏮 小樽运河石造仓库群` / `🏮 Historic Stone Warehouses`
 - `🕯️ 雪灯之路 · 运河主航道` / `🕯️ Snow Light Path Canal`
-- `🌉 中央桥 · 游船码头` / `🌉 Chuo Bridge Pier`
-- `🏮 堺町通历史街区` / `🏮 Sakaimachi Historic St.`
 - `⚓ 小樽港 · 石狩湾` / `⚓ Otaru Port · Ishikari Bay`
 - `🏔️ 天狗山 532m · 夜场雪道` / `🏔️ Mt. Tengu 532m Ski Slopes`
 

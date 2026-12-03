@@ -46,10 +46,24 @@
    - Spaced ~18m along the West promenade & bridges: fluted dark-iron pole, twin scroll arms, hexagonal glowing amber lanterns, tiny snow cap on top, plus draped **ice-blue Otaru Snow Story LED garlands** along the railings & lamp arms (toggleable in Three.js!).
 4. **Asakusa Bridge (`浅草桥`, `0, 0`) & Chuo Bridge (`中央桥`)**:
    - Arched stone parapets, lamp pedestals, snow-covered coping stones, iron balustrade.
-5. **Distant Mount Tengu (`天狗山 532m`, SW ~2.6km) & Ishikari Bay (`石狩湾`, NE)**:
-   - Sculpted snow-mantled mountain backdrop with softly illuminated diagonal **ski-slope floodlight runs** and summit ropeway station light; distant Otaru Port breakwater & lighthouse beacon across the bay.
-6. **Surrounding Otaru Town (`OT_OSM_Town`, `OT_OSM_RoofSnow`)**:
+5. **Hero Vintage Red-White `OTARU` Mt. Tengu Ropeway (`天狗山复古红白缆车`, `OT_RopewayRed`, `OT_RopewayWhite`, `OT_RopewaySteel`, `OT_RopewayCable`)**:
+   - Modeled directly from [`refs/user_ref_otaru_ropeway_film.jpg`](./refs/user_ref_otaru_ropeway_film.jpg)!
+   - Vintage rounded-corner **crimson-red & cream-white cabin** with bold **`OTARU`** side lettering, multi-pane frosty glass windows, **thick snow pillow sitting on the cabin roof**, detailed steel A-frame hanger arm + multi-wheel pulley bogie gliding smoothly along twin steel haul/track cables high above the snowy ski slope, dark birch/pine hillside woods, and misty Otaru town + Ishikari Bay!
+6. **Hero Telephoto Snow-Slope Street (`船见坂 / 雪国长焦坡道`, `OT_UtilityPoles`, `OT_PowerWires`, `OT_ShopSignsJP`, `OT_TaxiBody`)**:
+   - Modeled directly from [`refs/user_ref_otaru_telephoto_street_film.jpg`](./refs/user_ref_otaru_telephoto_street_film.jpg)!
+   - Steep snow-packed Japanese uphill avenue lined with concrete utility poles + crossbars + catenary overhead power wires + weathered vertical Japanese shop signs (`金子商店`, `珈琲`, `小樽食堂`) + detailed **classic Toyota Crown Comfort Japanese Taxis** with glowing warm halogen headlights (`2900K`), tiny roof lantern, and glowing red `空車` dashboard sign gliding slowly down the snowy slope!
+7. **Hero Hokkaido JR Snowy Station Platform (`JR 雪国月台`, `OT_JRPlatform`, `OT_JRCanopy`, `OT_JRSign`, `OT_VendingMachine`)**:
+   - Modeled directly from [`refs/user_ref_jr_station_film.jpg`](./refs/user_ref_jr_station_film.jpg)!
+   - Authentic snowy Hokkaido JR station platform beside the town slope: dark-slate steel-truss canopy dusted with snow, brick-block platform apron, wooden snow barrier, iconic white-and-JR-green station nameplate (`おたる / 小樽` or `Otaru`) topped with a thick sculpted snow mound, glowing retro Japanese vending machine, and steep Nordic-style triangular gable snow houses + dark Hokkaido spruce trees behind!
+8. **Distant Mount Tengu (`天狗山 532m`, SW ~2.4km) & Ishikari Bay (`石狩湾`, NE)** + **Surrounding Otaru Town (`OT_OSM_Town`, `OT_OSM_RoofSnow`)**:
    - 3,500–4,500 real OSM footprints with pitched snow-covered roofs (zero bright white flat rooftop clutter!).
+
+### 2.3B Fujifilm Pro 400H / *Love Letter* 35mm Analog Film Color Science (CRITICAL!)
+Match the exact photographic mood across [`refs/user_ref_jr_station_film.jpg`](./refs/user_ref_jr_station_film.jpg), [`refs/user_ref_otaru_ropeway_film.jpg`](./refs/user_ref_otaru_ropeway_film.jpg), and [`refs/user_ref_otaru_telephoto_street_film.jpg`](./refs/user_ref_otaru_telephoto_street_film.jpg):
+- **Periwinkle-Blue Snow Shadows (NOT muddy grey!)**: Set `hemiLight.color` to cool icy sky blue (`0xa8ccf0`) and `hemiLight.groundColor` to luminous Fuji winter shadow blue (`0x6f8eb5`), so snow in shadow reads as delicate periwinkle-blue while sunlit snow reads crisp creamy ice-white (`0xf2f7ff`)!
+- **Muted Cool-Teal Architecture & One Nostalgic Color Pop**: Keep surrounding concrete, timber, and pines subtly cool and understated so the **crimson `OTARU` ropeway**, **JR green stripe**, **warm amber gas lamps / halogen taxi headlights**, and **red `空車` sign** pop like real 35mm Japanese film!
+- **Pastel Dusk Cloud Undersides**: In `sunset` / `blue` modes, tint sky clouds with delicate muted slate-blue (`0x7e96b2`) and faint rose-pink rims (`0xe2b8c0`) — never garish neon!
+- **Zero-Loss 35mm Analog Film Grain Overlay (`#film-grain-layer`)**: Add a subtle fullscreen tiled noise grain layer (`pointer-events: none; mix-blend-mode: overlay; opacity: 0.055–0.09`, toggleable via right console `🎞️ 胶片颗粒` slider!) + soft vignette so every camera preset looks like a real 35mm Fujifilm / Kodak Portra photograph without touching Three.js ACES tone mapping!
 
 ### 2.3 Standalone Snow-Laden Spruce Tree (`build_snow_pine.py` → `snow_pine_hero.glb`)
 - Conical Hokkaido Yezo Spruce (`虾夷松`), tapered bark trunk + drooping tiered branch cards with photorealistic snow-dusted evergreen pine alpha texture (`web_viewer/tex/snow_pine_alpha.png`, chroma-despilled + 4px RGB mipmap bleed) and **outward-transferred spherical normals**. Export `<= 45 KB`.
@@ -87,13 +101,17 @@
   - Strictly CSS `filter` on `#canvas-wrap` + soft screen overlay `<div>` — **NEVER raw `ShaderPass` after `UnrealBloomPass`!**
 
 ### 3.3B Iconic Signature Shot Cards (Codex MUST Visually Match These Reference Photos!)
-All reference photos are bundled in `.agents/skills/skyline-city-builder/blueprints/refs/`:
-1. **Shot Card A (`asakusa_classic`, FOV `42°`)** → Match [`refs/otaru_shot1_canal_night.jpg`](./refs/otaru_shot1_canal_night.jpg):
-   - Elevated Asakusa Bridge framing: stone warehouses with icicles & warm glowing windows along the right curve, snowbanks dipping into black mirror canal water, warm golden gas lamps + ice-blue promenade LEDs reflecting vertically down the water! Pair with `blue` / `night` + `amber_film` or `arctic_blue`.
-2. **Shot Card B (`funamizaka_slope`, FOV `34°` Telephoto!)** → Match [`refs/otaru_shot2_funamizaka.jpg`](./refs/otaru_shot2_funamizaka.jpg):
-   - Iconic *Love Letter* steep 15% winter slope (`船見坂` + yellow `15%` road sign in foreground left!), snow-piled houses & power poles framing a wet-slush dark asphalt lane plunging straight down to Otaru Port and the pale winter horizon of Ishikari Bay! Pair with `day` + `love_letter` or `powder_soft`.
-3. **Shot Card C (`promenade_walk`, FOV `46°`)** → Match [`refs/otaru_shot3_snow_story.jpg`](./refs/otaru_shot3_snow_story.jpg):
-   - Eye-level snow-covered stone promenade beside twin-globe Victorian gas lamp draped in glowing cyan-blue LED garlands, drifting powder snow haloing the lamp glow, snowy warehouses curving into winter mist! Pair with `blue` + `arctic_blue` + `🕯️ 雪灯之路` ON.
+All reference photos are bundled in `.agents/skills/skyline-city-builder/blueprints/refs/`. **Prioritize the 3 user-uploaded film north-star shots first!**
+1. **Shot Card 1 — `otaru_ropeway` (`FOV 42°`, USER HERO SHOT!)** → Match [`refs/user_ref_otaru_ropeway_film.jpg`](./refs/user_ref_otaru_ropeway_film.jpg):
+   - Elevated chase/overlook framing right alongside the **red-white `OTARU` Mt. Tengu Ropeway cabin** (snow piled on cabin roof, steel pulley bogie gripping twin dark cables), sweeping down over white ski-slope snow, dark birch/pine hillside woods, misty snowy Otaru town below, and pale slate-blue sky with delicate salmon-pink dusk clouds! Pair with `sunset` / `blue` + `love_letter` film filter + `35mm film grain`.
+2. **Shot Card 2 — `telephoto_taxi_street` (`FOV 24°` 200mm Telephoto, USER HERO SHOT!)** → Match [`refs/user_ref_otaru_telephoto_street_film.jpg`](./refs/user_ref_otaru_telephoto_street_film.jpg):
+   - Compressed Japanese 200mm telephoto looking straight up a steep snow-packed Otaru slope: concrete utility poles & crisscrossing overhead power wires framing retro Japanese shop signs, hillside school/houses rising steeply behind, and classic white Japanese taxis with warm halogen headlights & glowing red `空車` dashboard sign rolling toward camera! Pair with `day` / `blue` + `love_letter` or `powder_soft` + `35mm film grain`.
+3. **Shot Card 3 — `jr_snow_station` (`FOV 40°`, USER HERO SHOT!)** → Match [`refs/user_ref_jr_station_film.jpg`](./refs/user_ref_jr_station_film.jpg):
+   - Crisp Fuji-blue snow shadow framing at the snowy Hokkaido JR platform: snow-topped green-stripe station nameplate in foreground/midground, dark blue-steel platform canopy, glowing vending machine, snowdrifts, dark spruce trees, and steep triangular gable snow roofs under bright winter sky! Pair with `day` + `love_letter` (Fujifilm Pro 400H).
+4. **Shot Card 4 — `asakusa_classic` (`FOV 42°`)** → Match [`refs/otaru_shot1_canal_night.jpg`](./refs/otaru_shot1_canal_night.jpg):
+   - Elevated Asakusa Bridge framing: stone warehouses with icicles & warm glowing windows along the right curve, snowbanks dipping into black mirror canal water, warm golden gas lamps + ice-blue promenade LEDs reflecting vertically down the water! Pair with `blue` / `night` + `amber_film`.
+5. **Shot Card 5 — `promenade_walk` (`FOV 46°`)** → Match [`refs/otaru_shot3_snow_story.jpg`](./refs/otaru_shot3_snow_story.jpg):
+   - Eye-level snow-covered stone promenade beside twin-globe Victorian gas lamp draped in glowing cyan-blue LED garlands, drifting powder snow haloing the lamp glow! Pair with `blue` + `arctic_blue` + `🕯️ 雪灯之路` ON.
 
 ### 3.4 Right-Side Winter & Lighting Console
 - `❄️ 飘雪强度 / Snowfall` (`0% – 200%`, default `100%`)

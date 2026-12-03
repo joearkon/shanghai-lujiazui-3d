@@ -52,3 +52,6 @@ renderer.toneMappingExposure = 1.06;
   - For narrow tranquil canals (like Otaru Canal), use an animated normal-rippled custom water shader combining Fresnel sky gradient + warm amber & ice-blue elongated vertical lamp reflection streaks (`pow(max(0.0, ...), ...)` aligned with real gas lamp world XZ coordinates!) — runs at 60 FPS with zero extra reflection render passes!
 - **Snow Accumulation Shader (`onBeforeCompile`)**:
   - Blend crisp sparkling white-blue snow onto upward-facing surfaces (`smoothstep(0.45, 0.78, vWorldNormal.y)`) modulated by a live `uSnowCover` uniform (`0.0–1.0`) so users can even adjust snow depth in the right-side console!
+- **Japanese 35mm Analog Winter Film Look (Fujifilm Pro 400H / Classic Chrome)**:
+  - Keep snow shadows cool periwinkle-blue (`hemiLight.groundColor = 0x6f8eb5`, `hemiLight.color = 0xa8ccf0`), NEVER muddy grey!
+  - Add a subtle zero-cost fullscreen 35mm analog film grain `<div>` (`mix-blend-mode: overlay; opacity: 0.06; pointer-events: none;`) backed by a 128×128 procedural monochrome grain data-URL canvas + soft radial film vignette + slider in the right console (`🎞️ 胶片颗粒 / Film Grain`) — gives authentic analog photographic texture without breaking ACES tone mapping!

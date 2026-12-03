@@ -34,7 +34,7 @@ Execute stages in strict order. Read the linked reference doc before starting ea
 
 ### Stage 1: Blueprint & Geographic Data
 1. Define exact WGS-84 origin `(LAT0, LON0)`, bounding radius (`1.2–2.2 km`), terrain/water elevation model, hero landmarks, signature seasonal gimmick, and 8–12 camera presets.
-   - For Hokkaido Winter, follow [blueprints/hokkaido_otaru_winter.md](./blueprints/hokkaido_otaru_winter.md).
+   - For Hokkaido Winter scenes, follow [blueprints/hokkaido_otaru_winter.md](./blueprints/hokkaido_otaru_winter.md) (`/otaru`) or [blueprints/hokkaido_hakodate_winter.md](./blueprints/hokkaido_hakodate_winter.md) (`/hakodate`).
 2. Fetch real OpenStreetMap footprints, roads, waterways, and coastlines via Overpass API and project strictly to local meters `(X = East, Y = North)` using `cos(LAT0)`.
 
 ### Stage 2: Headless Blender 5.3 Modeling & Draco Export

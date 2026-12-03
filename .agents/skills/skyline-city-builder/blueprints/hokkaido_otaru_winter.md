@@ -78,9 +78,22 @@
   2. `🌅 粉霞` (`sunset` — Pastel pink-amber alpenglow across snowy roofs & Mt. Tengu, gas lamps glowing)
   3. `🌌 蓝调` (`blue` — **DEFAULT!** Iconic *Love Letter* sapphire twilight + warm gas lamps + ice-blue canal lights)
   4. `🌃 雪夜` (`night` — Deep velvety midnight snowstorm + mirror canal reflections + ski slope glow)
-- **Zero-Loss CSS Film Filters (`row5`)**:
-  - `原色 (Natural)` / `情书蓝 (Love Letter)` / `暖灯 (Warm Film)` / `粉雪 (Soft Snow)` / `极夜 (Arctic)`
+- **Zero-Loss CSS Film Filters (`row5`) — Exact Formulas**:
+  - `none` (`原色 / Natural`): `filter: none`, tint opacity `0`
+  - `love_letter` (`情书蓝 / Love Letter`): `filter: brightness(1.06) contrast(1.04) saturate(1.12) hue-rotate(6deg)` + soft screen veil `linear-gradient(180deg, rgba(165, 215, 255, 0.16), rgba(245, 248, 255, 0.10))` — dreamy Shunji Iwai pastel snow-blue!
+  - `amber_film` (`暖灯胶片 / Amber Film`): `filter: brightness(1.04) contrast(1.12) saturate(1.18) sepia(0.10) hue-rotate(-4deg)` + radial warm glow `rgba(255, 216, 150, 0.14)` — rich Kodachrome contrast between 2700K gas lamps and dark blue canal!
+  - `powder_soft` (`粉雪柔焦 / Powder Soft`): `filter: brightness(1.10) contrast(0.98) saturate(1.04)` + airy frosty veil `rgba(230, 244, 255, 0.16)` — delicate high-key Hokkaido snow mist!
+  - `arctic_blue` (`极夜冷调 / Arctic Blue`): `filter: brightness(1.02) contrast(1.14) saturate(1.18) hue-rotate(12deg)` + deep sapphire top wash `rgba(80, 150, 255, 0.18)` — vivid Otaru Snow Story ice-blue illumination!
   - Strictly CSS `filter` on `#canvas-wrap` + soft screen overlay `<div>` — **NEVER raw `ShaderPass` after `UnrealBloomPass`!**
+
+### 3.3B Iconic Signature Shot Cards (Codex MUST Visually Match These Reference Photos!)
+All reference photos are bundled in `.agents/skills/skyline-city-builder/blueprints/refs/`:
+1. **Shot Card A (`asakusa_classic`, FOV `42°`)** → Match [`refs/otaru_shot1_canal_night.jpg`](./refs/otaru_shot1_canal_night.jpg):
+   - Elevated Asakusa Bridge framing: stone warehouses with icicles & warm glowing windows along the right curve, snowbanks dipping into black mirror canal water, warm golden gas lamps + ice-blue promenade LEDs reflecting vertically down the water! Pair with `blue` / `night` + `amber_film` or `arctic_blue`.
+2. **Shot Card B (`funamizaka_slope`, FOV `34°` Telephoto!)** → Match [`refs/otaru_shot2_funamizaka.jpg`](./refs/otaru_shot2_funamizaka.jpg):
+   - Iconic *Love Letter* steep 15% winter slope (`船見坂` + yellow `15%` road sign in foreground left!), snow-piled houses & power poles framing a wet-slush dark asphalt lane plunging straight down to Otaru Port and the pale winter horizon of Ishikari Bay! Pair with `day` + `love_letter` or `powder_soft`.
+3. **Shot Card C (`promenade_walk`, FOV `46°`)** → Match [`refs/otaru_shot3_snow_story.jpg`](./refs/otaru_shot3_snow_story.jpg):
+   - Eye-level snow-covered stone promenade beside twin-globe Victorian gas lamp draped in glowing cyan-blue LED garlands, drifting powder snow haloing the lamp glow, snowy warehouses curving into winter mist! Pair with `blue` + `arctic_blue` + `🕯️ 雪灯之路` ON.
 
 ### 3.4 Right-Side Winter & Lighting Console
 - `❄️ 飘雪强度 / Snowfall` (`0% – 200%`, default `100%`)

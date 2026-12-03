@@ -73,8 +73,23 @@ Also register `/hakodate` in `server.js` and `/hakodate/ /hakodate 301` in `web_
 3. `🌌 蓝调双湾` (`blue` — **DEFAULT!** Signature Hakodate Magic Hour: deep indigo sky + sparkling turquoise bays + blazing golden hourglass city!)
 4. `🌃 百万雪夜` (`night` — Pure velvet winter night view from 334m summit + dancing Tsugaru Strait squid-fishing lights + falling powder snow!)
 
-### 3.2 Five Zero-Loss CSS Film Filters
-- `原色 (Natural)` / `函馆蓝 (Hakodate Blue)` / `冬日胶片 (Winter Film)` / `暖港 (Warm Harbor)` / `粉雪 (Soft Snow)`
+### 3.2 Five Zero-Loss CSS Film Filters — Exact Formulas
+- `none` (`原色 / Natural`): `filter: none`, tint opacity `0`
+- `hakodate_blue` (`函馆蓝 / Hakodate Blue`): `filter: brightness(1.06) contrast(1.09) saturate(1.22) hue-rotate(4deg)` + crisp cobalt sky veil `linear-gradient(180deg, rgba(110, 185, 255, 0.16), rgba(220, 240, 255, 0.06))` — vivid Shinkai-style Hokkaido winter clarity!
+- `winter_film` (`冬日胶片 / Winter Film`): `filter: brightness(1.03) contrast(1.13) saturate(1.16) sepia(0.08) hue-rotate(-3deg)` + subtle warm highlights `rgba(255, 232, 188, 0.10)` — classic Fujifilm Velvia / Eterna snow-and-brick contrast!
+- `warm_harbor` (`暖港夜 / Warm Harbor`): `filter: brightness(1.05) contrast(1.10) saturate(1.20) hue-rotate(-5deg)` + golden mist veil `rgba(255, 198, 130, 0.12)` — enhances million-dollar golden city glow & red brick Christmas ambiance!
+- `powder_soft` (`粉雪柔焦 / Soft Snow`): `filter: brightness(1.10) contrast(0.99) saturate(1.05)` + frosty white-blue screen veil `rgba(225, 242, 255, 0.16)` — poetic snowfall softness!
+
+### 3.2B Iconic Signature Shot Cards (Codex MUST Visually Match These Reference Photos!)
+All reference photos are bundled in `.agents/skills/skyline-city-builder/blueprints/refs/`:
+1. **Shot Card A (`summit_million`, FOV `44°`)** → Match [`refs/hakodate_shot0_million_night.jpg`](./refs/hakodate_shot0_million_night.jpg):
+   - 334m Mt. Hakodate summit looking NE across the glowing hourglass double-bay isthmus — dark sapphire Hakodate Bay on the left, Tsugaru Strait on the right, blazing orange-gold arterial avenues & sparkling harbor ship lights! Pair with `blue` / `night` + `warm_harbor`.
+2. **Shot Card B (`harbor_day`, FOV `42°`)** → Match [`refs/hakodate_shot1_winter_bay.jpg`](./refs/hakodate_shot1_winter_bay.jpg) & [`refs/hakodate_shot4_snow_ridge.jpg`](./refs/hakodate_shot4_snow_ridge.jpg):
+   - Crisp Hokkaido winter blue-sky panorama from Mt. Hakodate (with ropeway cables framing the corner): dazzling snow-blanketed port town below, crystalline cobalt bay, and snow-capped **Mt. Komagatake (驹岳火山)** towering across the water (Hokkaido's equivalent of Tokyo Tower + Mt. Fuji!). Pair with `day` + `hakodate_blue`.
+3. **Shot Card C (`hachimanzaka`, FOV `34°` Telephoto!)** → Match [`refs/hakodate_shot2_hachimanzaka.jpg`](./refs/hakodate_shot2_hachimanzaka.jpg):
+   - Iconic perfectly symmetrical snow-edged **Hachiman-zaka Slope** framed by snow-dusted roadside trees & vintage streetlamps, aiming straight down the centerline onto the docked **Mashu Maru** ship in Hakodate Port and snow-covered mountains beyond! Pair with `sunset` / `day` + `winter_film`.
+4. **Shot Card D (`kanemori_xmas`, FOV `45°`)** → Match [`refs/hakodate_shot3_kanemori_winter.jpg`](./refs/hakodate_shot3_kanemori_winter.jpg):
+   - Eye-level snow-covered plaza facing **Kanemori Red Brick Warehouses** (ivy-draped weathered crimson brick, metallic snow-laden pitched gable roof, spruce tree at corner, glowing `BAY` signage + winter floating Christmas tree beside the water!). Pair with `day` + `hakodate_blue` OR `blue` + `warm_harbor`.
 
 ### 3.3 Winter Festival Toggles & Animated Elements
 - **2,400 Instanced 3D Swirling Snowflakes** (camera-centered foreground + harbor-wide drifting snow).

@@ -33,3 +33,6 @@ hokkaido_otaru/*.blend
 hokkaido_otaru/*.blend1
 hokkaido_otaru/__pycache__/
 qa_otaru/
+
+# Licensed site recording, distributed separately from the source
+web_viewer/audio/city_hunter.mp3

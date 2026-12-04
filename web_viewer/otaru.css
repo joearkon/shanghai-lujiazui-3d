@@ -137,3 +137,16 @@ body:has(#intro:not(.hidden)) :is(.hud-top,.panel,#bottom-hint,#landmark-layer,#
 @keyframes focusMark{0%{transform:translate(-50%,-50%) scale(1.35)}30%,100%{transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0}}
 
 [data-local=jr_blocks]{grid-column:1/-1}
+
+#canvas-wrap .shot-photo{position:absolute;inset:0;pointer-events:none;will-change:opacity,transform}
+.shot-loading{position:fixed;z-index:18;left:50%;top:50%;transform:translate(-50%,-50%);
+ display:flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid #badfff47;
+ border-radius:24px;background:#101e35d9;color:#fff3da;letter-spacing:.1em;font-size:13px;
+ pointer-events:none;opacity:0;transition:opacity .16s;white-space:nowrap}
+.shot-changing .shot-loading{opacity:1;transition-delay:.31s}
+.shot-changing #landmark-layer{visibility:hidden}
+.shot-loading i{width:15px;height:15px;border:2px solid #9acfe350;border-top-color:#ffd184;border-radius:50%}
+.shot-changing .shot-loading i{animation:shot-spin .78s linear infinite}
+@keyframes shot-spin{to{transform:rotate(360deg)}}
+@media(max-width:780px){.shot-loading{top:68%;z-index:25}}
+@media(prefers-reduced-motion:reduce){.shot-changing .shot-loading i{animation:none}.shot-loading{transition:none}}

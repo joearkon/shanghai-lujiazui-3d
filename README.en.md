@@ -61,12 +61,12 @@ Built with Three.js, WebGL and Blender 5.3, the scenes use WGS 84 coordinates an
 
 - Hover over a city card for a full-screen preview and the local time. Filter by country or region, then click to depart. The boarding pass at the top also links to popular viewpoints. The choices come from the `CITIES` registry.
 - When you change cities, the aircraft follows a great-circle route over a night globe. The display shows distance, altitude, coordinates and time zones. The time-of-day setting and language carry over on arrival. Switch between Chinese and English at any time.
-- The default track is *CATHY (Saxophone Pure Edition)* by Jellyrose and Ethereasonic. Choose **+ Song** to add a second track from your device. It stays in your browser. **Order** plays both tracks and stops. **Playlist** loops the list, **Repeat** loops one track and **Once** plays it once. Volume is remembered. Choose **© Info → Save song in this browser** to keep your second track across reloads and city changes. You can remove it from the same menu.
+- The live player plays Jellyrose and Ethereasonic’s *CATHY* followed by Kahoru Kohiruimaki’s *City Hunter 〜愛よ消えないで〜*. **Next** switches tracks. **Order** stops after both songs. Playlist loop, repeat and one-time playback are also available. Under **© Info**, you can substitute a local file and optionally save it in the browser. Licensed for the live site, `web_viewer/audio/city_hunter.mp3` is deployed separately from Git.
 
 ### Otaru, Hokkaido
 
 - Look across the canal from Asakusabashi for stone warehouses and reflections of gas lamps. Follow the promenade to Chūō Bridge, or switch between chase and onboard cruise views. The snow candles and blue lights have separate controls. Nearby Ironai and Sakaimachi include Denuki Kōji.
-- Frame the harbor with a long lens on Funamizaka, ride the red and white Mt. Tengu ropeway over the ski runs, or watch passengers board and leave a train at JR Otaru Station.
+- The default view looks down Funamizaka. Frame the harbor with a long lens on Funamizaka, ride the red and white Mt. Tengu ropeway over the ski runs, or watch passengers board and leave a train at JR Otaru Station.
 - Combine four winter light settings, from sunny snow to night, with five film palettes. Adjust focal length, focus, blur, wind, snowfall, snow cover, grain, lamp warmth, reflections, mist, bloom and ISO.
 
 ### Minato, Tokyo

@@ -1,3 +1,4 @@
+import {shotDissolve} from './otaru_dissolve.js?v=84';
 import {actorFade,fadeTrip} from './otaru_actor_fade.js?v=51';
 import {weather} from './otaru_weather.js?v=61';
 import {optics} from './otaru_optics.js?v=63';
@@ -5,7 +6,7 @@ import {drifts} from './otaru_winter.js?v=20';
 import {makeTengu} from './tengu.js?v=79';
 import {mountainLight,coolRoad,vergeDistrict} from './tengu_light.js?v=54';
 import {makeFunami,streetShot} from './otaru_funami.js?v=79';
-import {makeCanal} from './otaru_canal.js?v=81';
+import {makeCanal} from './otaru_canal.js?v=84';
 let waterfront;
 let ride,prevPose,funami,streetEpoch;
 import * as THREE from 'three';
@@ -27,7 +28,8 @@ function slopeFill(on){
 slopeFill(qa.get('piste')==='1');
 $('#slope-fill').onclick=()=>slopeFill(!fill.value);
 const weatherLevels={light:100,heavy:148,storm:200};
-const state={wind:qa.get('wind')!=='0',preset:'asakusa_classic',tod:'blue',filter:'love_letter',lang:window.SkylinePortal.getStoredLang(),festival:true,blue:true,labels:true,snow:weatherLevels.heavy,cover:90,grain:75,glow:100,reflect:100,mist:100,bloom:30,exposure:112};
+const DEFAULT_SHOT='funami_harbor';
+const state={wind:qa.get('wind')!=='0',preset:DEFAULT_SHOT,tod:'blue',filter:'love_letter',lang:window.SkylinePortal.getStoredLang(),festival:true,blue:true,labels:true,snow:weatherLevels.heavy,cover:90,grain:75,glow:100,reflect:100,mist:100,bloom:30,exposure:112};
 const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -264,7 +266,7 @@ function setPreset(k,instant=false){
  if(k==='jr_busdoor')k='jr_buses'; // Old bookmarked views
  // Cut across the canopy. A straight fly-through would intersect the roof.
  if(sheltered(k)||sheltered(state.preset)||k.startsWith('place_')||state.preset.startsWith('place_'))instant=true;
- if(!presets[k])k='asakusa_classic';waterfront?.enable(districtOf(k)==='asakusa_classic',k);state.preset=k;funami?.enable(streetShot(k)||k==='harbor_lights');mood(state.tod);const s=presets[k];showRegion(k);controls.minDistance=22;controls.maxDistance=s.wide||k==='otaru_ropeway'?1450:680;controls.maxPolarAngle=k==='topdown'?Math.PI*.499:Math.PI*.54;
+ if(!Object.hasOwn(presets,k))k=DEFAULT_SHOT;waterfront?.enable(districtOf(k)==='asakusa_classic',k);state.preset=k;funami?.enable(streetShot(k)||k==='harbor_lights');mood(state.tod);const s=presets[k];showRegion(k);controls.minDistance=22;controls.maxDistance=s.wide||k==='otaru_ropeway'?1450:680;controls.maxPolarAngle=k==='topdown'?Math.PI*.499:Math.PI*.54;
  const end=new THREE.Vector3(...s.p),target=new THREE.Vector3(...s.t);
  if(waterfront?.active){controls.minDistance=7;controls.maxDistance=k.startsWith('place_')?27:waterfront.trip.following(k)?32:130;}
  if(streetShot(k)){
@@ -361,7 +363,7 @@ function showRegion(k){
    for(const [id] of choices){
      if(id==='place_denuki'){const h=document.createElement('span');h.className='sub';group.append(h)}
      const btn=document.createElement('button');btn.dataset.local=id;
-     btn.onclick=()=>setPreset(id);group.append(btn);
+     btn.onclick=()=>changeView(id);group.append(btn);
    }
  }
  for(const b of group.children){
@@ -371,14 +373,42 @@ function showRegion(k){
  }
 }
 // District shortcuts have a stable opening shot. Local shots and deep links remain explicit.
+const dissolve=shotDissolve(renderer);
+// Compile the canal materials for the composer's color space without blocking
+// the first draw on each shader. On other drivers keep the regular render path.
+let canalPrepared=false, canalBusy=false;
+function prepareCanal(){
+ if(!waterfront.active||canalPrepared||!ctx.getExtension('KHR_parallel_shader_compile'))return;
+ canalPrepared=true;
+ const target=renderer.getRenderTarget();
+ try{
+   renderer.setRenderTarget(composer.readBuffer);
+   const shaders=renderer.compileAsync(waterfront.root,camera,scene);
+   canalBusy=true;
+   const timer=setTimeout(()=>{canalBusy=false},2500);
+   shaders.catch(e=>console.warn('Canal warm-up',e)).finally(()=>{clearTimeout(timer);canalBusy=false});
+ } finally {renderer.setRenderTarget(target)}
+}
+function changeView(key, prepare){
+ if(!ready)return;
+ const en=state.lang==='en';
+ const region=regions[districtOf(key)];
+ const title=region[2][key]?.[+en]||region[+en];
+ dissolve.go(key, (en?'Loading · ':'前往 · ')+title, ()=>{
+   const damping=controls.enableDamping;
+   controls.enableDamping=false;
+   controls.update();
+   controls.enableDamping=damping;
+   prepare?.();
+   setPreset(key,true);
+   prepareCanal();
+ });
+}
 function openDistrict(area){
- const damping=controls.enableDamping;
- controls.enableDamping=false;
- controls.update();
- controls.enableDamping=damping;
- if(area==='otaru_ropeway')ride?.opening();
- if(area==='jr_snow_station')funami?.local.seek(51.5);
- setPreset(area==='jr_snow_station'?'jr_cab':area,true);
+ changeView(area==='jr_snow_station'?'jr_cab':area,()=>{
+   if(area==='otaru_ropeway')ride?.opening();
+   if(area==='jr_snow_station')funami?.local.seek(51.5);
+ });
 }
 function setupUI(){
  const order=Object.keys(regions);
@@ -396,9 +426,9 @@ function setupUI(){
    state.snow=weatherLevels[qa.get('weather')];rain.value=state.snow;
    rain.previousElementSibling.querySelector('output').textContent=state.snow+'%';
  }
- for(const step of [-1,1])$(step<0?'#prev-shot':'#next-shot').onclick=()=>openDistrict(order[(order.indexOf(districtOf(state.preset))+step+order.length)%order.length]);
+ for(const step of [-1,1])$(step<0?'#prev-shot':'#next-shot').onclick=()=>openDistrict(order[(order.indexOf(districtOf(dissolve.key||state.preset))+step+order.length)%order.length]);
  $('#btn-restore-ui').onclick=()=>document.body.classList.remove('clean-ui');
- $('#camera-select').onchange=e=>openDistrict(e.target.value);document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>openDistrict(b.dataset.shot));$('#btn-map').onclick=()=>{mood('day');setPreset('harbor_aerial');};$('#btn-console').onclick=()=>$('#light-console').classList.toggle('hidden');$('#close-console').onclick=()=>$('#light-console').classList.add('hidden');$('#btn-hide').onclick=()=>document.body.classList.toggle('clean-ui');$('#btn-labels').onclick=()=>{state.labels=!state.labels;$('#landmark-layer').classList.toggle('hidden',!state.labels);};$('#btn-festival').onclick=()=>{state.festival=!state.festival;updateControls();};$('#btn-blue').onclick=()=>{state.blue=!state.blue;updateControls();};$('#btn-reset').onclick=()=>{lens.reset();state.wind=true;slopeFill(false);for(const [key,,, , ,val]of sliderDefs){state[key]=val;$(`#ctrl-${key}`).value=val;$(`#ctrl-${key}`).previousElementSibling.querySelector('output').textContent=val+'%';}state.blue=state.festival=true;film('love_letter');mood('blue');updateControls();};
+ $('#camera-select').onchange=e=>openDistrict(e.target.value);document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>openDistrict(b.dataset.shot));$('#btn-map').onclick=()=>changeView('harbor_aerial',()=>mood('day'));$('#btn-console').onclick=()=>$('#light-console').classList.toggle('hidden');$('#close-console').onclick=()=>$('#light-console').classList.add('hidden');$('#btn-hide').onclick=()=>document.body.classList.toggle('clean-ui');$('#btn-labels').onclick=()=>{state.labels=!state.labels;$('#landmark-layer').classList.toggle('hidden',!state.labels);};$('#btn-festival').onclick=()=>{state.festival=!state.festival;updateControls();};$('#btn-blue').onclick=()=>{state.blue=!state.blue;updateControls();};$('#btn-reset').onclick=()=>{lens.reset();state.wind=true;slopeFill(false);for(const [key,,, , ,val]of sliderDefs){state[key]=val;$(`#ctrl-${key}`).value=val;$(`#ctrl-${key}`).previousElementSibling.querySelector('output').textContent=val+'%';}state.blue=state.festival=true;film('love_letter');mood('blue');updateControls();};
  $('#btn-start').onclick=()=>{$('#intro').classList.add('hidden');portal.music.play(true);};$('#btn-screenshot').onclick=()=>{composer.render();const a=document.createElement('a');a.download=`Otaru-${state.preset}.png`;a.href=renderer.domElement.toDataURL('image/png');a.click();};
  const noise=document.createElement('canvas');noise.width=noise.height=128;const ctx=noise.getContext('2d'),id=ctx.createImageData(128,128);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data.set([v,v,v,255],i);}ctx.putImageData(id,0,0);$('#film-grain-layer').style.backgroundImage=`url(${noise.toDataURL()})`;
  document.addEventListener('keydown',e=>{if(e.repeat||!$('#intro').classList.contains('hidden'))return;if(e.code==='KeyH')document.body.classList.toggle('clean-ui');if(e.code==='KeyM')portal.music.toggle();});controls.addEventListener('start',()=>transition=null);
@@ -410,7 +440,7 @@ if(portal.arrivalParams)$('#intro').classList.add('hidden');
 const draco=new DRACOLoader();draco.setDecoderPath('./vendor/three/examples/jsm/libs/draco/gltf/');const loader=new GLTFLoader();loader.setDRACOLoader(draco);
 const fetchJSON=async name=>{const r=await fetch('./'+name+(name.includes('?')?'':'?v=3'));if(!r.ok)throw Error(`${name}: ${r.status}`);return r.json();};
 const labels=[];
-function label(pos,zh,en,shot){const el=document.createElement('div');el.className='landmark lbl-tag '+(shot==='warehouse_icicles'?'historic':shot.includes('aerial')?'bay':shot.includes('ropeway')?'hero':'water');$('#landmark-layer').append(el);el.onclick=()=>setPreset(shot);labels.push({p:new THREE.Vector3(...pos),zh,en,el});}
+function label(pos,zh,en,shot){const el=document.createElement('div');el.className='landmark lbl-tag '+(shot==='warehouse_icicles'?'historic':shot.includes('aerial')?'bay':shot.includes('ropeway')?'hero':'water');$('#landmark-layer').append(el);el.onclick=()=>changeView(shot);labels.push({p:new THREE.Vector3(...pos),zh,en,el});}
 function addPines(tree,placements){
  const near=[],far=[];for(const p of placements){const [x,,z]=p;if(Math.hypot(x+2350,z-2660)<62||Math.hypot(x+710,z-14)<130||(x>-250&&x<220&&z<40&&z>-1100))near.push(p);else far.push(p);}
  const dummy=new THREE.Object3D();tree.scene.updateMatrixWorld(true);tree.scene.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);const m=o.material.clone();m.alphaTest=.48;m.transparent=false;m.side=THREE.DoubleSide;const inst=new THREE.InstancedMesh(g,m,near.length);inst.castShadow=true;inst.receiveShadow=true;for(let i=0;i<near.length;i++){const [x,y,z,s,a]=near[i];dummy.position.set(x,y,z);dummy.scale.setScalar(s);dummy.rotation.set(0,a,0);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);}inst.instanceMatrix.needsUpdate=true;scene.add(inst);pines.push(inst);});
@@ -481,13 +511,13 @@ async function load(){
   ride.bind(instant=>setPreset('otaru_ropeway',instant));
   addPines(pine,trees.filter(funami.keepPine));makeBoats();makeTaxis();snowMesh=weather(scene,uniforms.night);makeCandles();makeStationSign();
   label([120,10,-15],'🌉 浅草桥','🌉 Asakusa Bridge','asakusa_classic');label([10,14,-320],'🏮 运河石造仓库','🏮 Historic warehouses','warehouse_icicles');label([30,6,-153],'🕯 雪灯之路','🕯 Snow Light Path','snow_light_path');label([-714,37,14],'🚉 JR 小樽站','🚉 JR Otaru Station','jr_snow_station');label([-740,55,-145],'🚕 船见坂','🚕 Funamizaka','funami_harbor');label([-2400,500,2832],'🚠 天狗山缆车','🚠 Mt. Tengu Ropeway','otaru_ropeway');label([-2596,548,3238],'🏔 天狗山 532m','🏔 Mt. Tengu 532m','otaru_ropeway');label([600,15,-800],'⚓ 小樽港 · 石狩湾','⚓ Otaru Port · Ishikari Bay','harbor_aerial');
-  film(filters[qa.get('filter')]?qa.get('filter'):'love_letter');mood(qa.get('tod')||'blue');setPreset(qa.get('preset')||'asakusa_classic',true);updateControls();applyOtaruLang(state.lang);
+  film(filters[qa.get('filter')]?qa.get('filter'):'love_letter');mood(qa.get('tod')||'blue');setPreset(qa.get('preset')||DEFAULT_SHOT,true);updateControls();applyOtaruLang(state.lang);
   if(portal.arrivalParams&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const end=camera.position.clone(),target=controls.target.clone(),f=camera.fov;transition={start:performance.now(),p0:end.clone().add(new THREE.Vector3(0,35,0)),t0:target.clone().add(new THREE.Vector3(0,6,0)),f0:f+4,p1:end,t1:target,f1:f};camera.position.copy(transition.p0);controls.target.copy(transition.t0);camera.fov=f+4;camera.updateProjectionMatrix();}
   setLoadPct(100);
   ready=true;$('#loader').classList.add('hidden');window.otaruViewer.ready=true;
  }catch(e){console.error(e);$('#load-progress').textContent=state.lang==='en'?'Could not load the winter scene. Reload to retry.':'冬日场景加载失败，请刷新重试。';}
 }
-window.otaruViewer={ready:false,state,camera,controls,scene,setPreset,mood,film,cameraSafe,terrainAt,renderer,isTransitioning:()=>Boolean(transition),getStats:()=>({snow:snowMesh?.count,boats:moving.filter(m=>m.kind==='boat').length,candles:candles?.count,buildings:geo?.buildings+(ride?.extraBuildings||0),roads:geo?.roads})};
+window.otaruViewer={ready:false,state,camera,controls,scene,setPreset,mood,film,cameraSafe,terrainAt,renderer,isTransitioning:()=>Boolean(transition||dissolve.key),getStats:()=>({snow:snowMesh?.count,boats:moving.filter(m=>m.kind==='boat').length,candles:candles?.count,buildings:geo?.buildings+(ride?.extraBuildings||0),roads:geo?.roads})};
 const photoLink=['still','motion'].some(k=>new URLSearchParams(location.search).get(k)==='1');
 if(photoLink&&new URLSearchParams(location.search).get('clean')==='1')document.body.classList.add('clean-ui');
 let cut,last=0,framingKey='';const dummy=new THREE.Object3D(),vec=new THREE.Vector3();
@@ -567,10 +597,14 @@ function animate(now){requestAnimationFrame(animate);const t=now*.001;uniforms.t
  }
  if(ride)ride.updateForest(camera);
  // Preserve the exterior orbit for constrained navigation, including when leaving the deck.
+ if(waterfront?.active){
+   if(canalBusy)return;
+   canalPrepared=true;
+ }
  const deck=state.preset==='canal_deck'&&waterfront&&!transition;
  const orbitEye=deck?camera.position.clone():null;
  if(deck){camera.position.copy(waterfront.trip.deckEye());camera.updateMatrixWorld();}
- lens.frame(nativeZoom);composer.render();
+ lens.frame(nativeZoom);composer.render();dissolve.rendered(now);
  if(deck){camera.position.copy(orbitEye);camera.updateMatrixWorld();}
 }
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);});

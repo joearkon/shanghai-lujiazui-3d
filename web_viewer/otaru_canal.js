@@ -494,7 +494,7 @@ export function makeCanal(scene,city,curve,presets,state,U,terrain,data){
  const lanternGlow=points(votives,1.28,0xff8c28);
  const wick=points(floats.flatMap(([x,,z])=>[x,-.483,z]),.96,0xff921b);
  return {
-   get active(){return root.visible},bridges:[A,C],floats,trip,town,
+   root,get active(){return root.visible},bridges:[A,C],floats,trip,town,
    enable(v,k){trip.enter(k);town.enter(k);root.visible=active.value=v;prev=-Infinity},
    floor(x,z){
      const shop=shops.floor(x,z),street=town.floor(x,z);

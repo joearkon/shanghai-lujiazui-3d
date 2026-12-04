@@ -1938,7 +1938,8 @@
     }
 
     const preview = ['localhost','127.0.0.1'].includes(location.hostname);
-    let secondary = preview ? '/otaru-personal.mp3' : '';
+    let siteSong = './audio/city_hunter.mp3?v=1';
+    let secondary = siteSong;
     let secondTitle = 'City Hunter 〜愛よ消えないで〜';
     let secondArtist = '小比類巻かほる';
     let second = false;
@@ -1977,16 +1978,23 @@
     remember.type='button'; remember.className='sp-m-mini'; remember.id='sp-m-remember';
     musicEl.querySelector('#sp-m-copy').append(remember);
     let personalFile, remembered=false;
+    const choose=document.createElement('button');
+    choose.type='button'; choose.className='sp-m-mini';
+    musicEl.querySelector('#sp-m-copy').append(choose);
+    function resetSecond(){
+      if(second)selectTrack(false,false);
+      if(secondary.startsWith('blob:'))URL.revokeObjectURL(secondary);
+      personalFile=null;picker.value='';secondary=siteSong;
+      secondTitle='City Hunter 〜愛よ消えないで〜';secondArtist='小比類巻かほる';
+      renderMusicText();
+    }
+    choose.onclick=()=>personalFile?resetSecond():picker.click();
     remember.onclick=async()=>{
       remember.disabled=true;
       try {
         await songStore(remembered?'delete':'save',personalFile);
         remembered=!remembered;
-        if(!remembered){
-          if(second)selectTrack(false,false);
-          URL.revokeObjectURL(secondary);
-          personalFile=null;secondary='';picker.value='';
-        }
+        if(!remembered)resetSecond();
         renderMusicText();
       } catch (_) {
         remember.textContent=lang==='en'?'Storage unavailable':'浏览器存储不可用';
@@ -2010,20 +2018,20 @@
     picker.onchange=()=>{
       const file=picker.files[0];
       if(!file)return;
+      const replaceCurrent=second;
       setPersonalFile(file);
       mode='order';
       try {localStorage.setItem('wander_music_mode_v2', mode)} catch (_) {}
       musicAudio.loop=false;
       renderMusicText();
-      if(musicAudio.ended)selectTrack(true);
+      if(replaceCurrent||musicAudio.ended)selectTrack(true);
       else if(!musicPlaying) musicPlay(true);
     };
     musicAudio.addEventListener('error',()=>{
       if(!second)return;
-      if(secondary.startsWith('blob:')) URL.revokeObjectURL(secondary);
-      secondary='';picker.value='';mode='order';musicAudio.loop=false;
       selectTrack(false,false);
-      switcher.title=lang==='en'?'Track unavailable. Choose a local file':'第二首无法播放，请重新选曲';
+      switcher.textContent=lang==='en'?'Retry':'重试';
+      switcher.title=lang==='en'?'Could not load song. Retry or choose your own under Info.':'未能加载第二首。点击重试或在版权菜单选曲。';
     });
     function renderMusicText() {
       const en = lang === 'en';
@@ -2059,8 +2067,12 @@
       if(second){
         titleEl.textContent=/city hunter/i.test(secondTitle)?'City Hunter':secondTitle;
         musicEl.querySelector('#sp-mc-meta').textContent=secondTitle;
-        musicEl.querySelector('#sp-mc-desc').textContent=en?'Personal track played on this device.':'这首音乐由本机播放。';
+        musicEl.querySelector('#sp-mc-desc').textContent=personalFile ?
+          (en?'Personal track played on this device.':'这首音乐由本机播放。') :
+          (en?'Performed by Kahoru Kohiruimaki. Licensed for playback and distribution on this site.':'演唱 · 小比類巻かほる。本曲获准在本站播放和分发。');
       }
+      choose.style.display=remembered?'none':'inline-block';
+      choose.textContent=personalFile ? (en?'Restore playlist':'恢复网站歌单') : (en?'Use a local song':'换成本机歌曲');
       remember.style.display=personalFile?'inline-block':'none';
       remember.textContent=remembered ? (en?'Remove saved song':'移除已保存的第二首') :
         (en?'Save song in this browser':'在此浏览器保存第二首');
@@ -2249,15 +2261,17 @@
       setTimeout(() => veil.remove(), 1250);
     }
     async function restorePlaylist(){
+      // Source-only checkouts can fall back to a device file.
       if(preview){
-        const available=await fetch('/otaru-personal.mp3',{method:'HEAD'})
+        const available=url=>fetch(url,{method:'HEAD'})
           .then(r=>r.ok&&r.headers.get('content-type')?.startsWith('audio/')).catch(()=>false);
-        if(!available&&!personalFile)secondary='';
+        if(!await available(siteSong)){
+          siteSong=await available('/otaru-personal.mp3')?'/otaru-personal.mp3':'';
+          if(!personalFile)secondary=siteSong;
+        }
       }
-      if(!secondary){
-        const file=await songStore('get').catch(()=>null);
-        if(file&&!personalFile){setPersonalFile(file); remembered=true;}
-      }
+      const file=await songStore('get').catch(()=>null);
+      if(file&&!personalFile&&!second){setPersonalFile(file); remembered=true;}
       renderMusicText();
       if(!arrivalParams)return;
       try {

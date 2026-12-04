@@ -1,7 +1,7 @@
 import {shotDissolve} from './otaru_dissolve.js?v=84';
 import {actorFade,fadeTrip} from './otaru_actor_fade.js?v=51';
 import {weather} from './otaru_weather.js?v=61';
-import {optics} from './otaru_optics.js?v=63';
+import {optics} from './otaru_optics.js?v=86';
 import {drifts} from './otaru_winter.js?v=20';
 import {makeTengu} from './tengu.js?v=79';
 import {mountainLight,coolRoad,vergeDistrict} from './tengu_light.js?v=54';
@@ -579,7 +579,7 @@ function animate(now){requestAnimationFrame(animate);const t=now*.001;uniforms.t
  }
  // Reserve the lower part of portrait screens for touch controls.
  const portrait=state.preset==='otaru_ropeway'&&innerWidth<=760&&innerHeight>innerWidth;
- const showUI=!document.body.matches('.clean-ui,.ui-hidden');
+ const showUI=!document.body.matches('.clean-ui,.ui-hidden,.travel-mobile');
  const framing=[state.preset,portrait,innerWidth,innerHeight,showUI,ride?.view].join();
  if(framing!==framingKey){
    framingKey=framing;

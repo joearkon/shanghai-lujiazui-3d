@@ -8,11 +8,12 @@ export function optics(composer,camera,controls,renderer){
  const ui=document.createElement('details');
  ui.id='optics';ui.innerHTML=`
  <summary><span data-zh="摄影镜头" data-en="Lens & focus">摄影镜头</span> <output id="lensValue"></output></summary>
+ <div class="lens-fields">
  <div class="optic-row">${['机位','广角','标准','长焦'].map((v,i)=>'<button data-mm="'+[0,24,50,105][i]+'" data-zh="'+v+'" data-en="'+['Auto','Wide','50','Tele'][i]+'">'+v+'</button>').join('')}</div>
  <input id="mm" aria-label="焦距 Focal length" type="range" min="24" max="200" step="1">
  <div class="optic-row">${['全清','近焦','远焦','点选'].map((v,i)=>'<button data-focal="'+depths[i]+'" data-zh="'+v+'" data-en="'+['All','Near','Far','Pick'][i]+'">'+v+'</button>').join('')}</div>
  <label><span data-zh="虚化" data-en="Blur">虚化</span><input aria-label="虚化 Blur" id="iris" type="range" min="0" max="100" value="${defaultBlur}" style="min-width:0"><output for="iris" id="irisValue"></output></label>
- <small hidden data-zh="点击景物对焦，拖动仍可转向" data-en="Tap to focus. Drag to orbit.">点击景物对焦，拖动仍可转向</small>`;
+ <small hidden data-zh="点击景物对焦，拖动仍可转向" data-en="Tap to focus. Drag to orbit.">点击景物对焦，拖动仍可转向</small></div>`;
  document.querySelector('#sliders').before(ui);
  const $=sel=>ui.querySelector(sel);
  const pass=new ShaderPass({

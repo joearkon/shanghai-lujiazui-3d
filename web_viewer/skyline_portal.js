@@ -1740,6 +1740,7 @@
             }
           });
         }
+        card.querySelector(".sp-wp-name").dataset.short=ct[lKey].short;
         list.appendChild(card);
       });
       list.onmouseleave = () => setIntroHoverPreview(null);
@@ -2214,6 +2215,7 @@
     function setLang(nextLang) {
       if (nextLang !== 'zh' && nextLang !== 'en') return;
       lang = nextLang;
+      document.dispatchEvent(new Event('wander:language'));
       try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
       renderPortalText();
       if (typeof opts.onLangChange === 'function') opts.onLangChange(lang);
@@ -2294,6 +2296,7 @@
     renderPortalText();
     updateClocks();
     setInterval(updateClocks, 10000);
+    window.mountTouchMenu?.({city:origCity,intro:introMountEl,getLang:()=>lang,setLang});
     if (typeof opts.onLangChange === 'function') opts.onLangChange(lang);
 
     return {

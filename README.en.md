@@ -57,6 +57,10 @@ Built with Three.js, WebGL and Blender 5.3, the scenes use WGS 84 coordinates an
 
 ## Exploring and taking photos
 
+### Framing a shot on your phone
+
+Tap the city in the top left to change cities. Toggle landmarks or switch language in the top right. Tools sit along the bottom in portrait and on the right in landscape. Tap the active tool again or swipe the panel header to close it. In Otaru, **Lens** always opens at the bottom. Set the focal length and blur, choose **Pick** to focus by tapping the scene, then **Save** a postcard. Time of day, film palettes and canal lights are under **Light**.
+
 ### City selection, flights and music
 
 - Hover over a city card for a full-screen preview and the local time. Filter by country or region, then click to depart. The boarding pass at the top also links to popular viewpoints. The choices come from the `CITIES` registry.

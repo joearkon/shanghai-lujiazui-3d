@@ -61,7 +61,7 @@
 
 - 将鼠标移到开场页的城市卡片上，可全屏预览实景和当地时间。按国家或地区筛选，点击卡片出发。顶部登机牌也能直达热门机位。选项由 `CITIES` 注册表生成。
 - 换城时，飞机沿夜景地球上的大圆航线飞行。途中显示航程、高度、坐标和时区，抵达后保留时段和语言。可随时切换中文或英文。
-- 网站默认顺序播放 Jellyrose 与 Ethereasonic 的《CATHY》和小比類巻かほる的《City Hunter 〜愛よ消えないで〜》。点击 **切歌** 可来回切换。**顺序** 播完两首即停，也可选择列表循环、单曲循环或单次播放。在 **© 版权** 中可以用本机歌曲替换第二首，并选择是否保存在浏览器中。获准在本站使用的 `web_viewer/audio/city_hunter.mp3` 单独部署，不随源码分发。
+- 网站默认顺序播放 Jellyrose 与 Ethereasonic 的《CATHY》和小比類巻かほる的《City Hunter 〜愛よ消えないで〜》。点击 **切歌** 可来回切换。**顺序** 播完两首即停，也可选择列表循环、单曲循环或单次播放。在 **© 版权** 中可以用本机歌曲替换第二首，并选择是否保存在浏览器中。`web_viewer/audio/city_hunter.mp3` 单独部署，不随源码分发。
 
 ### 北海道小樽
 
@@ -156,4 +156,8 @@ npx wrangler deploy
 
 ## 来源与许可
 
-地图、地形、模型和配乐来源见 [素材与技术致谢](web_viewer/credits.html)。地球动画海岸线来自 [Natural Earth](https://www.naturalearthdata.com/) 的 [World Atlas](https://github.com/topojson/world-atlas) 数据。音乐权利归原权利人所有，重新发布前请确认相应许可。
+地图、地形、模型和配乐来源见 [素材与技术致谢](web_viewer/credits.html)。地球动画海岸线来自 [Natural Earth](https://www.naturalearthdata.com/) 的 [World Atlas](https://github.com/topojson/world-atlas) 数据。
+
+**CATHY · City Hunter 〜愛よ消えないで〜**
+
+本曲目由站长个人正版购买，仅作为漫游计划的场景配乐。音乐完整著作权归原作者及版权方所有。如版权方有任何异议，请通过 [GitHub](https://github.com/joearkon/wander-plan/issues) 联系立即下架处理。

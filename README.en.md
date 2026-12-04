@@ -61,7 +61,7 @@ Built with Three.js, WebGL and Blender 5.3, the scenes use WGS 84 coordinates an
 
 - Hover over a city card for a full-screen preview and the local time. Filter by country or region, then click to depart. The boarding pass at the top also links to popular viewpoints. The choices come from the `CITIES` registry.
 - When you change cities, the aircraft follows a great-circle route over a night globe. The display shows distance, altitude, coordinates and time zones. The time-of-day setting and language carry over on arrival. Switch between Chinese and English at any time.
-- The live player plays Jellyrose and Ethereasonic’s *CATHY* followed by Kahoru Kohiruimaki’s *City Hunter 〜愛よ消えないで〜*. **Next** switches tracks. **Order** stops after both songs. Playlist loop, repeat and one-time playback are also available. Under **© Info**, you can substitute a local file and optionally save it in the browser. Licensed for the live site, `web_viewer/audio/city_hunter.mp3` is deployed separately from Git.
+- The live player plays Jellyrose and Ethereasonic’s *CATHY* followed by Kahoru Kohiruimaki’s *City Hunter 〜愛よ消えないで〜*. **Next** switches tracks. **Order** stops after both songs. Playlist loop, repeat and one-time playback are also available. Under **© Info**, you can substitute a local file and optionally save it in the browser. `web_viewer/audio/city_hunter.mp3` is deployed separately from Git.
 
 ### Otaru, Hokkaido
 
@@ -156,4 +156,8 @@ npx wrangler deploy
 
 ## Sources and licenses
 
-See [asset and technology credits](web_viewer/credits.html) for maps, terrain, models and music. The globe uses [Natural Earth](https://www.naturalearthdata.com/) coastlines from [World Atlas](https://github.com/topojson/world-atlas). Music rights remain with the respective rights holders. Check permissions before redistributing.
+See [asset and technology credits](web_viewer/credits.html) for maps, terrain, models and music. The globe uses [Natural Earth](https://www.naturalearthdata.com/) coastlines from [World Atlas](https://github.com/topojson/world-atlas).
+
+**CATHY · City Hunter 〜愛よ消えないで〜**
+
+The site owner purchased a legitimate copy of this track for personal use. It is used solely as background music in Wander Plan. All copyrights belong to the original creators and rights holders. If you are a rights holder and object to this use, please contact us via [GitHub](https://github.com/joearkon/wander-plan/issues) for immediate removal.

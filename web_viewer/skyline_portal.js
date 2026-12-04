@@ -2056,9 +2056,13 @@
       musicEl.querySelector('#sp-mc-meta').innerHTML = en
         ? '<b>Track:</b> CATHY (Saxophone Pure Edition)<br><b>Artist:</b> Jellyrose &amp; Ethereasonic'
         : '<b>曲目：</b>CATHY (萨克斯纯享版)<br><b>演奏 / 出品：</b>Jellyrose &amp; Ethereasonic';
-      musicEl.querySelector('#sp-mc-desc').textContent = en
-        ? 'This track was personally purchased by the site creator for ambient listening within this 3D skyline showcase. All copyrights remain strictly with the original artists and rights holders. Please contact via GitHub for any rights inquiry.'
-        : '本曲目由站长个人正版购买，仅作为漫游计划的场景配乐。音乐完整著作权归原作者及版权方所有。如版权方有任何异议，请通过 GitHub 联系立即下架处理。';
+      const notice = en ? 'The site owner purchased a legitimate copy of this track for personal use. It is used solely as background music in Wander Plan. All copyrights belong to the original creators and rights holders. If you are a rights holder and object to this use, please contact us via GitHub for immediate removal.' : '本曲目由站长个人正版购买，仅作为漫游计划的场景配乐。音乐完整著作权归原作者及版权方所有。如版权方有任何异议，请通过 GitHub 联系立即下架处理。';
+      const desc = musicEl.querySelector('#sp-mc-desc');
+      if (second && personalFile) {
+        desc.textContent = en ? 'Personal track played on this device.' : '这首音乐由本机播放。';
+      } else if (desc.textContent !== notice) {
+        desc.innerHTML = notice.replace('GitHub', '<a href="https://github.com/joearkon/wander-plan/issues" target="_blank" rel="noopener noreferrer" style="color:#8bd9ff">GitHub</a>');
+      }
       switcher.textContent=secondary ? (en?'Next':'切歌') : (en?'+ Song':'＋选曲');
       switcher.title=secondary ? (second?'CATHY':secondTitle) :
           (en?'Add a second song from this device':'选一首本地音乐，接在 CATHY 后播放');
@@ -2066,10 +2070,8 @@
       musicEl.querySelector('.sp-m-artist').textContent=second ? (secondArtist||(en?'Local audio':'本地音乐')) : 'Jellyrose · Ethereasonic';
       if(second){
         titleEl.textContent=/city hunter/i.test(secondTitle)?'City Hunter':secondTitle;
-        musicEl.querySelector('#sp-mc-meta').textContent=secondTitle;
-        musicEl.querySelector('#sp-mc-desc').textContent=personalFile ?
-          (en?'Personal track played on this device.':'这首音乐由本机播放。') :
-          (en?'Performed by Kahoru Kohiruimaki. Licensed for playback and distribution on this site.':'演唱 · 小比類巻かほる。本曲获准在本站播放和分发。');
+        musicEl.querySelector('#sp-mc-meta').textContent = personalFile ? secondTitle :
+          secondTitle + ' · ' + (en ? 'Kahoru Kohiruimaki' : secondArtist);
       }
       choose.style.display=remembered?'none':'inline-block';
       choose.textContent=personalFile ? (en?'Restore playlist':'恢复网站歌单') : (en?'Use a local song':'换成本机歌曲');

@@ -1,0 +1,74 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "Rime_31: ~61.5% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "Rime_31: 158 n-gons",
+    "Rime_87: ~69.86% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "Rime_87: 158 n-gons",
+    "18960 tris > max_tris 3000: z-fighting/floating checks skipped",
+    "asset lowest point z=-1.0203 (not resting on ground plane z=0)"
+  ],
+  "ground_z": -1.0203,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "Rime_31": {
+      "verts": 6458,
+      "faces": 5438,
+      "tris": 9480,
+      "ngons": 158,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 859,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 99.73,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 61.5,
+      "uv_coverage_pct": 45.0
+    },
+    "Rime_87": {
+      "verts": 6458,
+      "faces": 5438,
+      "tris": 9480,
+      "ngons": 158,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 859,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 98.67,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 69.86,
+      "uv_coverage_pct": 41.5
+    }
+  }
+}

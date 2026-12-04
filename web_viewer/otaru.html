@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.loli.net" crossorigin>
+<script>
+// Prefer installed Noto variable faces for offline preview. Otherwise load the studio mirror.
+Promise.all(['Noto Sans SC','Noto Serif SC'].map(f=>new FontFace(f,'local("'+f+'")').load())).catch(()=>{
+ const sheet=document.createElement('link');sheet.rel='stylesheet';
+ sheet.href='https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap';
+ document.head.append(sheet);
+});
+</script>
+<link rel="icon" href="/wander-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/wander.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/wander-180.png">
+<title>漫游计划 | 小樽 · 冬日雪国 | Otaru Winter</title>
+<link rel="stylesheet" href="./otaru.css?v=53">
+<script src="./skyline_portal.js?v=83">
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<style>
+:is(#boat-strip,#walk-strip):not([hidden]){display:grid;grid-template-columns:32px 1fr 33px;align-items:center;gap:4px}
+.festival[hidden]{display:none!important}
+:is(#boat-strip,#walk-strip) button{cursor:pointer;color:#ebf7ff;background:#33547888;border:1px solid #afe4ff55;border-radius:10px;height:23px}
+:is(#boat-strip,#walk-strip) input{width:100%;min-width:0;accent-color:#76c8f7}
+:is(#boat-strip,#walk-strip) output{grid-column:1/-1;text-align:center;color:#add6ef;font:500 11px "Noto Sans SC",sans-serif}
+#local-shots .sub{grid-column:1/-1;color:#bae6fd;font-size:10px;font-weight:600;letter-spacing:.10em;margin-top:4px}
+#local-shots:not(:empty){display:grid;gap:4px;margin:7px 0}
+#jr-controls:not([hidden]){display:flex;align-items:center;color:#bae6fd;font-size:11px;margin:8px 0}
+#jr-seek{margin-left:auto;cursor:pointer;font:inherit;color:#fef3c7;border:1px solid rgba(253,224,150,.55);background:rgba(251,191,36,.16);border-radius:15px;padding:4px 10px}
+#local-shots:empty{display:none}
+#local-shots button{font:500 10.5px 'Noto Sans SC',sans-serif;color:#dcebf8;padding:4.5px 2px;border:1px solid rgba(186,230,253,.16);background:rgba(186,230,253,.06);border-radius:9px;white-space:nowrap;cursor:pointer;transition:all .18s}
+#local-shots button.active,#local-shots button:hover{background:linear-gradient(135deg,rgba(125,211,252,.28),rgba(56,189,248,.16));color:#f0f9ff;border-color:rgba(186,230,253,.72);box-shadow:0 0 12px rgba(125,211,252,.18)}
+</style><style>
+[data-local=funami_seven]{grid-column:span 2}
+#weather-levels{display:grid;grid-template-columns:repeat(3,1fr) 1.12fr;gap:4px;margin:-1px 0 9px}
+#weather-levels button{min-width:0;font-size:10px;line-height:1.35;border-radius:15px;padding:5px 1px}
+#weather-levels button[aria-pressed=true]{border-color:rgba(186,230,253,.76);background:linear-gradient(135deg,rgba(125,211,252,.30),rgba(56,189,248,.18));color:#f0f9ff;box-shadow:0 0 12px rgba(125,211,252,.20)}
+#snow-wind::before{content:'○ ';color:#93c5fd}
+#snow-wind[aria-pressed=true]::before{content:'● ';color:#bae6fd}
+#slope-fill{width:100%;border-radius:24px;padding:6px 0;margin-top:7px;font-size:11px}
+#slope-fill[hidden]{display:none}
+#slope-fill::before{content:"○";margin-right:7px}
+#slope-fill[aria-pressed=true]{border-color:rgba(186,230,253,.76);background:linear-gradient(135deg,rgba(125,211,252,.30),rgba(56,189,248,.18));color:#f0f9ff}
+#slope-fill[aria-pressed=true]::before{content:"●";color:#bae6fd}
+</style>
+</head>
+<body>
+<div id="canvas-wrap">
+</div>
+<div id="film-tint">
+</div>
+<div id="film-grain-layer">
+</div>
+<div id="vignette">
+</div>
+<div id="landmark-layer">
+</div>
+<div id="loader">
+<div class="loader-spin"></div>
+<div class="loader-eyebrow">WANDER PLAN · 漫游计划</div>
+<div id="load-msg" data-zh="正在加载 1:1 北海道小樽冬日实景..." data-en="Loading 1:1 Hokkaido Otaru Winter 3D Scene...">正在加载 1:1 北海道小樽冬日实景...</div>
+<div class="loader-bar-wrap"><div class="loader-bar-fill" id="load-bar"></div></div>
+<small id="load-progress" class="loader-pct">0%</small>
+</div>
+<header class="hud-top">
+<div class="brand-card">
+<span class="brand-eyebrow">WANDER PLAN · OTARU</span>
+<h1 data-zh="北海道 · 小樽" data-en="Hokkaido · Otaru">北海道 · 小樽</h1>
+</div>
+<div class="top-actions">
+<button id="btn-console" data-zh="🎛 光影控制台" data-en="Lighting">光影</button>
+<button id="btn-labels" data-zh="🏷 地标标注" data-en="Labels">地标</button>
+<button id="btn-hide" data-zh="◉ 隐藏 UI" data-en="Hide UI H">净景 H</button>
+</div>
+</header>
+<button id="btn-restore-ui" data-zh="◉ 显示界面 (H)" data-en="◉ Show UI (H)">显示界面 (H)</button>
+<aside id="left-panel" class="panel side-panel">
+<div class="panel-heading">
+<span data-zh="雪国漫游" data-en="Winter journey">雪国漫游</span>
+<small>43°11′ N · 141°00′ E</small>
+</div>
+<div class="stepper">
+<button id="prev-shot" aria-label="Previous">◀</button>
+<select class="cam-select" id="camera-select" aria-label="Viewpoint">
+</select>
+<button id="next-shot" aria-label="Next">▶</button>
+</div>
+<div id="hero-chips">
+<button data-shot="otaru_ropeway" data-zh="🚠 缆车" data-en="🚠 Ropeway">🚠 缆车</button>
+<button data-shot="funami_harbor" data-zh="船见坂" data-en="Slope">船见坂</button>
+<button data-shot="jr_snow_station" data-zh="🚉 月台" data-en="🚉 Platform">🚉 月台</button>
+</div>
+<div id="local-shots" class="ride-scenes" role="group"></div>
+<div id="jr-controls" hidden><span id="jr-line">H100</span> &nbsp;·&nbsp; <span id="jr-state"></span><button type="button" id="jr-seek"></button></div>
+<section id="ride">
+<div class="row4">
+<button data-ride="0">OTARU</button>
+<button data-ride="1">TENGU</button>
+<button data-ride="top" data-zh="山顶站" data-en="Summit">
+</button>
+<button data-ride="base" data-zh="山麓站" data-en="Base">
+</button>
+</div>
+<div class="ride-scenes">
+<button data-ride="slope" data-zh="雪坡" data-en="Piste"></button>
+<button data-ride="lift" data-zh="双人吊椅" data-en="Ski lift"></button>
+<button data-ride="village" data-zh="山麓街区" data-en="Houses"></button>
+<button data-ride="vista" data-zh="远眺" data-en="Vista"></button>
+<button data-ride="bus" data-zh="⑨巴士" data-en="Bus 9"></button>
+<button style="grid-column:span 1" data-ride="ski" data-zh="滑雪" data-en="Skiers"></button>
+<button data-ride="tour" data-zh="游客往返" data-en="Tour"></button>
+<button style="grid-column:span 1" id="ride-platform" data-zh="月台" data-en="Dock"></button>
+</div>
+<div class="timeline">
+<button id="ride-pause">Ⅱ</button>
+<input type="range" id="ride-range" aria-label="Ropeway position" min="0" max="735" step="0.1">
+<button id="ride-rate">1×</button>
+</div>
+<output id="ride-read">
+</output>
+</section>
+<label class="caption" data-zh="冬日时刻" data-en="Winter light">冬日时刻</label>
+<div id="tod-buttons" class="row4">
+</div>
+<label class="caption" data-zh="胶片色彩" data-en="Film palette">胶片色彩</label>
+<div id="filter-buttons">
+</div>
+<div class="festival" hidden>
+<button id="btn-festival">
+</button>
+<button id="btn-blue">
+</button>
+</div>
+<div class="map-tools">
+<button id="btn-map" data-zh="🧭 地形全貌" data-en="🧭 Terrain">🧭 地形全貌</button>
+<button id="btn-screenshot" data-zh="保存明信片" data-en="Postcard">保存明信片</button>
+</div>
+<p id="shot-note">
+</p>
+</aside>
+<aside id="light-console" class="panel light-console">
+<div class="panel-heading">
+<span data-zh="冬日光影" data-en="Winter light studio">冬日光影</span>
+<button id="close-console" aria-label="Close">×</button>
+</div>
+<div id="weather-levels">
+<button data-weather="light" data-zh="小雪" data-en="Light"></button>
+<button data-weather="heavy" data-zh="大雪" data-en="Heavy"></button>
+<button data-weather="storm" data-zh="暴雪" data-en="Storm"></button>
+<button id="snow-wind" data-zh="风" data-en="Wind"></button>
+</div>
+<div id="sliders">
+</div>
+<button id="slope-fill" hidden aria-pressed="false" data-zh="雪道补光 · 摄影" data-en="Slope lighting · Photo"></button>
+<button id="btn-reset" data-zh="↺ 还原默认胶片雪景" data-en="↺ Reset winter film defaults">↺ 还原默认胶片雪景</button>
+</aside>
+<div id="scene-caption">
+<span id="scene-title">
+</span>
+<small id="scene-subtitle">
+</small>
+</div>
+<div id="bottom-hint" data-zh="拖拽环绕 · 滚轮靠近 · 右键平移 · H 隐藏界面 · M 音乐" data-en="Drag to orbit · Scroll to explore · Right-drag to pan · H hide UI · M music">拖拽环绕 · 滚轮靠近 · 右键平移 · H 隐藏界面 · M 音乐</div>
+<div id="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> · <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noreferrer">GSI</a>
+</div>
+<section id="intro">
+<div class="intro-copy">
+<span class="intro-en">OTARU · HOKKAIDO, JAPAN</span>
+<h1 class="intro-title" data-zh="小樽雪夜" data-en="Otaru">小樽雪夜</h1>
+<p class="intro-description" data-zh="沿着运河的灯影，走进红白缆车、雪街与月台。\n把一座山海之间的城市，收进冬日胶片。" data-en="Follow the canal lights to a red ropeway, a snowy street and a quiet platform.\nA winter film of a city between the mountains and the sea.">沿着运河的灯影，走进红白缆车、雪街与月台。<br>把一座山海之间的城市，收进冬日胶片。</p>
+<button id="btn-start" data-zh="走进小樽　↗" data-en="Enter Otaru　↗">走进小樽　↗</button>
+<span class="intro-foot" data-zh="真实地形 · 冬日光影 · 自由取景" data-en="Real terrain · Winter light · Your own viewpoint">真实地形 · 冬日光影 · 自由取景</span>
+</div>
+</section>
+<script type="module">
+window.otaruViewer={ready:false};
+import('./otaru.js?v=82').catch(error=>{
+ console.error(error);
+ const en=new URLSearchParams(location.search).get('lang')==='en';
+ const target=document.querySelector('#load-progress'),retry=document.createElement('button');
+ target.textContent=en?'Could not start the winter scene. ':'冬日场景未能启动。';
+ retry.textContent=en?'Retry':'重新加载';retry.onclick=()=>location.reload();target.append(retry);
+});
+</script>
+</body>
+</html>

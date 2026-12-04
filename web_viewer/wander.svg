@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+ <title>漫游计划 · Wander Plan</title>
+ <defs>
+  <linearGradient id="sea" x2=".65" y2="1">
+   <stop stop-color="#88fff1"/><stop offset=".6" stop-color="#39bcdb"/><stop offset="1" stop-color="#4671ec"/>
+  </linearGradient>
+ </defs>
+ <rect width="64" height="64" rx="15" fill="#071932"/>
+ <circle cx="30" cy="34" r="20" fill="url(#sea)"/>
+ <path fill="#d1ffef" d="M11 29Q15 15 28 14l7 5-3 5-7 1-4 8-4-3zM34 43l9-6 6 2-4 8-7 3z" opacity=".72"/>
+ <path fill="#071932" d="M10 43Q27 43 49 23L52 26Q27 54 10 50z"/>
+ <path fill="#fff6dc" d="M12 33C-9 58 28 46 50 21 33 48-9 62 12 33"/>
+ <path fill="#ffbc54" stroke="#071932" stroke-width="2.5" stroke-linejoin="round" d="M49 3Q51 14 61 16 51 18 49 29 47 18 37 16 47 14 49 3Z"/>
+</svg>

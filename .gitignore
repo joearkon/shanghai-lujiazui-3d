@@ -26,3 +26,10 @@ web_viewer/lujiazui_1to1.glb
 .env
 .env.local
 .dev.vars
+
+# Otaru reproducible build caches and local visual QA
+hokkaido_otaru/data/
+hokkaido_otaru/*.blend
+hokkaido_otaru/*.blend1
+hokkaido_otaru/__pycache__/
+qa_otaru/

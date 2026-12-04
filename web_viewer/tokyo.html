@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>东京塔 333M · 港区 1:1 实景 | Tokyo Tower &amp; Minato-ku</title>
-<link rel="icon" href="data:," />
+<link rel="icon" href="/wander-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/wander.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/wander-180.png">
+<title>漫游计划 | 东京塔 333M · 港区 1:1 实景 | Tokyo Tower &amp; Minato-ku</title>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -34,22 +36,26 @@
 
   #loader {
     position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 14px;
-    background: radial-gradient(circle at 50% 45%, #1c1318, #060812);
-    transition: opacity 0.6s ease, visibility 0.6s ease;
+    align-items: center; justify-content: center; gap: 12px;
+    background: radial-gradient(circle at 50% 44%, #1e141c 0%, #070914 72%, #03040a 100%);
+    transition: opacity 0.55s ease, visibility 0.55s ease;
   }
   #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-  .spin { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(251,146,60,0.2); border-top-color: #fb923c; animation: sp 0.9s linear infinite; }
+  .spin { width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid rgba(251,146,60,0.18); border-top-color: #fb923c; box-shadow: 0 0 18px rgba(251,146,60,0.24); animation: sp 0.9s linear infinite; }
   @keyframes sp { to { transform: rotate(360deg); } }
+  .loader-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.34em; color: #fdba74; opacity: 0.85; text-transform: uppercase; margin-top: 2px; }
+  .loader-bar-wrap { width: 188px; height: 2px; border-radius: 999px; background: rgba(148, 163, 184, 0.20); overflow: hidden; }
+  .loader-bar-fill { width: 10%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f97316, #fda4af); box-shadow: 0 0 10px rgba(251, 146, 60, 0.65); transition: width 0.24s ease; }
+  .loader-pct { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #94a3b8; font-variant-numeric: tabular-nums; min-height: 16px; }
 
   /* Intro (Editorial Split: Grand Title Left + World Destinations Panel Right!) */
   #intro {
     position: fixed; inset: 0; z-index: 60;
     display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-    padding: 0 clamp(380px, 32vw, 460px) 0 clamp(28px, 6.2vw, 96px);
+    padding: 0 clamp(28px, 6vw, 96px) 172px clamp(28px, 6.2vw, 96px);
     background:
-      radial-gradient(ellipse at 22% 55%, rgba(36, 18, 22, 0.42), rgba(6, 8, 18, 0.78)),
-      linear-gradient(90deg, rgba(6, 8, 18, 0.56) 0%, rgba(6, 8, 18, 0.14) 55%, rgba(6, 8, 18, 0.48) 100%);
+      radial-gradient(ellipse at 22% 48%, rgba(36, 18, 22, 0.36), rgba(6, 8, 18, 0.72)),
+      linear-gradient(180deg, rgba(6, 8, 18, 0.24) 0%, rgba(6, 8, 18, 0.14) 52%, rgba(6, 8, 18, 0.76) 100%);
     backdrop-filter: blur(4px); transition: opacity 0.65s ease, visibility 0.65s ease;
   }
   #intro.gone { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -186,18 +192,24 @@
   body.clean-ui #btn-restore-ui { display: block; }
   @media (max-width: 768px) { .side-panel, .light-console { width: 204px; } #bottom-hint { display: none; } }
 </style>
-<script src="./skyline_portal.js?v=4"></script>
+<script src="./skyline_portal.js?v=83"></script>
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
 </script>
 </head>
 <body>
-<div id="loader"><div class="spin"></div><div id="tt-load-msg" style="font-size:13px;color:#cbd5e1;">正在加载 1:1 东京塔 333M · 14,500 栋港区建筑与 5,700 条真实街道...</div></div>
+<div id="loader">
+  <div class="spin"></div>
+  <div class="loader-eyebrow">WANDER PLAN · 漫游计划</div>
+  <div id="tt-load-msg" style="font-size:13px;font-weight:500;letter-spacing:0.06em;color:#cbd5e1;">正在加载 1:1 东京塔 333M · 14,500 栋港区建筑与 5,700 条真实街道...</div>
+  <div class="loader-bar-wrap"><div class="loader-bar-fill" id="tt-load-bar"></div></div>
+  <small id="tt-load-pct" class="loader-pct">10%</small>
+</div>
 <div id="canvas-wrap"></div>
 <div id="sakura-tint-layer"></div>
 <div id="labels-layer"></div>
@@ -1056,7 +1068,7 @@ const roofBeacons = new THREE.InstancedMesh(new THREE.SphereGeometry(1.15, 6, 6)
 
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+dracoLoader.setDecoderPath('./vendor/three/examples/jsm/libs/draco/gltf/');
 gltfLoader.setDRACOLoader(dracoLoader);
 
 // ============================================================================
@@ -1738,7 +1750,15 @@ gltfLoader.load('./tokyotower_1to1_draco.glb?v=13', (gltf) => {
   });
   scene.add(root);
   if (typeof setTOD === 'function') setTOD(currentTOD);
+  const ttBarDone = document.getElementById('tt-load-bar'); if (ttBarDone) ttBarDone.style.width = '100%';
+  const ttPctDone = document.getElementById('tt-load-pct'); if (ttPctDone) ttPctDone.textContent = '100%';
   document.getElementById('loader').classList.add('hidden');
+}, (xhr) => {
+  if (xhr && xhr.total > 0) {
+    const pct = Math.min(99, Math.max(10, Math.round((xhr.loaded / xhr.total) * 100)));
+    const b = document.getElementById('tt-load-bar'); if (b) b.style.width = pct + '%';
+    const p = document.getElementById('tt-load-pct'); if (p) p.textContent = pct + '%';
+  }
 });
 
 // ============================================================================
@@ -2335,8 +2355,8 @@ function applyTokyoLang(lang) {
   curLang = lang === 'en' ? 'en' : 'zh';
   const en = curLang === 'en';
   document.title = en
-    ? 'Tokyo Tower 332.9m · 1:1 Minato Skyline 3D'
-    : '东京塔 332.9m · 1:1 港区实景 3D 漫游';
+    ? 'Wander Plan | Tokyo Tower 332.9m · 1:1 Minato Skyline 3D'
+    : '漫游计划 | 东京塔 332.9m · 1:1 港区实景 3D 漫游';
 
   const setText = (sel, zh, enTxt) => {
     const el = typeof sel === 'string' ? document.querySelector(sel) : sel;

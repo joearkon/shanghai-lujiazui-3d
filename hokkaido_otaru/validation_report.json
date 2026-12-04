@@ -1,0 +1,70 @@
+{
+  "otaru_1to1_draco.glb": {
+    "bytes": 2062232,
+    "budget": 2400000,
+    "meshes": 19,
+    "valid_draco_glb": true
+  },
+  "otaru_branches.glb": {
+    "bytes": 130492,
+    "budget": 180000,
+    "meshes": 2,
+    "valid_draco_glb": true
+  },
+  "otaru_tengu.glb": {
+    "bytes": 704708,
+    "budget": 900000,
+    "meshes": 79,
+    "valid_draco_glb": true
+  },
+  "snow_pine_hero.glb": {
+    "bytes": 44092,
+    "budget": 45000,
+    "meshes": 2,
+    "valid_draco_glb": true
+  },
+  "/": "200 direct",
+  "/tokyo": "200 direct",
+  "/otaru?from=tokyo&lang=en&tod=night": "200 direct",
+  "/otaru_1to1_draco.glb": "200 direct",
+  "/otaru_tengu.glb": "200 direct",
+  "/otaru_slopes.json": "200 direct",
+  "/otaru_mogami.json": "200 direct",
+  "/otaru_mogami.js": "200 direct",
+  "/otaru_yard.js": "200 direct",
+  "/otaru_bus.js": "200 direct",
+  "/otaru_north.js": "200 direct",
+  "/otaru_blocks.js": "200 direct",
+  "/otaru_optics.js": "200 direct",
+  "/otaru_funami.js": "200 direct",
+  "/otaru_funami.json": "200 direct",
+  "/otaru_visitors.js": "200 direct",
+  "/tex/tengu_ground.png": "200 direct",
+  "/tex/tengu_finish.png": "200 direct",
+  "/otaru_branches.glb": "200 direct",
+  "/tex/tengu_twigs_31.png": "200 direct",
+  "/tex/tengu_twigs_87.png": "200 direct",
+  "/tex/tengu_lanes.png": "200 direct",
+  "/tex/tengu_carves.png": "200 direct",
+  "/snow_pine_hero.glb": "200 direct",
+  "/otaru_canal_path.json": "200 direct",
+  "/otaru_lamps.json": "200 direct",
+  "/otaru_trees.json": "200 direct",
+  "/otaru_colliders.json": "200 direct",
+  "asset_qa.json": {
+    "pass": true,
+    "accepted_warning_count": 25
+  },
+  "asset_qa_pine.json": {
+    "pass": true,
+    "accepted_warning_count": 4
+  },
+  "asset_qa_tengu.json": {
+    "pass": true,
+    "accepted_warning_count": 113
+  },
+  "asset_qa_branches.json": {
+    "pass": true,
+    "accepted_warning_count": 6
+  }
+}

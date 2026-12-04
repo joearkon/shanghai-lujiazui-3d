@@ -108,7 +108,7 @@
 
 - 作品名称：Shanghai Lujiazui 1:1 · 上海陆家嘴实景与 546M 观光厅
 - 在线体验：https://shanghai.kunkun1023.xyz/fast
-- 开源仓库：https://github.com/joearkon/shanghai-lujiazui-3d
+- 开源仓库：https://github.com/joearkon/wander-plan
 - 素材致谢：https://shanghai.kunkun1023.xyz/credits.html
 - 分类建议：城市场景 / 角色冒险 / 地理可视化
 

@@ -1,6 +1,6 @@
-# AGENTS.md — Skyline 3D Multi-City Platform Instructions
+# AGENTS.md — Wander Plan Multi-City Platform Instructions
 
-This repository hosts the **Skyline 3D** 1:1 WGS-84 multi-city WebGL experience (Shanghai Lujiazui `/`, Tokyo Tower Minato `/tokyo`, and future global cities).
+This repository hosts the **Wander Plan** 1:1 WGS-84 multi-city WebGL experience (Shanghai Lujiazui `/`, Tokyo Tower Minato `/tokyo`, Otaru /otaru, and future global cities).
 
 ## Mandatory Skill for Adding or Upgrading Cities
 Before creating or modifying any 3D city scene, Blender build script, portal route, or deployment bundle, **always load and follow**:

@@ -1,0 +1,72 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "SM_PineWood: ~86.31% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "SM_PineWood: duplicate verts=3 loose verts=0",
+    "SM_PineWood: 128 n-gons",
+    "SM_PineAlphaBoughs: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+  ],
+  "ground_z": 0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "SM_PineWood": {
+      "verts": 646,
+      "faces": 451,
+      "tris": 1036,
+      "ngons": 128,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 3,
+      "islands": 64,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 90.3,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 86.31,
+      "uv_coverage_pct": 43.0
+    },
+    "SM_PineAlphaBoughs": {
+      "verts": 960,
+      "faces": 320,
+      "tris": 640,
+      "ngons": 0,
+      "boundary_edges": 960,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 160,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 100.0,
+      "uv_coverage_pct": 100.0
+    }
+  }
+}

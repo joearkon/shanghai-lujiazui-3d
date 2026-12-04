@@ -1,6 +1,6 @@
 /**
  * Zero-Dependency Static HTTP + RFC-6455 WebSocket Multiplayer Server for Shanghai Tower 118F!
- * Serves web_viewer/ on http://0.0.0.0:8765 AND handles real-time multiplayer WebSocket at /ws.
+ * Serves web_viewer/ on http://${server.address().address}:8765 AND handles real-time multiplayer WebSocket at /ws.
  */
 const http = require('http');
 const fs = require('fs');
@@ -70,9 +70,19 @@ const server = http.createServer((req, res) => {
   let rel;
   if (urlPath === '/' || urlPath === '') rel = 'index.html';
   else if (urlPath === '/tokyo' || urlPath === '/tokyo/') rel = 'tokyotower.html';
+  else if (urlPath === '/otaru' || urlPath === '/otaru/') rel = 'otaru.html';
   else rel = urlPath.replace(/^\/+/, '');
-  const full = path.normalize(path.join(ROOT, rel));
-  if (!full.startsWith(ROOT)) { res.writeHead(403); res.end('Forbidden'); return; }
+  const localTrack=urlPath==='/otaru-personal.mp3';
+  let full = path.normalize(path.join(ROOT, rel));
+  if(localTrack){
+    if(!process.env.OTARU_PREVIEW || req.socket.remoteAddress!=='127.0.0.1' ||
+       !['localhost:'+PORT,'127.0.0.1:'+PORT].includes(req.headers.host) ||
+       (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site']!=='same-origin')){
+      res.writeHead(403);res.end();return;
+    }
+    full=path.join(require('os').homedir(),'Music','小比类巻かほる - City Hunter 〜愛よ消えないで〜.mp3');
+  }
+  if (!localTrack && !full.startsWith(ROOT)) { res.writeHead(403); res.end('Forbidden'); return; }
 
   fs.stat(full, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); res.end('Not Found'); return; }
@@ -88,7 +98,7 @@ const server = http.createServer((req, res) => {
         'Content-Range': `bytes ${start}-${end}/${st.size}`,
         'Accept-Ranges': 'bytes',
         'Content-Length': (end - start + 1),
-        'Access-Control-Allow-Origin': '*',
+        ...(localTrack?{'Cross-Origin-Resource-Policy':'same-origin','Cache-Control':'private, no-store'}:{'Access-Control-Allow-Origin':'*'}),
       });
       if (req.method === 'HEAD') { res.end(); return; }
       fs.createReadStream(full, { start, end }).pipe(res);
@@ -98,8 +108,8 @@ const server = http.createServer((req, res) => {
       'Content-Type': ctype,
       'Content-Length': st.size,
       'Accept-Ranges': 'bytes',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
-      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': (ext === '.html' || (process.env.OTARU_PREVIEW && ext === '.js' && !rel.startsWith('vendor/'))) ? 'no-cache' : 'public, max-age=3600',
+      ...(localTrack?{'Cross-Origin-Resource-Policy':'same-origin','Cache-Control':'private, no-store'}:{'Access-Control-Allow-Origin':'*'}),
     });
     if (req.method === 'HEAD') { res.end(); return; }
     fs.createReadStream(full).pipe(res);
@@ -247,6 +257,6 @@ server.on('upgrade', (req, socket) => {
   socket.on('error', cleanup);
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`SHANGHAI 118F HTTP+WebSocket Multiplayer Server listening on http://0.0.0.0:${PORT}`);
+server.listen(PORT, process.env.OTARU_PREVIEW ? '127.0.0.1' : '0.0.0.0', () => {
+  console.log(`SHANGHAI 118F HTTP+WebSocket Multiplayer Server listening on http://${server.address().address}:${PORT}`);
 });

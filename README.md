@@ -1,125 +1,159 @@
-# 🌏 Skyline 3D · 上海陆家嘴 × 东京塔港区 1:1 实景漫游
+# 漫游计划 · Wander Plan
 
-> **把上海陆家嘴与东京港区一起搬进浏览器** —— 基于 **Three.js (WebGL) + Blender 5.3 + Cloudflare Pages / Workers** 打造的 1:1 WGS-84 全球城市 3D 实景漫游体验。内置 **60FPS 3D 地球大圆航线跨城飞行模拟**、**546m 118F 多人联机观光厅**、**东京四月樱花季与博物馆级增上寺**，以及全量 **中文 / EN 双语切换**。
+**简体中文** · [English](README.en.md) ｜ [在线漫游](https://shanghai.kunkun1023.xyz/)
 
-## 🌐 在线体验 / Live Demo
+[![漫游计划 · 自转的地球与环绕的金色星光](docs/media/wander_globe.gif)](https://shanghai.kunkun1023.xyz/)
 
-| 城市 / City | 线上地址 / URL | 核心亮点 |
-| :--- | :--- | :--- |
-| 🏙️ **上海 · 陆家嘴** | https://shanghai.kunkun1023.xyz/ | 1:1 三件套天际线（2.67MB Draco）· 5 套灯光秀 · 546m 118F 多人联机观光厅 · 实时天气 |
-| 🗼 **东京 · 东京塔港区** | https://shanghai.kunkun1023.xyz/tokyo | 332.9m 东京塔（1.84MB Draco）· 博物馆级增上寺 · 四月樱花季 · 富士山云雾 · 5 档日系滤镜 |
-| 📜 **素材来源与致谢** | https://shanghai.kunkun1023.xyz/credits.html | OpenStreetMap · Blender 5.3 · Three.js · Open-Meteo · Cloudflare |
+在浏览器里，登上上海中心 118 层，穿过东京增上寺的樱花，或坐船看小樽运河的雪夜。选一座城市、调好光线和焦距，保存自己的明信片。
 
----
+项目用 Three.js、WebGL 和 Blender 5.3 按 WGS-84 坐标构建城市，目标比例为 1:1。地形和街道参考实测数据，部分建筑细节、人物动作和班次经过艺术化处理。
 
-## ✨ 核心特性
+<p align="center">
+  <img src="./docs/media/wander_plan_intro.gif" alt="漫游计划 · 开场悬停三城实时预览动图" width="100%" />
+</p>
 
-### 1. 🌍 3D 地球大圆航线飞行模拟 + 全球目的地门户 + 全量中/英双语
-- **开场「全球 3D 实景航线」大面板**：双城开场页右侧均配备毛玻璃目的地卡片栏，展示实时当地时钟、经纬度与航距，并采用可扩展的 `CITIES` 城市注册表架构（已预留香港、纽约等后续城市席位）。
-- **顶部「航线流光胶囊 + 悬停登机牌」**：实时显示 `SHA ── ✈ ── TYO` 两地时间，悬停弹出航空登机牌，支持一键直飞热门场景（`🌸 四月樱花季` / `🌅 落日富士山` / `🌴 夏日晴空` / `🔭 546m 118F` / `🌃 璀璨夜景` / `🌇 浦江日落`）。
-- **60FPS 3D 地球跨海模拟飞行**：点击任意目的地即拉升进入 3D 夜景地球轨道视角，沿真实球面大圆航线（Great-Circle）跨海巡航（带真实海岸线、全球夜光城市、金色→樱粉高空航迹、翼尖频闪客机及 `KM / ALT / GPS / 时区` 实时遥测），穿云降落并自动同步当前昼夜氛围与语言。
-- **全量 `中 / EN` 双语切换**：一键无缝切换双城全部开屏、HUD 面板、控制台、机位预设、实时气象与 3D 地标浮标，支持 `localStorage` 记忆与跨城 URL 参数透传。
+## 📸 实景画廊 / Visual Showcase
 
-### 2. 🗼 东京 · 东京塔 332.9m 港区实景（`/tokyo`）
-- **1:1 WGS-84 港区城市群（1.84 MB Draco）**：14,500+ 栋真实港区建筑 + 5,700 条 OSM 街道动态车流，精细还原红白东京塔（332.9m）、麻布台之丘（325m）、六本木之丘（238m）、虎之门之丘（266m）、彩虹大桥与远眺 **3,776m 富士山**。
-- **博物馆级增上寺精细重构**：江户深朱漆三解脱门与大殿、波浪瓦屋根着色器、二层回廊高栏与金色拟宝珠、花格连子窗、金框匾额、外露垂木斗拱、四角风铎，以及花岗岩石板参道与枯山水庭院着色器。
-- **🌸 四月樱花季 & 独立建模写实乔木**：
-  - 独立 Blender 建模写实染井吉野樱（`sakura_tree_hero.glb`，215 片法线球化花簇 + 写实樱花/树皮贴图）与常绿阔叶树（`green_tree_hero.glb`），平时全绿，樱花季呈现 50% 常绿 + 50% 满开樱海的层次感；
-  - 支持树下落樱花瓣环、树冠下定向飘落与独立开关，开启樱花季自动联动东京塔切换为 **`🌸 樱粉限定`** 灯光。
-- **24H 氛围 + 5 档无损日系电影滤镜 + 实时光影台**：
-  - 5 档氛围：`🌴 夏日晴空 / ☀️ 冬日晴空 / 🌇 晚霞黄昏 / 🌆 东京暮色 / 🌃 港区夜景`；
-  - 5 档无损滤镜：`原色 / 夏日 / 樱粉 / 胶片 / 冷蓝`（切夏日自动配夏日清透滤镜）；
-  - 3 套官方塔灯：`🧡 经典暖橘 / 💎 钻石面纱 / 🌸 樱粉限定`；
-  - 右侧实时光影控制台：太阳轮廓亮度/大小/高度/方位、穿云光束、Bloom 泛光/阈值、绕塔云层、相机 ISO 曝光、富士山腰云雾与独立山顶笠云开关；内置防穿帮缩放与平移边界保护。
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/media/shanghai_skyline.jpg" alt="上海 · 陆家嘴 1:1 三件套天际线" width="100%" /><br />
+      <sub><b>🏙️ 上海 · 陆家嘴</b> — 1:1 三件套天际线 × 546m 118F 多人联机观光厅</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/media/tokyo_sakura_tower.jpg" alt="东京 · 东京塔 332.9M 晚霞黄昏" width="100%" /><br />
+      <sub><b>🗼 东京 · 东京塔港区</b> — 332.9m 东京塔 × 增上寺 × 落日与四月樱花季</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/media/otaru_snow_canal.jpg" alt="北海道 · 小樽蓝调雪灯运河" width="100%" /><br />
+      <sub><b>🕯️ 北海道 · 小樽雪灯运河</b> — 浅草桥蓝调雪夜 × 石造仓库 × 北海道冰蓝控制台</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/media/otaru_ropeway.jpg" alt="北海道 · 天狗山 OTARU 红白缆车" width="100%" /><br />
+      <sub><b>🚠 北海道 · 天狗山红白缆车</b> — 晴雪俯瞰小樽湾与白桦雪林 × 实景乘车视角</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/media/otaru_funamizaka.jpg" alt="北海道 · 船见坂长焦雪街望港" width="100%" /><br />
+      <sub><b>🚕 北海道 · 船见坂长焦雪街</b> — 85–109mm 长焦压缩坡道望港 × 《情书》胶片色调</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/media/earth_flight.jpg" alt="漫游计划 · 3D 地球大圆航线跨城飞行模拟" width="100%" /><br />
+      <sub><b>✈️ 3D 地球大圆航线飞行</b> — 实时球面航迹 × 跨海巡航遥测 × 昼夜氛围自动同步</sub>
+    </td>
+  </tr>
+</table>
 
-### 3. 🏙️ 上海 · 陆家嘴 1:1 实景 & 546M 118F 观光厅（`/`）
-- **1:1 WGS-84 陆家嘴城市群（2.67 MB Draco）**：7,300+ 栋真实地理坐标建筑，精模还原 **上海中心大厦（632m）**、**上海环球金融中心（492m）**、**金茂大厦（420.5m）**、东方明珠、外滩/北外滩、黄浦江游船与真实路网动态车流。
-- **5 套三件套实时灯光秀 + 实时气象与午夜熄灯**：
-  - 支持 `💎冰蓝 / ✨大秀 / 🔥点亮 / 🌈炫彩 / 👑鎏金` 五套灯光秀与分层云海控制；
-  - 默认同步**真实北京时间**与 **Open-Meteo 上海实时天气**（晴、阴、雨、雷暴、雪），并在 **00:00～05:30 自动午夜熄灯**，仅留约 7% 星星点点的加班/酒店窗灯与稀疏车流。
-- **546M 118F 云端观光厅（多人实时联机）**：
-  - 第一/第三人称自由漫游（`WASD` 移动 / `R` 奔跑 / `V` 切视角），内置 19 位亚洲游客 NPC、云端咖啡吧、许愿树、空中邮局、高倍光学望远镜与直升机轨道航拍；
-  - 基于 **Cloudflare Workers + Durable Objects** 实现 15Hz 跨端多人同屏走动、动作同步、头顶气泡与世界聊天。
-- **私密导演总控台（`/console`）**：服务端口令鉴权，支持全服实时同步控制天气、24H 时间轴、午夜熄灯模式、云层浓度与全服广播。
+## 在线体验
 
----
+| 城市 | 推荐机位 |
+| --- | --- |
+| [上海](https://shanghai.kunkun1023.xyz/) | 陆家嘴三件套、546 米多人观光厅 |
+| [东京](https://shanghai.kunkun1023.xyz/tokyo) | 东京塔、增上寺、四月樱花、远眺富士山 |
+| [北海道小樽](https://shanghai.kunkun1023.xyz/otaru) | 浅草桥、船见坂、天狗山缆车、JR 小樽站 |
 
-## 🗺️ 全球城市演进路线 / Roadmap
+## 漫游与拍摄
 
-- [x] **上海 · 陆家嘴 1:1 3D + 546M 118F 多人联机观光厅**
-- [x] **东京 · 东京塔 332.9M 港区实景 + 增上寺 + 四月樱花季 + 富士山**
-- [x] **3D 地球大圆航线模拟飞行 + 全球目的地门户 + 全量中/英双语**
-- [ ] **🇭🇰 香港 · 维多利亚港**：中环天际线 × 太平山顶夜景 × 幻彩咏香江灯光秀
-- [ ] **🗽 纽约 · 曼哈顿**：帝国大厦 × 世贸一号 × 哈德逊河落日天际线
-- [ ] **📸 一键明信片打卡模式**：纯净快门 + 城市经纬度/海拔水印一键保存分享
-- [ ] **📱 移动端极致轻量化资源分级**：自动匹配 1K WebP 贴图与按需音频，提升手机端首屏秒开体验
+### 选城、飞行和音乐
 
----
+- 将鼠标移到开场页的城市卡片上，可全屏预览实景和当地时间。按国家或地区筛选，点击卡片出发。顶部登机牌也能直达热门机位。选项由 `CITIES` 注册表生成。
+- 换城时，飞机沿夜景地球上的大圆航线飞行。途中显示航程、高度、坐标和时区，抵达后保留时段和语言。可随时切换中文或英文。
+- 配乐默认为 Jellyrose 与 Ethereasonic 的《CATHY（萨克斯纯享版）》。点击 **＋选曲** 可在当前页面添加一首本机歌曲，文件不会上传。**顺序**播完两首即停，也可切换列表循环、单曲循环或单次播放。音量会保留。可在 **© 版权** 中选择 **在此浏览器保存第二首**，刷新或换城后继续使用，也可随时移除。
 
-## 🛠️ 技术栈与项目结构
+### 北海道小樽
+
+- 从浅草桥看石造仓库和煤气灯倒影，沿步道走到中央桥，或切换跟船与乘船视角。雪灯之路和蓝灯饰可分别开关。色内与堺町有出拔小路等街景。
+- 在船见坂用长焦望港，乘天狗山红白缆车俯瞰雪道，或在 JR 月台看列车开门和旅客上下车。
+- 晴雪、粉霞、蓝调、雪夜四个时段，可搭配原色、情书蓝、暖灯、粉雪、极夜五种胶片色彩。可调焦距、对焦、虚化、风雪、积雪、颗粒、灯温、水面倒影、寒雾、Bloom 和 ISO。
+
+### 东京港区
+
+- 约 14,500 栋建筑和 5,700 条 OSM 街道围绕 332.9 米高的东京塔。可远眺麻布台之丘、六本木之丘、虎之门之丘、彩虹大桥及富士山。
+- 增上寺保留三解脱门、大殿、瓦顶、斗拱、风铎和石板参道。开启四月樱花季可看到飘落的染井吉野樱花瓣与樱粉塔灯。
+- 提供五种时段、五种滤镜和三套塔灯，可调阳光、泛光、绕塔云层及富士山云雾。
+
+### 上海陆家嘴
+
+- 约 7,300 栋建筑，包括上海中心、环球金融中心、金茂大厦和东方明珠。外滩沿线有动态车流和黄浦江游船。
+- 五套灯光秀，支持真实北京时间、Open-Meteo 天气和分层云海。默认在午夜至清晨 5 点半调暗灯光。
+- 118 层观光厅有 19 位游客、咖啡吧、许愿树、邮局和望远镜，也可切换直升机视角。用 `WASD` 移动、`R` 奔跑、`V` 切换第一或第三人称。Cloudflare Workers 与 Durable Objects 每秒同步 15 次，支持聊天。
+- 口令保护的 `/console` 可同步天气、时间、云量、午夜灯光和广播。
+
+## 后续计划
+
+- [ ] 函馆山、八幡坂与金森红砖仓库
+- [ ] 香港维多利亚港和太平山顶
+- [ ] 纽约曼哈顿与哈德逊河
+- [ ] 移动端按需加载模型和低分辨率贴图
+
+## 本地预览
+
+```bash
+git clone https://github.com/joearkon/wander-plan.git
+cd wander-plan
+node server.js
+```
+
+用支持 WebGL 2 的浏览器打开 [Shanghai](http://localhost:8765/) · [Tokyo](http://localhost:8765/tokyo) · [Otaru](http://localhost:8765/otaru)
+
+服务端只用 Node.js 内置模块。共享本地服务前请设置环境变量 `DIRECTOR_KEY`。上海观光厅的部分角色 GLB 单独存放在 `web_viewer/avatars/`，未随 Git 仓库分发。
+
+## 项目结构
 
 ```text
+├── docs/brand/                     # Remotion 地球动画
 ├── web_viewer/                     # 前端静态站点（部署于 Cloudflare Pages）
 │   ├── index.html                  # 上海陆家嘴主入口（2.67MB Draco + 118F 联机）
 │   ├── fast.html                   # 上海 Draco 兼容别名入口
 │   ├── tokyo.html                  # 东京塔港区直出入口（/tokyo）
 │   ├── tokyotower.html             # 东京塔港区备用入口（/tokyotower）
-│   ├── skyline_portal.js           # 共享引擎：全球目的地门户 + 3D地球飞行模拟 + 中/英双语
+│   ├── otaru.html                  # 北海道小樽雪国直出入口（/otaru）
+│   ├── otaru.css / otaru*.js       # 小樽北海道雪夜控制台样式与 3D 场景模块
+│   ├── skyline_portal.js           # 漫游计划共享引擎 · 选城坞 + 3D地球飞行 + 顶部多城切换 + 双语 + 音乐播放器
 │   ├── _redirects                  # Cloudflare Pages 路由规则
 │   ├── console.html                # 上海导演私密总控台
 │   ├── credits.html                # 素材来源与技术致谢
 │   ├── lujiazui_1to1_draco.glb     # 陆家嘴 1:1 Draco 14-bit 主模型（2.67 MB）
 │   ├── tokyotower_1to1_draco.glb   # 东京塔港区 1:1 Draco 主模型（1.84 MB）
-│   ├── sakura_tree_hero.glb        # 独立建模高精度写实染井吉野樱（35 KB）
-│   ├── green_tree_hero.glb         # 独立建模高精度写实常绿阔叶树（35 KB）
-│   ├── road_paths.json             # 上海真实 OSM 路网轨迹
-│   ├── tokyo_*.json                # 东京港区路网、树木与楼顶广告牌坐标数据
-│   ├── avatars/                    # 上海 118F 玩家与 NPC 骨骼模型
-│   ├── tex/                        # 双城建筑 PBR 贴图、写实樱花/树皮/阔叶贴图
-│   └── audio/                      # 环境音效与氛围配乐
+│   ├── otaru_1to1_draco.glb        # 北海道小樽 1:1 Draco 主模型
+│   ├── sakura_tree_hero.glb        # 写实染井吉野樱（35 KB）
+│   ├── green_tree_hero.glb         # 写实常绿阔叶树（35 KB）
+│   ├── snow_pine_hero.glb          # 北海道覆雪针叶松模型
+│   ├── tex/                        # 三城建筑 PBR 贴图、16:9 选城实景预览图（preview_*.jpg）
+│   └── audio/                      # 萨克斯配乐（bgm_cathy_sax.mp3）与环境音效
 ├── tokyo_tower/                    # 东京塔与写实樱花树 Blender 5.3 构建脚本
-│   ├── build_tokyo_tower.py        # 东京塔 + 增上寺 + 14,500 栋港区建筑生成脚本
-│   └── build_sakura_tree.py        # 高精度写实樱花树 & 常绿树建模脚本
+├── hokkaido_otaru/                 # 北海道小樽 DEM/OSM 抓取与 Blender 5.3 构建脚本
+├── .agents/skills/skyline-city-builder/ # 漫游计划新城市标准化构建 Agent Skill 与蓝图库
 ├── cf_worker/                      # Cloudflare Worker + Durable Object 联机服务端
-│   ├── src/index.js
-│   └── wrangler.toml
-├── server.js                       # 本地双城开发服务器（支持 / 与 /tokyo）+ WebSocket 联机
+├── server.js                       # 本地三城开发服务器（/、/tokyo、/otaru）+ WebSocket 联机
 └── *.py                            # 上海 Blender 5.3 程序化建模、OSM 抓取与 Draco 导出脚本
 ```
 
----
+## 生成地球动画
 
-## 🚀 本地运行与部署
-
-### 本地预览
+安装宋体或 Noto Serif CJK SC，在项目根目录运行以下命令。GIF 输出到 `docs/brand/wander_globe.gif`。
 
 ```bash
-# 可选：设置本地导演总控台口令
-set DIRECTOR_KEY=your-secret-key
-
-# 启动本地 HTTP + WebSocket 服务
-node server.js
-
-# 浏览器访问：
-# 上海陆家嘴：http://localhost:8765/
-# 东京塔港区：http://localhost:8765/tokyo
+cd docs/brand
+npm ci
+npm run render
 ```
 
-### 部署到 Cloudflare
+## Cloudflare
+
+从项目根目录部署。Pages 项目仍使用原名称。请先准备角色模型，移除发布目录中超过 25 MiB 的未压缩原模和私人文件。仅在多人服务变化时更新 Worker。
 
 ```bash
-# 1. 部署联机 Worker（如需更新多人服务端）
+npx wrangler pages deploy web_viewer --project-name=shanghai-lujiazui-3d --branch=main
+
 cd cf_worker
 npx wrangler secret put DIRECTOR_KEY
 npx wrangler deploy
-
-# 2. 部署双城前端至 Cloudflare Pages（注意排除本地超过 25MB 的未压缩原模）
-cd ..
-npx wrangler pages deploy web_viewer --project-name=shanghai-lujiazui-3d --branch=main
 ```
 
----
+## 来源与许可
 
-## 📄 致谢与许可
-
-详细素材来源（OpenStreetMap、Microsoft Rocketbox、Open-Meteo、Three.js 等）请参阅 [`web_viewer/credits.html`](./web_viewer/credits.html)。
+地图、地形、模型和配乐来源见 [素材与技术致谢](web_viewer/credits.html)。地球动画海岸线来自 [Natural Earth](https://www.naturalearthdata.com/) 的 [World Atlas](https://github.com/topojson/world-atlas) 数据。音乐权利归原权利人所有，重新发布前请确认相应许可。

@@ -2,12 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<link rel="icon" href="data:," />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>上海 · 陆家嘴 1:1 电影级实景 &amp; 546M 云端观光厅</title>
+<link rel="icon" href="/wander-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/wander.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/wander-180.png">
+<title>漫游计划 | 上海 · 陆家嘴 1:1 电影级实景 &amp; 546M 云端观光厅</title>
 <link rel="preconnect" href="https://fonts.loli.net" crossorigin />
 <link href="https://fonts.loli.net/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
-<script src="./skyline_portal.js?v=4"></script>
+<script src="./skyline_portal.js?v=83"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; background: #05070c; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #e8edf5; user-select: none; }
@@ -70,8 +72,8 @@
   }
   #intro-overlay.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
   .intro-content {
-    position: absolute; left: clamp(28px, 6.2vw, 96px); bottom: clamp(54px, 11vh, 118px);
-    max-width: 620px;
+    position: absolute; left: clamp(28px, 6.2vw, 96px); bottom: clamp(192px, 24vh, 248px);
+    max-width: 620px; z-index: 3;
   }
   .intro-en {
     font-size: 12px; font-weight: 400; letter-spacing: 6.5px; text-transform: uppercase;
@@ -336,18 +338,23 @@
   .lm-pin small { color: #8ec5ff; margin-left: 4px; font-size: 10px; }
 
   #loader {
-    position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at center, #0e1628 0%, #04060b 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    transition: opacity 0.45s ease;
+    position: fixed; inset: 0; z-index: 100; background: radial-gradient(circle at 50% 44%, #101a2e 0%, #050810 72%, #020408 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
   }
-  #loader.hide { opacity: 0; pointer-events: none; }
+  #loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .spinner {
-    width: 44px; height: 44px; border-radius: 50%;
-    border: 3px solid rgba(90, 160, 255, 0.2); border-top-color: #f5b942;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 2.5px solid rgba(245, 185, 66, 0.18); border-top-color: #f5b942;
+    box-shadow: 0 0 18px rgba(245, 185, 66, 0.22);
     animation: spin 0.9s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
-  #load-msg { font-size: 13px; color: #adc4e2; }
+  .loader-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.34em; color: #f4d28b; opacity: 0.85; text-transform: uppercase; margin-top: 2px; }
+  #load-msg { font-size: 13px; font-weight: 500; letter-spacing: 0.06em; color: #cbd5e1; }
+  .loader-bar-wrap { width: 188px; height: 2px; border-radius: 999px; background: rgba(148, 163, 184, 0.20); overflow: hidden; }
+  .loader-bar-fill { width: 10%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d97706, #fde68a); box-shadow: 0 0 10px rgba(245, 185, 66, 0.65); transition: width 0.24s ease; }
+  .loader-pct { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: #94a3b8; font-variant-numeric: tabular-nums; min-height: 16px; }
   .hidden { display: none !important; }
 
   /* Clean Cinema Mode (Hide ALL UI via H key or button!) */
@@ -603,7 +610,10 @@
 <body class="intro-mode">
 <div id="loader">
   <div class="spinner"></div>
+  <div class="loader-eyebrow">WANDER PLAN · 漫游计划</div>
   <div id="load-msg">正在加载 1:1 陆家嘴高清无损 2K 材质与三维实景...</div>
+  <div class="loader-bar-wrap"><div class="loader-bar-fill" id="load-bar"></div></div>
+  <small id="load-pct" class="loader-pct">10%</small>
 </div>
 
 <!-- Editorial Cinema Intro Title Screen (slow aerial establishing glide behind pure serif typography) -->
@@ -618,10 +628,10 @@
       <button class="intro-btn-secondary" id="btn-start-118f">🔭 直达 546M 观光厅</button>
     </div>
   </div>
-  <div class="intro-footer">建议使用 Chrome 浏览器体验 · 3D 实景航拍 · 直升机巡航 · 118F 546M 云端观光厅 · <a href="./credits.html" style="color:#fde68a;text-decoration:none;">素材来源</a> · <a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none;">GitHub</a></div>
+  <div class="intro-footer">建议使用 Chrome 浏览器体验 · 3D 实景航拍 · 直升机巡航 · 118F 546M 云端观光厅 · <a href="./credits.html" style="color:#fde68a;text-decoration:none;">素材来源</a> · <a href="https://github.com/joearkon/wander-plan" target="_blank" rel="noopener" style="color:#93c5fd;text-decoration:none;">GitHub</a></div>
 </div>
 <div id="corner-links">
-  <a href="https://github.com/joearkon/shanghai-lujiazui-3d" target="_blank" rel="noopener" title="查看 GitHub 开源仓库">
+  <a href="https://github.com/joearkon/wander-plan" target="_blank" rel="noopener" title="查看 GitHub 开源仓库">
     <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
     <span>GitHub</span>
   </a>
@@ -883,8 +893,8 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
   }
 }
 </script>
@@ -2380,7 +2390,7 @@ const NIGHT_ONLY_NAMES = new Set([
 const wireframeMeshes = [];
 const gltfLoader = new GLTFLoader();
 const dracoLoader = new DRACOLoader();
-dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+dracoLoader.setDecoderPath('./vendor/three/examples/jsm/libs/draco/gltf/');
 gltfLoader.setDRACOLoader(dracoLoader);
 gltfLoader.load(
   './lujiazui_1to1_draco.glb?v=15',
@@ -2449,11 +2459,15 @@ gltfLoader.load(
     });
     scene3D.add(root);
     applyPreset('drone', true);
+    const barDone = document.getElementById('load-bar'); if (barDone) barDone.style.width = '100%';
+    const pctDone = document.getElementById('load-pct'); if (pctDone) pctDone.textContent = '100%';
     document.getElementById('loader').classList.add('hide');
   },
   (xhr) => {
     if (xhr.total > 0) {
-      document.getElementById('load-msg').textContent = `正在加载 1:1 陆家嘴高清实景... ${Math.round((xhr.loaded / xhr.total) * 100)}%`;
+      const pct = Math.min(99, Math.max(10, Math.round((xhr.loaded / xhr.total) * 100)));
+      const bar = document.getElementById('load-bar'); if (bar) bar.style.width = pct + '%';
+      const el = document.getElementById('load-pct'); if (el) el.textContent = pct + '%';
     }
   },
   (err) => {
@@ -6589,7 +6603,7 @@ setInterval(() => {
 
 // Initialize atmosphere + sync live Shanghai time & real-time weather on startup!
 applyAtmosphere();
-fetchShanghaiWeather(true);
+fetchShanghaiWeather(!new URLSearchParams(location.search).has('from'));
 
 // ============================================================================
 // 118F STYLISH VROID + ROCKETBOX AVATARS, 8 YOUNG NPC GROUPS, OVERHEAD PLAYER IDs
@@ -7874,8 +7888,8 @@ function applyShanghaiLang(lang) {
   shLang = lang === 'en' ? 'en' : 'zh';
   const en = shLang === 'en';
   document.title = en
-    ? 'Shanghai Lujiazui · 1:1 3D Skyline & 546m 118F Deck'
-    : '上海 · 陆家嘴 1:1 电影级实景 & 546M 云端观光厅';
+    ? 'Wander Plan | Shanghai Lujiazui · 1:1 3D Skyline & 546m 118F Deck'
+    : '漫游计划 | 上海 · 陆家嘴 1:1 电影级实景 & 546M 云端观光厅';
 
   const setText = (sel, zh, enTxt) => {
     const el = typeof sel === 'string' ? document.querySelector(sel) : sel;

@@ -11,6 +11,10 @@
   const CITIES = [
     {
       id: 'shanghai',
+      country: 'CN',
+      flag: '🇨🇳',
+      countryZh: '中国',
+      countryEn: 'China',
       iata: 'PVG',
       code: 'SHA',
       route: '/',
@@ -20,11 +24,41 @@
       tzLabel: 'UTC+8',
       available: true,
       accent: '#f5b942',
-      zh: { name: '上海 · 陆家嘴', sub: '632m 上海中心 × 546m 118F 观光厅', tag: '已开放' },
-      en: { name: 'Shanghai · Lujiazui', sub: '632m Shanghai Tower × 546m 118F Deck', tag: 'LIVE' },
+      ctaGrad: 'linear-gradient(135deg, #d97706, #f5b942)',
+      ctaText: '#0b1120',
+      preview: './tex/preview_shanghai.jpg?v=2',
+      eyebrow: 'S H A N G H A I  ·  L U J I A Z U I',
+      zh: { name: '上海 · 陆家嘴', short: '上海', sub: '登临 546 米上海之巅 · 俯瞰黄浦江畔三件套天际线', tag: '已开放' },
+      en: { name: 'Shanghai · Lujiazui', short: 'Shanghai', sub: 'Ascend 546m to the Cloud Deck · 1:1 Pudong Skyline', tag: 'LIVE' },
+    },
+    {
+      id: 'otaru',
+      country: 'JP',
+      flag: '🇯🇵',
+      countryZh: '日本',
+      countryEn: 'Japan',
+      iata: 'CTS',
+      code: 'OTR',
+      route: '/otaru',
+      lat: 43.1977,
+      lon: 141.0018,
+      tzOffset: 9,
+      tzLabel: 'UTC+9',
+      available: true,
+      accent: '#7dd3fc',
+      ctaGrad: 'linear-gradient(135deg, #0284c7, #38bdf8)',
+      ctaText: '#f0f9ff',
+      preview: './tex/preview_otaru.jpg?v=2',
+      eyebrow: 'O T A R U  ·  H O K K A I D O ,  J A P A N',
+      zh: { name: '北海道 · 小樽雪国', hero: '北海道 · 小樽', short: '小樽', sub: '雪灯运河石造仓库 × 船见坂长焦雪街 × 天狗山红白缆车', tag: '已开放' },
+      en: { name: 'Hokkaido · Otaru', hero: 'Hokkaido · Otaru', short: 'Otaru', sub: 'Winter Snow Canal × Funamizaka Street × Mt. Tengu Ropeway', tag: 'LIVE' },
     },
     {
       id: 'tokyo',
+      country: 'JP',
+      flag: '🇯🇵',
+      countryZh: '日本',
+      countryEn: 'Japan',
       iata: 'HND',
       code: 'TYO',
       route: '/tokyo',
@@ -34,11 +68,19 @@
       tzLabel: 'UTC+9',
       available: true,
       accent: '#fb7185',
-      zh: { name: '东京 · 东京塔港区', sub: '333m 东京塔 × 增上寺樱海 × 富士山', tag: '已开放' },
-      en: { name: 'Tokyo · Minato Tower', sub: '333m Tokyo Tower × Zojo-ji Sakura × Mt. Fuji', tag: 'LIVE' },
+      ctaGrad: 'linear-gradient(135deg, #f97316, #ec4899)',
+      ctaText: '#ffffff',
+      preview: './tex/preview_tokyo.jpg?v=2',
+      eyebrow: 'T O K Y O  ·  T O K Y O  T O W E R  3 3 3 M',
+      zh: { name: '东京 · 东京塔港区', hero: '东京 · 东京塔', short: '东京', sub: '333m 红白东京塔 × 增上寺四月樱海 × 远眺富士山', tag: '已开放' },
+      en: { name: 'Tokyo · Minato Tower', hero: 'Tokyo · Tower', short: 'Tokyo', sub: '333m Tokyo Tower × Zojo-ji Sakura × Mt. Fuji', tag: 'LIVE' },
     },
     {
       id: 'hongkong',
+      country: 'CN',
+      flag: '🇭🇰',
+      countryZh: '中国',
+      countryEn: 'China',
       iata: 'HKG',
       code: 'HKG',
       route: null,
@@ -48,11 +90,15 @@
       tzLabel: 'UTC+8',
       available: false,
       accent: '#38bdf8',
-      zh: { name: '香港 · 维多利亚港', sub: '中环天际线 × 太平山顶夜景', tag: '筹备中' },
-      en: { name: 'Hong Kong · Victoria', sub: 'Central Skyline × The Peak Night', tag: 'SOON' },
+      zh: { name: '香港 · 维多利亚港', short: '香港', sub: '中环天际线 × 太平山顶夜景', tag: '筹备中' },
+      en: { name: 'Hong Kong · Victoria', short: 'Hong Kong', sub: 'Central Skyline × The Peak Night', tag: 'SOON' },
     },
     {
       id: 'newyork',
+      country: 'US',
+      flag: '🇺🇸',
+      countryZh: '美国',
+      countryEn: 'USA',
       iata: 'JFK',
       code: 'NYC',
       route: null,
@@ -62,8 +108,8 @@
       tzLabel: 'UTC-5',
       available: false,
       accent: '#a78bfa',
-      zh: { name: '纽约 · 曼哈顿', sub: '帝国大厦 × 哈德逊河落日', tag: '筹备中' },
-      en: { name: 'New York · Manhattan', sub: 'Empire State × Hudson Sunset', tag: 'SOON' },
+      zh: { name: '纽约 · 曼哈顿', short: '纽约', sub: '帝国大厦 × 哈德逊河落日', tag: '筹备中' },
+      en: { name: 'New York · Manhattan', short: 'New York', sub: 'Empire State × Hudson Sunset', tag: 'SOON' },
     },
   ];
 
@@ -172,12 +218,14 @@
 
   const SVG_SH_ICON = `<svg class="sp-city-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h12"/><path d="M6.5 17V9.5L8 7v10"/><path d="M10 17V3.2c1.2 1.8 1.5 5 1.5 13.8"/><path d="M13.5 17V6h2.2v11"/><path d="M13.8 8.2h1.6"/></svg>`;
   const SVG_TYO_ICON = `<svg class="sp-city-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.2v2.4"/><path d="M8.6 4.6h2.8"/><path d="M9.1 4.6L6.2 17"/><path d="M10.9 4.6L13.8 17"/><path d="M7.6 10.6h4.8"/><path d="M6.8 13.8h6.4"/><path d="M4.5 17h11"/></svg>`;
+  const SVG_OTARU_ICON = `<svg class="sp-city-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"><path d="M10 2.6v14.8"/><path d="M3.6 6.3l12.8 7.4"/><path d="M16.4 6.3L3.6 13.7"/><path d="M8 4.4l2 1.6 2-1.6"/><path d="M8 15.6l2-1.6 2 1.6"/></svg>`;
   const SVG_GLOBE_ICON = `<svg class="sp-city-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="10" cy="10" r="7.5"/><ellipse cx="10" cy="10" rx="3.4" ry="7.5"/><path d="M2.8 10h14.4"/></svg>`;
   const SVG_PLANE = `<svg class="sp-plane-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>`;
 
   function cityIcon(id) {
     if (id === 'shanghai') return SVG_SH_ICON;
     if (id === 'tokyo') return SVG_TYO_ICON;
+    if (id === 'otaru') return SVG_OTARU_ICON;
     return SVG_GLOBE_ICON;
   }
 
@@ -332,6 +380,77 @@
       }
       .sp-qbtn:hover { background: rgba(253, 224, 150, 0.16); border-color: rgba(253, 224, 150, 0.55); color: #fff; transform: translateY(-1px); }
 
+      /* Multi-City Capsule Count Badge & Segmented Pill Switcher (Replaces ugly square tabs!) */
+      .sp-cap-count {
+        font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em;
+        padding: 2px 6px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.10); color: #fde68a;
+        border: 1px solid rgba(253, 224, 150, 0.28);
+        margin-left: 2px;
+      }
+      .sp-pass-dests {
+        display: flex; align-items: center; gap: 4px;
+        padding: 3px; margin-bottom: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        overflow-x: auto; scrollbar-width: none;
+      }
+      .sp-pass-dests::-webkit-scrollbar { display: none; }
+      .sp-wp-regions {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 2.5px; border-radius: 999px;
+        background: rgba(10, 16, 30, 0.65); backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .sp-reg-pill {
+        border: none; background: transparent; color: #94a3b8;
+        font-size: 10.5px; font-weight: 700; padding: 3px 9px;
+        border-radius: 999px; cursor: pointer; transition: all 0.18s; white-space: nowrap;
+      }
+      .sp-reg-pill:hover { color: #f8fafc; }
+      .sp-reg-pill.active {
+        background: rgba(253, 224, 150, 0.22); color: #fde68a;
+        box-shadow: inset 0 0 0 1px rgba(253, 224, 150, 0.48);
+      }
+      .sp-dest-pill {
+        flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        padding: 5px 8px; border-radius: 999px; border: 1px solid transparent;
+        background: transparent; color: #94a3b8;
+        font-size: 11px; font-weight: 700; cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        white-space: nowrap;
+      }
+      .sp-dest-pill .sp-city-ico { width: 13px; height: 13px; opacity: 0.85; }
+      .sp-dest-pill small { font-size: 9.5px; opacity: 0.72; font-weight: 600; letter-spacing: 0.04em; }
+      .sp-dest-pill:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.07); }
+      .sp-dest-pill.active {
+        color: #ffffff;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+        border-color: var(--dest-accent, rgba(253, 224, 150, 0.75));
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+      .sp-dest-pill.active .sp-city-ico { color: var(--dest-accent, #fde68a); opacity: 1; }
+
+      /* 16:9 Destination Visual Preview Banner inside Boarding Pass */
+      .sp-pass-banner {
+        position: relative; width: 100%; height: 108px; border-radius: 12px;
+        overflow: hidden; margin-bottom: 9px; cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #0b1222;
+      }
+      .sp-pass-banner img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      }
+      .sp-pass-banner:hover img { transform: scale(1.06); }
+      .sp-pass-banner-scrim {
+        position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(6, 10, 20, 0.14) 0%, rgba(6, 10, 20, 0.45) 55%, rgba(6, 10, 20, 0.90) 100%);
+        display: flex; flex-direction: column; justify-content: space-between;
+        padding: 8px 10px;
+      }
+
       /* Bilingual ZH / EN Segmented Pill */
       .sp-lang {
         display: inline-flex; align-items: center; padding: 3px; border-radius: 999px;
@@ -350,100 +469,191 @@
 
       /* Intro Screen Top-Right Language Switch */
       .sp-intro-langbar {
-        position: absolute; top: 20px; right: 26px; z-index: 66;
+        position: absolute; top: 20px; right: 26px; z-index: 68;
         display: flex; align-items: center; gap: 10px;
       }
 
-      /* Prominent Right-Side Intro World Destinations Panel (Extensible for Future Cities!) */
+      /* Fullscreen Hover-to-Preview Crossfade Backdrop inside Intro */
+      .sp-intro-bg {
+        position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+        opacity: 0; transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sp-intro-bg.active { opacity: 1; }
+      .sp-intro-bg-img {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; opacity: 0; transform: scale(1.05);
+        transition: opacity 0.45s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .sp-intro-bg-img.show { opacity: 1; transform: scale(1.0); }
+      .sp-intro-bg-vignette {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(ellipse at 20% 55%, rgba(5, 9, 18, 0.68) 0%, rgba(5, 9, 18, 0.24) 48%, rgba(5, 9, 18, 0.32) 100%),
+          linear-gradient(180deg, rgba(5, 9, 18, 0.25) 0%, rgba(5, 9, 18, 0.06) 45%, rgba(5, 9, 18, 0.86) 100%);
+      }
+
+      /* Editorial Top-Left Platform Masthead ("漫游计划 · WANDER PLAN") */
+      .sp-intro-brand {
+        position: absolute;
+        top: clamp(22px, 3.2vh, 36px);
+        left: clamp(28px, 6.2vw, 96px);
+        z-index: 5;
+        display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+        pointer-events: none;
+        user-select: none;
+      }
+      @media (min-width: 760px) {
+        .sp-intro-brand { padding-left: clamp(62px, 5.8vw, 83px); }
+        .sp-intro-brand::before {
+          content: ""; position: absolute; inset: 0 auto auto 0;
+          width: clamp(50px, 4.8vw, 68px); aspect-ratio: 1;
+          background: url("/wander.svg") center / contain no-repeat;
+        }
+      }
+      .sp-intro-brand-cn {
+        font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+        font-size: clamp(28px, 3.0vw, 42px);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: 0.24em;
+        background: linear-gradient(180deg, #ffffff 0%, #fff6df 60%, #f4d28b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.62));
+      }
+      .sp-intro-brand-en {
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.36em;
+        color: rgba(244, 210, 139, 0.92);
+        text-transform: uppercase;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.78);
+      }
+      .sp-intro-brand-line {
+        width: 64px; height: 1.5px; margin-top: 3px;
+        background: linear-gradient(90deg, rgba(246, 206, 108, 0.92), rgba(255, 255, 255, 0));
+      }
+
+      /* Hide redundant per-city intro CTA buttons (users click the bottom Cinema City Poster cards directly!) */
+      #intro-overlay .intro-actions,
+      #intro-overlay .intro-line,
+      #intro .intro-btns,
+      #intro #btn-start,
+      #intro .intro-foot {
+        display: none !important;
+      }
+
+      /* Bottom Horizontal Cinema City Preview Filmstrip Dock (Replaces old right-side box!) */
       .sp-world-panel {
         position: absolute;
-        right: clamp(22px, 4.2vw, 68px);
-        top: 50%;
-        transform: translateY(-48%);
-        z-index: 65;
-        width: clamp(296px, 24vw, 352px);
-        padding: 16px 16px 14px;
-        border-radius: 20px;
-        background: linear-gradient(160deg, rgba(10, 16, 32, 0.78), rgba(16, 22, 42, 0.82));
-        backdrop-filter: blur(22px) saturate(140%);
-        -webkit-backdrop-filter: blur(22px) saturate(140%);
-        border: 1px solid rgba(253, 224, 150, 0.28);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-        color: #f8fafc;
-        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+        left: clamp(24px, 5.5vw, 88px);
+        right: clamp(24px, 4vw, 64px);
+        bottom: 42px;
+        z-index: 66;
+        display: flex; flex-direction: column; gap: 9px;
+        pointer-events: auto;
+        font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
       }
       .sp-wp-head {
-        display: flex; align-items: center; justify-content: space-between;
-        margin-bottom: 12px; padding-bottom: 9px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
       }
       .sp-wp-title {
-        font-size: 11px; font-weight: 800; letter-spacing: 0.16em;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.20em;
         color: #f4d28b; text-transform: uppercase;
-        display: flex; align-items: center; gap: 7px;
+        display: flex; align-items: center; gap: 8px;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
       }
-      .sp-wp-badge {
-        font-size: 10px; padding: 2px 8px; border-radius: 999px;
-        background: rgba(245, 185, 66, 0.16); border: 1px solid rgba(245, 185, 66, 0.35);
-        color: #fde68a; font-weight: 700;
+      .sp-wp-preview-pill {
+        font-size: 11px; font-weight: 600; color: #e2e8f0;
+        padding: 3px 11px; border-radius: 999px;
+        background: rgba(10, 16, 30, 0.68); backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        transition: all 0.22s ease;
       }
-      .sp-wp-list { display: flex; flex-direction: column; gap: 9px; }
+      .sp-wp-preview-pill.previewing {
+        color: #fff; border-color: rgba(253, 224, 150, 0.65);
+        background: rgba(14, 22, 42, 0.86);
+      }
+      .sp-wp-list {
+        display: flex; align-items: stretch; gap: 11px;
+        overflow-x: auto; padding: 6px 2px 2px;
+        scrollbar-width: none;
+      }
+      .sp-wp-list::-webkit-scrollbar { display: none; }
+
+      /* Cinema 16:9 Live City Poster Card */
       .sp-wp-card {
         position: relative;
-        display: flex; flex-direction: column; gap: 6px;
-        padding: 11px 12px; border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.045);
-        text-align: left; color: #f8fafc;
-        transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        flex: 0 0 218px;
+        height: 98px;
+        border-radius: 14px;
+        border: 1.5px solid rgba(255, 255, 255, 0.18);
+        background: rgba(10, 16, 30, 0.78);
+        color: #f8fafc;
+        text-align: left;
         overflow: hidden;
+        cursor: pointer;
+        padding: 0;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.50);
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s, box-shadow 0.26s;
       }
-      .sp-wp-card.clickable { cursor: pointer; }
       .sp-wp-card.current {
-        border-color: rgba(253, 224, 150, 0.50);
-        background: linear-gradient(135deg, rgba(245, 185, 66, 0.14), rgba(255, 255, 255, 0.04));
+        border-color: rgba(253, 224, 150, 0.78);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(245, 185, 66, 0.24);
       }
-      .sp-wp-card.featured {
-        border-color: rgba(251, 113, 133, 0.52);
-        background: linear-gradient(135deg, rgba(249, 115, 22, 0.16), rgba(236, 72, 153, 0.18));
-        box-shadow: 0 8px 24px rgba(236, 72, 153, 0.18);
+      .sp-wp-card:hover {
+        transform: translateY(-5px) scale(1.025);
+        border-color: var(--card-accent, #fde68a);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.68), 0 0 22px rgba(253, 224, 150, 0.26);
       }
-      .sp-wp-card.featured[data-dest="shanghai"] {
-        border-color: rgba(245, 185, 66, 0.56);
-        background: linear-gradient(135deg, rgba(217, 119, 6, 0.20), rgba(245, 185, 66, 0.14));
-        box-shadow: 0 8px 24px rgba(245, 185, 66, 0.18);
+      .sp-wp-thumb {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        object-fit: cover; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       }
-      .sp-wp-card.clickable:hover {
-        transform: translateX(-3px);
-        border-color: rgba(253, 224, 150, 0.85);
-        filter: brightness(1.08);
+      .sp-wp-card:hover .sp-wp-thumb { transform: scale(1.08); }
+      .sp-wp-scrim {
+        position: relative; z-index: 1; height: 100%;
+        display: flex; flex-direction: column; justify-content: space-between;
+        padding: 8px 10px;
+        background: linear-gradient(180deg, rgba(6, 10, 20, 0.42) 0%, rgba(6, 10, 20, 0.16) 44%, rgba(6, 10, 20, 0.88) 100%);
       }
-      .sp-wp-card.locked {
-        opacity: 0.48;
-        cursor: default;
-        padding: 8px 12px;
-      }
-      .sp-wp-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      .sp-wp-name { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; }
+      .sp-wp-row1 { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
       .sp-wp-pill {
-        font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-        letter-spacing: 0.05em; white-space: nowrap;
+        font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+        letter-spacing: 0.04em; white-space: nowrap; backdrop-filter: blur(8px);
       }
-      .sp-wp-pill.cur { background: rgba(253, 224, 150, 0.22); color: #fde68a; border: 1px solid rgba(253, 224, 150, 0.45); }
-      .sp-wp-pill.fly { background: linear-gradient(135deg, #f97316, #ec4899); color: #fff; box-shadow: 0 3px 10px rgba(236, 72, 153, 0.4); }
-      .sp-wp-card[data-dest="shanghai"] .sp-wp-pill.fly { background: linear-gradient(135deg, #d97706, #facc15); color: #0b1120; box-shadow: 0 3px 10px rgba(245, 185, 66, 0.4); }
-      .sp-wp-pill.soon { background: rgba(148, 163, 184, 0.16); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.26); }
-      .sp-wp-sub { font-size: 11px; color: rgba(226, 232, 240, 0.78); line-height: 1.35; }
+      .sp-wp-pill.cur { background: rgba(245, 185, 66, 0.88); color: #0b1120; }
+      .sp-wp-pill.fly { background: rgba(10, 16, 30, 0.72); color: #fff; border: 1px solid var(--card-accent, rgba(255,255,255,0.4)); }
+      .sp-wp-card:hover .sp-wp-pill.fly { background: var(--card-accent, #f5b942); color: #0b1120; border-color: transparent; }
+      .sp-wp-clk {
+        font-size: 10px; font-weight: 700; color: rgba(241, 245, 249, 0.90);
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+      }
+      .sp-wp-name {
+        display: flex; align-items: center; gap: 5px;
+        font-size: 13.5px; font-weight: 700; letter-spacing: 0.03em; color: #fff;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      }
       .sp-wp-meta {
         display: flex; align-items: center; justify-content: space-between;
-        font-size: 10.5px; color: #94a3b8; font-variant-numeric: tabular-nums;
+        font-size: 10px; color: rgba(226, 232, 240, 0.84); font-variant-numeric: tabular-nums;
+        margin-top: 2px;
       }
-      .sp-wp-meta b { color: #fde68a; font-weight: 600; }
-      .sp-wp-foot {
-        margin-top: 10px; padding-top: 8px;
-        border-top: 1px dashed rgba(255, 255, 255, 0.12);
-        font-size: 10.5px; color: #94a3b8; text-align: center;
+      .sp-wp-meta b { color: var(--card-accent, #fde68a); font-weight: 700; }
+
+      /* Compact Coming-Soon Slot */
+      .sp-wp-card.locked {
+        flex: 0 0 132px;
+        cursor: default;
+        opacity: 0.56;
+        border-style: dashed;
+        border-color: rgba(255, 255, 255, 0.18);
+        background: rgba(10, 16, 30, 0.52);
+        backdrop-filter: blur(12px);
       }
+      .sp-wp-card.locked:hover { transform: none; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.50); border-color: rgba(255, 255, 255, 0.24); }
+      .sp-wp-pill.soon { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.28); }
 
       /* Fullscreen 3D Earth Great-Circle Flight Simulator Overlay */
       #skyline-warp {
@@ -452,12 +662,12 @@
         padding: 26px 24px 28px;
         background: radial-gradient(ellipse at 50% 48%, #09142b 0%, #030712 72%, #01030a 100%);
         color: #f8fafc;
-        opacity: 0; pointer-events: none;
-        transition: opacity 0.42s ease;
+        opacity: 0; visibility: hidden; pointer-events: none;
+        transition: opacity 0.42s ease, visibility 0.42s ease;
         font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
         overflow: hidden;
       }
-      #skyline-warp.active { opacity: 1; pointer-events: auto; }
+      #skyline-warp.active { opacity: 1; visibility: visible; pointer-events: auto; }
       #sp-earth-canvas {
         position: absolute; inset: 0; width: 100%; height: 100%;
         pointer-events: none;
@@ -521,21 +731,19 @@
       .sp-arrive-title { font-size: clamp(24px, 3.8vw, 40px); font-weight: 800; letter-spacing: 0.10em; }
 
       @media (max-width: 1024px) {
-        .sp-world-panel { width: 274px; right: 16px; padding: 13px; }
+        .sp-wp-card { flex: 0 0 188px; height: 88px; }
       }
       @media (max-width: 960px) {
         .sp-clock { display: none; }
         .sp-track { width: 28px; }
         .sp-capsule { padding: 5px 9px; gap: 6px; }
-        .sp-pass { width: 286px; left: auto; right: 0; transform: translateY(-6px) scale(0.97); }
+        .sp-pass { width: 296px; left: auto; right: 0; transform: translateY(-6px) scale(0.97); }
         .sp-portal-wrap:hover .sp-pass,
         .sp-portal-wrap.open .sp-pass { transform: translateY(0) scale(1); }
       }
       @media (max-width: 820px) {
-        .sp-world-panel {
-          position: relative; top: auto; right: auto; transform: none;
-          width: min(92vw, 340px); margin: 16px auto 0;
-        }
+        .sp-world-panel { left: 14px; right: 14px; bottom: 26px; }
+        .sp-wp-card { flex: 0 0 166px; height: 82px; }
         .sp-wp-card.locked { display: none; }
         .sp-intro-langbar { top: 10px; right: 12px; }
       }
@@ -1095,10 +1303,11 @@
 
   function init(opts) {
     injectStyles();
-    const cityId = opts.city === 'tokyo' ? 'tokyo' : 'shanghai';
+    const cityId = CITIES.some(c => c.id === opts.city && c.available) ? opts.city : 'shanghai';
     const isTokyo = cityId === 'tokyo';
     const origCity = CITIES.find((c) => c.id === cityId) || CITIES[0];
-    const defaultDest = CITIES.find((c) => c.id === (isTokyo ? 'shanghai' : 'tokyo')) || CITIES[1];
+    const destinations = CITIES.filter(c => c.available && c.id !== cityId);
+    let defaultDest = destinations[0];
     let lang = detectInitialLang();
 
     const mountEl = typeof opts.mount === 'string' ? document.querySelector(opts.mount) : opts.mount;
@@ -1106,21 +1315,21 @@
 
     const copy = {
       zh: {
-        eyebrow: 'SKYLINE AIRWAYS · 跨城直飞',
-        flightNo: isTokyo ? '航班 SK-802' : '航班 SK-801',
+        eyebrow: '漫游计划 · 跨城直飞',
+        flightNo: isTokyo ? '航班 WP-802' : '航班 WP-801',
         duration: '2h 45m',
         tzDiff: isTokyo ? '时差 -1h (CST)' : '时差 +1h (JST)',
         syncHint: '3D 地球航线模拟 · 自动同步昼夜',
         cta: isTokyo ? '✈ 模拟飞往上海陆家嘴 · 同步昼夜' : '✈ 模拟飞往东京港区 · 同步昼夜',
         quickLbl: '快捷直达热门机位',
-        worldTitle: '🌍 全球 3D 实景航线',
-        worldCount: '2 城已通航',
+        worldTitle: '🌍 漫游计划 · 全球 3D 实景',
+        worldCount: '3 城已通航',
         worldFoot: '点击目的地 · 体验 3D 地球大圆航线飞行直达',
         curTag: '当前所在',
         flyTag: '✈ 模拟飞行',
-        warpEyebrow: 'SKYLINE EARTH FLIGHT · 3D 全球航线实景模拟',
+        warpEyebrow: '漫游计划 · 3D 地球大圆航线飞行模拟',
         skipBtn: '跳过飞行 ⏭',
-        arriveTag: 'ARRIVING · 正在穿云降落',
+        arriveTag: 'WANDER PLAN · 正在穿云降落',
         arriveTitle: isTokyo ? '东京 · 港区实景' : '上海 · 陆家嘴天际线',
         quick: isTokyo
           ? [
@@ -1135,21 +1344,21 @@
             ],
       },
       en: {
-        eyebrow: 'SKYLINE AIRWAYS · EXPRESS',
-        flightNo: isTokyo ? 'SK-802' : 'SK-801',
+        eyebrow: 'WANDER PLAN · EXPRESS',
+        flightNo: isTokyo ? 'WP-802' : 'WP-801',
         duration: '2h 45m',
         tzDiff: isTokyo ? '-1h (UTC+8)' : '+1h (UTC+9)',
         syncHint: '3D Earth flight · Syncs sky & lang',
         cta: isTokyo ? '✈ Fly to Shanghai Lujiazui · 3D Globe' : '✈ Fly to Tokyo Minato · 3D Globe',
         quickLbl: 'DIRECT EXPRESS PRESETS',
-        worldTitle: '🌍 WORLD 3D DESTINATIONS',
-        worldCount: '2 CITIES LIVE',
+        worldTitle: '🌍 WANDER PLAN · 3D DESTINATIONS',
+        worldCount: '3 CITIES LIVE',
         worldFoot: 'Click a destination for 3D Earth Great-Circle flight',
         curTag: 'HERE',
         flyTag: '✈ FLY NOW',
-        warpEyebrow: 'SKYLINE EARTH FLIGHT · 3D GREAT-CIRCLE SIMULATION',
+        warpEyebrow: 'WANDER PLAN · 3D EARTH GREAT-CIRCLE FLIGHT',
         skipBtn: 'Skip ⏭',
-        arriveTag: 'ARRIVING · CLOUD BREAK',
+        arriveTag: 'WANDER PLAN · CLOUD BREAK',
         arriveTitle: isTokyo ? 'TOKYO · MINATO SKYLINE' : 'SHANGHAI · LUJIAZUI',
         quick: isTokyo
           ? [
@@ -1185,7 +1394,8 @@
             ${cityIcon(defaultDest.id)}
             <span class="sp-code">${defaultDest.code}</span>
             <span class="sp-clock" id="sp-clk-dest">--:--</span>
-            <span class="sp-pulse"></span>
+            <span class="sp-pulse" id="sp-dest-pulse"></span>
+            <span class="sp-cap-count" id="sp-cap-count">3 ▾</span>
           </span>
         </button>
         <div class="sp-pass" id="sp-boarding-pass">
@@ -1193,18 +1403,21 @@
             <span id="sp-pass-eyebrow"></span>
             <span id="sp-pass-flt"></span>
           </div>
-          <div class="sp-pass-route">
-            <div class="sp-pass-apt">
-              <div class="sp-pass-iata">${origCity.iata}</div>
-              <div class="sp-pass-city" id="sp-pass-orig-city"></div>
-            </div>
-            <div class="sp-pass-mid">
-              <div class="sp-pass-arc">✈ 1,760 km</div>
-              <div id="sp-pass-dur">2h 45m</div>
-            </div>
-            <div class="sp-pass-apt right">
-              <div class="sp-pass-iata">${defaultDest.iata}</div>
-              <div class="sp-pass-city" id="sp-pass-dest-city"></div>
+          <div class="sp-pass-dests" id="sp-pass-dests"></div>
+          <div class="sp-pass-banner" id="sp-pass-banner">
+            <img id="sp-pass-img" src="${defaultDest.preview || ''}" alt="" />
+            <div class="sp-pass-banner-scrim">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:rgba(241,245,249,0.88);font-weight:700;">
+                <span id="sp-pass-orig-city"></span>
+                <span class="sp-pass-arc">✈ 1,760 km</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                <div>
+                  <div class="sp-pass-iata" style="font-size:16px;" id="sp-pass-dest-iata">${origCity.iata} → ${defaultDest.iata}</div>
+                  <div class="sp-pass-city" id="sp-pass-dest-city" style="color:#e2e8f0;font-weight:600;"></div>
+                </div>
+                <div style="text-align:right;font-size:10px;color:#fde68a;font-weight:700;" id="sp-pass-dur">2h 45m</div>
+              </div>
             </div>
           </div>
           <div class="sp-pass-meta">
@@ -1232,9 +1445,25 @@
       }
     }
 
-    // 2. Build Prominent Right-Side Intro World Destinations Panel + Top-Right Language Pill
+    // 2. Build Bottom Cinema City Preview Filmstrip Dock + Fullscreen Hover Crossfade Backdrop + Top-Right Language Pill
     let worldPanel = null;
+    let introBgWrap = null;
     if (introMountEl) {
+      // Ensure existing intro text/buttons stay cleanly above the hover-preview backdrop!
+      Array.from(introMountEl.children).forEach((ch) => {
+        if (!ch.style.zIndex) ch.style.zIndex = '2';
+        if (getComputedStyle(ch).position === 'static') ch.style.position = 'relative';
+      });
+
+      introBgWrap = document.createElement('div');
+      introBgWrap.className = 'sp-intro-bg';
+      introBgWrap.id = 'sp-intro-bg';
+      const liveCities = CITIES.filter((c) => c.available && c.preview);
+      introBgWrap.innerHTML =
+        liveCities.map((c) => `<img class="sp-intro-bg-img" data-bgcity="${c.id}" src="${c.preview}" alt="" />`).join('') +
+        `<div class="sp-intro-bg-vignette"></div>`;
+      introMountEl.insertBefore(introBgWrap, introMountEl.firstChild);
+
       const langBar = document.createElement('div');
       langBar.className = 'sp-intro-langbar';
       langBar.innerHTML = `
@@ -1245,16 +1474,28 @@
       `;
       introMountEl.appendChild(langBar);
 
+      const brandHead = document.createElement('div');
+      brandHead.className = 'sp-intro-brand';
+      brandHead.id = 'sp-intro-brand';
+      brandHead.innerHTML = `
+        <div class="sp-intro-brand-cn" id="sp-intro-brand-cn">漫游计划</div>
+        <div class="sp-intro-brand-en" id="sp-intro-brand-en">WANDER PLAN · 全球 1:1 实景</div>
+        <div class="sp-intro-brand-line"></div>
+      `;
+      introMountEl.appendChild(brandHead);
+
       worldPanel = document.createElement('div');
       worldPanel.className = 'sp-world-panel';
       worldPanel.id = 'sp-world-panel';
       worldPanel.innerHTML = `
         <div class="sp-wp-head">
-          <div class="sp-wp-title" id="sp-wp-title"></div>
-          <span class="sp-wp-badge" id="sp-wp-badge"></span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="sp-wp-title" id="sp-wp-title"></div>
+            <div class="sp-wp-regions" id="sp-wp-regions"></div>
+          </div>
+          <span class="sp-wp-preview-pill" id="sp-wp-preview-pill"></span>
         </div>
         <div class="sp-wp-list" id="sp-wp-list"></div>
-        <div class="sp-wp-foot" id="sp-wp-foot"></div>
       `;
       introMountEl.appendChild(worldPanel);
     }
@@ -1353,55 +1594,242 @@
       }
     }
 
+    let introOrigCopy = null;
+    function getIntroCopyEls() {
+      const host = worldPanel && worldPanel.parentElement;
+      if (!host) return {};
+      return {
+        enEl: host.querySelector('.intro-en'),
+        titleEl: host.querySelector('.intro-title'),
+        subEl: host.querySelector('.intro-sub, .intro-description'),
+      };
+    }
+
+    function setIntroHoverPreview(ct) {
+      if (!introBgWrap || !worldPanel) return;
+      const pill = worldPanel.querySelector('#sp-wp-preview-pill');
+      const en = lang === 'en';
+      const lKey = en ? 'en' : 'zh';
+      const { enEl, titleEl, subEl } = getIntroCopyEls();
+
+      if (!ct || ct.id === origCity.id) {
+        introBgWrap.classList.remove('active');
+        introBgWrap.querySelectorAll('.sp-intro-bg-img').forEach((im) => im.classList.remove('show'));
+        if (introOrigCopy) {
+          if (enEl) enEl.textContent = introOrigCopy.en;
+          if (titleEl) titleEl.textContent = introOrigCopy.title;
+          if (subEl) subEl.innerHTML = introOrigCopy.sub;
+          introOrigCopy = null;
+        }
+        if (pill) {
+          pill.classList.remove('previewing');
+          pill.textContent = en
+            ? 'Hover a city to preview · Click to fly'
+            : '鼠标移上卡片实时预览全屏实景 · 点击立即进入';
+        }
+        return;
+      }
+
+      if (!introOrigCopy) {
+        introOrigCopy = {
+          en: enEl ? enEl.textContent : '',
+          title: titleEl ? titleEl.textContent : '',
+          sub: subEl ? subEl.innerHTML : '',
+        };
+      }
+      if (enEl && ct.eyebrow) enEl.textContent = ct.eyebrow;
+      if (titleEl) titleEl.textContent = ct[lKey].hero || ct[lKey].name;
+      if (subEl) subEl.textContent = ct[lKey].sub;
+
+      introBgWrap.classList.add('active');
+      introBgWrap.querySelectorAll('.sp-intro-bg-img').forEach((im) => {
+        im.classList.toggle('show', im.dataset.bgcity === ct.id);
+      });
+      if (pill) {
+        const km = haversineKm(origCity.lat, origCity.lon, ct.lat, ct.lon);
+        pill.classList.add('previewing');
+        pill.textContent = en
+          ? `✈ Previewing ${ct.en.name} · Click to fly (${km.toLocaleString('en-US')} km)`
+          : `✈ 正在预览 ${ct.zh.name} · 点击 3D 地球飞行直达 (${km.toLocaleString('en-US')} km)`;
+      }
+    }
+
+    let activeRegion = 'ALL';
     function renderWorldPanel() {
       if (!worldPanel) return;
       const c = copy[lang] || copy.zh;
-      const lKey = lang === 'en' ? 'en' : 'zh';
-      worldPanel.querySelector('#sp-wp-title').textContent = c.worldTitle;
-      worldPanel.querySelector('#sp-wp-badge').textContent = c.worldCount;
-      worldPanel.querySelector('#sp-wp-foot').textContent = c.worldFoot;
+      const en = lang === 'en';
+      const lKey = en ? 'en' : 'zh';
+      const liveCnt = CITIES.filter((x) => x.available).length;
+      const brandCn = introMountEl && introMountEl.querySelector('#sp-intro-brand-cn');
+      const brandEn = introMountEl && introMountEl.querySelector('#sp-intro-brand-en');
+      if (brandCn) brandCn.textContent = en ? 'WANDER PLAN' : '漫游计划';
+      if (brandEn) brandEn.textContent = en ? '1:1 GLOBAL 3D SKYLINE' : 'WANDER PLAN · 全球 1:1 实景';
+      worldPanel.querySelector('#sp-wp-title').textContent = en
+        ? `🌍 DESTINATIONS`
+        : `🌍 选择目的地`;
+      setIntroHoverPreview(null);
+
+      // Build scalable Country / Region Filter Pills dynamically from CITIES!
+      const regWrap = worldPanel.querySelector('#sp-wp-regions');
+      if (regWrap) {
+        const regMap = new Map();
+        regMap.set('ALL', en ? `All (${liveCnt})` : `全部 (${liveCnt})`);
+        CITIES.forEach((ct) => {
+          if (!regMap.has(ct.country)) {
+            regMap.set(ct.country, `${ct.flag || ''} ${en ? ct.countryEn : ct.countryZh}`.trim());
+          }
+        });
+        regWrap.innerHTML = '';
+        regMap.forEach((label, code) => {
+          const rb = document.createElement('button');
+          rb.type = 'button';
+          rb.className = 'sp-reg-pill' + (activeRegion === code ? ' active' : '');
+          rb.textContent = label;
+          rb.addEventListener('click', () => { activeRegion = code; renderWorldPanel(); });
+          regWrap.appendChild(rb);
+        });
+      }
 
       const list = worldPanel.querySelector('#sp-wp-list');
       list.innerHTML = '';
-      CITIES.forEach((ct) => {
+      CITIES.filter((ct) => activeRegion === 'ALL' || ct.country === activeRegion).forEach((ct) => {
         const isCurrent = ct.id === origCity.id;
         const distKm = isCurrent ? 0 : haversineKm(origCity.lat, origCity.lon, ct.lat, ct.lon);
-        const card = document.createElement(ct.available && !isCurrent ? 'button' : 'div');
+        const card = document.createElement(ct.available ? 'button' : 'div');
         if (card.tagName === 'BUTTON') card.type = 'button';
         card.dataset.dest = ct.id;
+        card.style.setProperty('--card-accent', ct.accent || '#fde68a');
         card.className = 'sp-wp-card ' + (
-          isCurrent ? 'current' : (ct.available ? 'clickable featured' : 'locked')
+          isCurrent ? 'current' : (ct.available ? 'clickable' : 'locked')
         );
 
         const pillCls = isCurrent ? 'cur' : (ct.available ? 'fly' : 'soon');
-        const pillTxt = isCurrent ? c.curTag : (ct.available ? c.flyTag : ct[lKey].tag);
+        const pillTxt = isCurrent ? (en ? 'ENTER NOW' : '当前 · 进入') : (ct.available ? (en ? '✈ FLY' : '✈ 模拟飞行') : ct[lKey].tag);
         const metaRight = isCurrent
-          ? `<b>${fmtCoord(ct.lat, ct.lon)}</b>`
+          ? `<b>${origCity.iata}</b>`
           : (ct.available
               ? `<b>✈ ${distKm.toLocaleString('en-US')} km</b>`
-              : `${ct.iata} · ${distKm.toLocaleString('en-US')} km`);
+              : `${ct.iata}`);
 
         card.innerHTML = `
-          <div class="sp-wp-row1">
-            <div class="sp-wp-name">${cityIcon(ct.id)}<span>${ct[lKey].name}</span></div>
-            <span class="sp-wp-pill ${pillCls}">${pillTxt}</span>
-          </div>
-          <div class="sp-wp-sub">${ct[lKey].sub}</div>
-          <div class="sp-wp-meta">
-            <span>${ct.iata} · <span data-wp-clk="${ct.id}">${formatCityClock(ct.tzOffset)}</span> (${ct.tzLabel})</span>
-            <span>${metaRight}</span>
+          ${ct.preview ? `<img class="sp-wp-thumb" src="${ct.preview}" alt="" />` : ''}
+          <div class="sp-wp-scrim">
+            <div class="sp-wp-row1">
+              <span class="sp-wp-pill ${pillCls}">${pillTxt}</span>
+              <span class="sp-wp-clk" data-wp-clk="${ct.id}">${formatCityClock(ct.tzOffset)}</span>
+            </div>
+            <div>
+              <div class="sp-wp-name">${cityIcon(ct.id)}<span>${ct[lKey].name}</span></div>
+              <div class="sp-wp-meta">
+                <span>${ct.tzLabel}</span>
+                <span>${metaRight}</span>
+              </div>
+            </div>
           </div>
         `;
-        if (ct.available && !isCurrent) {
-          card.addEventListener('click', () => triggerFlight(null, ct));
+        if (ct.available) {
+          card.addEventListener('mouseenter', () => setIntroHoverPreview(ct));
+          card.addEventListener('focus', () => setIntroHoverPreview(ct));
+          card.addEventListener('click', () => {
+            if (isCurrent) {
+              const enterBtn = document.getElementById('btn-start-3d') || document.getElementById('btn-intro-3d') || document.getElementById('btn-start');
+              if (enterBtn) enterBtn.click();
+            } else {
+              triggerFlight(null, ct);
+            }
+          });
         }
         list.appendChild(card);
       });
+      list.onmouseleave = () => setIntroHoverPreview(null);
     }
 
     function renderPortalText() {
-      const c = copy[lang] || copy.zh;
-      const lKey = lang === 'en' ? 'en' : 'zh';
+      const en = lang === 'en';
+      const liveCnt = CITIES.filter((x) => x.available).length;
+      const km = haversineKm(origCity.lat, origCity.lon, defaultDest.lat, defaultDest.lon);
+      const delta = defaultDest.tzOffset - origCity.tzOffset;
+      const minutes = Math.round((km / 740 * 60 + 35) / 5) * 5;
+      const quickByCity = {
+        shanghai: [
+          { label: en ? '🔭 546m 118F' : '🔭 546m 118F', params: { mode: '118f' } },
+          { label: en ? '🌃 Night Glow' : '🌃 璀璨夜景', params: { tod: 'night' } },
+          { label: en ? '🌇 Bund Sunset' : '🌇 浦江日落', params: { tod: 'sunset' } },
+        ],
+        tokyo: [
+          { label: en ? '🌸 April Sakura' : '🌸 四月樱花', params: { preset: 'sakura_zojoji', sakura: '1', tod: 'day' } },
+          { label: en ? '🌅 Fuji Sunset' : '🌅 落日富士', params: { preset: 'fuji_sunset', tod: 'sunset' } },
+          { label: en ? '🌴 Summer Sky' : '🌴 夏日晴空', params: { preset: 'fuji', tod: 'summer' } },
+        ],
+        otaru: [
+          { label: en ? '🚠 Red Ropeway' : '🚠 红白缆车', params: { preset: 'otaru_ropeway', tod: 'sunset' } },
+          { label: en ? '🚕 Snow Street' : '🚕 长焦雪街', params: { preset: 'telephoto_taxi_street', tod: 'day' } },
+          { label: en ? '🕯️ Snow Canal' : '🕯️ 雪灯运河', params: { preset: 'asakusa_classic', tod: 'blue' } },
+        ],
+      };
+      const c = {
+        ...(copy[lang] || copy.zh),
+        worldCount: en ? `${liveCnt} CITIES LIVE` : `${liveCnt} 城已通航`,
+        flightNo: (en ? 'WP-' : '航班 WP-') + (801 + CITIES.indexOf(defaultDest)),
+        duration: `${Math.floor(minutes / 60)}h ${minutes % 60}m`,
+        tzDiff: (en ? 'TZ ' : '时差 ') + (delta >= 0 ? '+' : '') + delta + 'h (' + defaultDest.tzLabel + ')',
+        cta: en ? `✈ Fly to ${defaultDest.en.name} · 3D Globe` : `✈ 模拟飞往${defaultDest.zh.name} · 3D 地球`,
+        arriveTitle: origCity[en ? 'en' : 'zh'].name,
+        quick: quickByCity[defaultDest.id] || [],
+      };
+
+      // Sleek Apple-style Segmented Pill Switcher (Hover OR Click switches destination instantly!)
+      const tabs = dock.querySelector('#sp-pass-dests');
+      tabs.innerHTML = '';
+      destinations.forEach((dest) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sp-dest-pill' + (dest.id === defaultDest.id ? ' active' : '');
+        btn.style.setProperty('--dest-accent', dest.accent || '#fde68a');
+        btn.dataset.destination = dest.id;
+        btn.innerHTML = `<span style="font-size:11px;">${dest.flag || ''}</span><span>${dest[en ? 'en' : 'zh'].short || dest[en ? 'en' : 'zh'].name}</span><small>${dest.iata}</small>`;
+        const selectDest = (e) => {
+          if (e) e.stopPropagation();
+          if (defaultDest.id !== dest.id) {
+            defaultDest = dest;
+            renderPortalText();
+            updateClocks();
+          }
+        };
+        btn.addEventListener('mouseenter', selectDest);
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (defaultDest.id === dest.id) triggerFlight(null, dest);
+          else selectDest(e);
+        });
+        tabs.appendChild(btn);
+      });
+
+      const capCount = dock.querySelector('#sp-cap-count');
+      if (capCount) capCount.textContent = en ? `${liveCnt} ▾` : `${liveCnt}城 ▾`;
+      const pulseEl = dock.querySelector('#sp-dest-pulse');
+      if (pulseEl) {
+        pulseEl.style.background = defaultDest.accent || '#fb7185';
+        pulseEl.style.boxShadow = `0 0 8px ${defaultDest.accent || '#fb7185'}`;
+      }
+      dock.querySelector('.sp-node.dest .sp-code').textContent = defaultDest.code;
+      dock.querySelector('.sp-node.dest svg')?.remove();
+      dock.querySelector('.sp-node.dest').insertAdjacentHTML('afterbegin', cityIcon(defaultDest.id));
+      const destSvg = dock.querySelector('.sp-node.dest .sp-city-ico');
+      if (destSvg) destSvg.style.color = defaultDest.accent || '#fde68a';
+
+      const bannerImg = dock.querySelector('#sp-pass-img');
+      if (bannerImg && defaultDest.preview && bannerImg.getAttribute('src') !== defaultDest.preview) {
+        bannerImg.src = defaultDest.preview;
+      }
+      const bannerEl = dock.querySelector('#sp-pass-banner');
+      if (bannerEl) bannerEl.onclick = (e) => { e.stopPropagation(); triggerFlight(null, defaultDest); };
+
+      const destIataEl = dock.querySelector('#sp-pass-dest-iata');
+      if (destIataEl) destIataEl.textContent = `${origCity.iata}  →  ${defaultDest.iata}`;
+      dock.querySelector('.sp-pass-arc').textContent = '✈ ' + km.toLocaleString('en-US') + ' km';
+      const lKey = en ? 'en' : 'zh';
       dock.querySelector('#sp-pass-eyebrow').textContent = c.eyebrow;
       dock.querySelector('#sp-pass-flt').textContent = c.flightNo;
       dock.querySelector('#sp-pass-orig-city').textContent = origCity[lKey].name;
@@ -1409,7 +1837,11 @@
       dock.querySelector('#sp-pass-dur').textContent = c.duration;
       dock.querySelector('#sp-pass-tz').textContent = c.tzDiff;
       dock.querySelector('#sp-pass-sync').textContent = c.syncHint;
-      dock.querySelector('#sp-pass-cta').textContent = c.cta;
+
+      const ctaBtn = dock.querySelector('#sp-pass-cta');
+      ctaBtn.textContent = c.cta;
+      if (defaultDest.ctaGrad) ctaBtn.style.background = defaultDest.ctaGrad;
+      if (defaultDest.ctaText) ctaBtn.style.color = defaultDest.ctaText;
       dock.querySelector('#sp-pass-qlbl').textContent = c.quickLbl;
 
       const qWrap = dock.querySelector('#sp-pass-quick');
@@ -1437,22 +1869,18 @@
       document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
     }
 
-    // 4. Unified Luxury Single-Track Music Player (ONLY: Jellyrose & Ethereasonic - CATHY Saxophone Pure!)
+    // One shared player. Personal audio stays on the listener’s device.
     const TRACK_SRC = './audio/bgm_cathy_sax.mp3?v=1';
     const musicAudio = new Audio(TRACK_SRC);
     musicAudio.preload = 'metadata';
 
-    let musicLoop = true;
     let musicVol = 0.42;
     let musicPlaying = false;
     let musicFadeTimer = null;
     try {
-      const savedLoop = localStorage.getItem('skyline_bgm_loop');
-      if (savedLoop === '0') musicLoop = false;
       const savedVol = parseFloat(localStorage.getItem('skyline_bgm_vol'));
       if (!isNaN(savedVol) && savedVol >= 0 && savedVol <= 1) musicVol = savedVol;
     } catch (_) {}
-    musicAudio.loop = musicLoop;
     musicAudio.volume = musicVol;
 
     const musicEl = document.createElement('div');
@@ -1509,6 +1937,94 @@
       return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     }
 
+    const preview = ['localhost','127.0.0.1'].includes(location.hostname);
+    let secondary = preview ? '/otaru-personal.mp3' : '';
+    let secondTitle = 'City Hunter 〜愛よ消えないで〜';
+    let secondArtist = '小比類巻かほる';
+    let second = false;
+    let mode = 'order';
+    try {
+      const saved = localStorage.getItem('wander_music_mode_v2');
+      if (['order','list','repeat','once'].includes(saved)) mode = saved;
+    } catch (_) {}
+    musicAudio.loop = mode === 'repeat';
+    const switcher = document.createElement('button');
+    switcher.className='sp-m-mini'; switcher.id='sp-m-next';
+    switcher.type='button';
+    musicEl.querySelector('.sp-m-head-btns').prepend(switcher);
+    const picker = document.createElement('input');
+    picker.type='file'; picker.accept='audio/*'; picker.hidden=true;
+    musicEl.append(picker);
+    // Only an explicit save stores a personal copy, in this origin's browser storage.
+    async function songStore(action,file) {
+      const db=await new Promise((resolve,reject)=>{
+        const open=indexedDB.open('wander-plan-audio',1);
+        open.onupgradeneeded=()=>open.result.createObjectStore('songs');
+        open.onsuccess=()=>resolve(open.result);
+        open.onerror=()=>reject(open.error);
+      });
+      try {
+        return await new Promise((resolve,reject)=>{
+          const tx=db.transaction('songs',action==='get'?'readonly':'readwrite');
+          const store=tx.objectStore('songs');
+          const request=action==='save'?store.put(file,'second'):store[action]('second');
+          tx.oncomplete=()=>resolve(request.result);
+          tx.onabort=()=>reject(tx.error);
+        });
+      } finally { db.close(); }
+    }
+    const remember=document.createElement('button');
+    remember.type='button'; remember.className='sp-m-mini'; remember.id='sp-m-remember';
+    musicEl.querySelector('#sp-m-copy').append(remember);
+    let personalFile, remembered=false;
+    remember.onclick=async()=>{
+      remember.disabled=true;
+      try {
+        await songStore(remembered?'delete':'save',personalFile);
+        remembered=!remembered;
+        if(!remembered){
+          if(second)selectTrack(false,false);
+          URL.revokeObjectURL(secondary);
+          personalFile=null;secondary='';picker.value='';
+        }
+        renderMusicText();
+      } catch (_) {
+        remember.textContent=lang==='en'?'Storage unavailable':'浏览器存储不可用';
+      } finally {remember.disabled=false;}
+    };
+    function selectTrack(next, play=true) {
+      musicStop();
+      second=next;
+      musicAudio.src=next ? secondary : TRACK_SRC;
+      musicEl.querySelector('#sp-m-dur').textContent='–:–';
+      renderMusicText();
+      if(play) musicPlay(true);
+    }
+    switcher.onclick=()=>secondary ? selectTrack(!second) : picker.click();
+    function setPersonalFile(file){
+      personalFile=file;
+      secondary=URL.createObjectURL(file);
+      secondTitle=file.name.replace(/\.[^.]+$/,'');
+      secondArtist=/city hunter/i.test(secondTitle)?'小比類巻かほる':'';
+    }
+    picker.onchange=()=>{
+      const file=picker.files[0];
+      if(!file)return;
+      setPersonalFile(file);
+      mode='order';
+      try {localStorage.setItem('wander_music_mode_v2', mode)} catch (_) {}
+      musicAudio.loop=false;
+      renderMusicText();
+      if(musicAudio.ended)selectTrack(true);
+      else if(!musicPlaying) musicPlay(true);
+    };
+    musicAudio.addEventListener('error',()=>{
+      if(!second)return;
+      if(secondary.startsWith('blob:')) URL.revokeObjectURL(secondary);
+      secondary='';picker.value='';mode='order';musicAudio.loop=false;
+      selectTrack(false,false);
+      switcher.title=lang==='en'?'Track unavailable. Choose a local file':'第二首无法播放，请重新选曲';
+    });
     function renderMusicText() {
       const en = lang === 'en';
       const playBtn = musicEl.querySelector('#sp-m-play');
@@ -1521,8 +2037,10 @@
       if (playBtn) playBtn.textContent = musicPlaying ? (en ? '⏸ Pause' : '⏸ 暂停') : (en ? '▶ Play' : '▶ 播放');
       if (stopBtn) stopBtn.textContent = en ? '⏹ Stop' : '⏹ 停止';
       if (loopBtn) {
-        loopBtn.textContent = musicLoop ? (en ? '🔁 Loop' : '🔁 循环') : (en ? '➡️ Once' : '➡️ 单次');
-        loopBtn.classList.toggle('loop-on', musicLoop);
+        const titles={order:['顺序','Order'],list:['列表循环','Playlist'],repeat:['单曲循环','Repeat'],once:['单次','Once']};
+        loopBtn.textContent=titles[mode][Number(en)];
+        loopBtn.title=en?'Change playback mode':'点击切换播放模式';
+        loopBtn.classList.toggle('loop-on',mode!=='once');
       }
       if (copyBtn) copyBtn.textContent = en ? '© Info' : '© 版权';
 
@@ -1532,7 +2050,21 @@
         : '<b>曲目：</b>CATHY (萨克斯纯享版)<br><b>演奏 / 出品：</b>Jellyrose &amp; Ethereasonic';
       musicEl.querySelector('#sp-mc-desc').textContent = en
         ? 'This track was personally purchased by the site creator for ambient listening within this 3D skyline showcase. All copyrights remain strictly with the original artists and rights holders. Please contact via GitHub for any rights inquiry.'
-        : '本曲目由站长个人正版购买，仅作为本站双城 3D 实景氛围配乐欣赏使用；音乐完整著作权归原作者及版权方所有。如版权方有任何异议，请通过 GitHub 联系立即下架处理。';
+        : '本曲目由站长个人正版购买，仅作为漫游计划的场景配乐。音乐完整著作权归原作者及版权方所有。如版权方有任何异议，请通过 GitHub 联系立即下架处理。';
+      switcher.textContent=secondary ? (en?'Next':'切歌') : (en?'+ Song':'＋选曲');
+      switcher.title=secondary ? (second?'CATHY':secondTitle) :
+          (en?'Add a second song from this device':'选一首本地音乐，接在 CATHY 后播放');
+      switcher.setAttribute('aria-label',switcher.title);
+      musicEl.querySelector('.sp-m-artist').textContent=second ? (secondArtist||(en?'Local audio':'本地音乐')) : 'Jellyrose · Ethereasonic';
+      if(second){
+        titleEl.textContent=/city hunter/i.test(secondTitle)?'City Hunter':secondTitle;
+        musicEl.querySelector('#sp-mc-meta').textContent=secondTitle;
+        musicEl.querySelector('#sp-mc-desc').textContent=en?'Personal track played on this device.':'这首音乐由本机播放。';
+      }
+      remember.style.display=personalFile?'inline-block':'none';
+      remember.textContent=remembered ? (en?'Remove saved song':'移除已保存的第二首') :
+        (en?'Save song in this browser':'在此浏览器保存第二首');
+      titleEl.title=second?secondTitle:titleEl.textContent;
     }
 
     function musicPlay(fadeIn = false) {
@@ -1590,19 +2122,22 @@
       }
     });
     musicAudio.addEventListener('ended', () => {
-      if (!musicLoop) {
-        musicPlaying = false;
-        musicEl.classList.remove('playing');
-        renderMusicText();
+      if (secondary && (mode==='list' || (mode==='order'&&!second))) {
+        selectTrack(!second);
+      } else if(mode==='order'&&second) {
+        selectTrack(false,false);
+      } else {
+        musicPause();
       }
     });
 
     musicEl.querySelector('#sp-m-play').addEventListener('click', () => musicToggle());
     musicEl.querySelector('#sp-m-stop').addEventListener('click', () => musicStop());
     musicEl.querySelector('#sp-m-loop').addEventListener('click', () => {
-      musicLoop = !musicLoop;
-      musicAudio.loop = musicLoop;
-      try { localStorage.setItem('skyline_bgm_loop', musicLoop ? '1' : '0'); } catch (_) {}
+      const modes=secondary?['order','list','repeat','once']:['order','repeat','once'];
+      mode=modes[(modes.indexOf(mode)+1)%modes.length];
+      musicAudio.loop=mode==='repeat';
+      try {localStorage.setItem('wander_music_mode_v2',mode)} catch (_) {}
       renderMusicText();
     });
     musicEl.querySelector('#sp-m-vol').addEventListener('input', (e) => {
@@ -1657,7 +2192,7 @@
       try {
         sessionStorage.setItem('skyline_bgm_resume', JSON.stringify({
           playing: musicPlaying,
-          time: musicAudio.currentTime || 0,
+          second: second ? secondTitle : '', time: musicAudio.currentTime || 0,
         }));
       } catch (_) {}
     });
@@ -1708,24 +2243,37 @@
       const c = copy[lang] || copy.zh;
       const veil = document.createElement('div');
       veil.id = 'skyline-arrive';
-      veil.innerHTML = `<div class="sp-arrive-tag">${c.arriveTag}</div><div class="sp-arrive-title">${c.arriveTitle}</div>`;
+      veil.innerHTML = `<div class="sp-arrive-tag">${c.arriveTag}</div><div class="sp-arrive-title">${origCity[lang === 'en' ? 'en' : 'zh'].name}</div>`;
       document.body.appendChild(veil);
       setTimeout(() => veil.classList.add('gone'), 520);
       setTimeout(() => veil.remove(), 1250);
-      // Seamlessly resume CATHY Saxophone if it was playing before takeoff!
+    }
+    async function restorePlaylist(){
+      if(preview){
+        const available=await fetch('/otaru-personal.mp3',{method:'HEAD'})
+          .then(r=>r.ok&&r.headers.get('content-type')?.startsWith('audio/')).catch(()=>false);
+        if(!available&&!personalFile)secondary='';
+      }
+      if(!secondary){
+        const file=await songStore('get').catch(()=>null);
+        if(file&&!personalFile){setPersonalFile(file); remembered=true;}
+      }
+      renderMusicText();
+      if(!arrivalParams)return;
       try {
-        const raw = sessionStorage.getItem('skyline_bgm_resume');
-        if (raw) {
-          const st = JSON.parse(raw);
-          if (st && st.playing) {
-            musicAudio.addEventListener('loadedmetadata', () => {
-              if (st.time > 0 && st.time < musicAudio.duration) musicAudio.currentTime = st.time;
-            }, { once: true });
-            musicPlay(true);
-          }
-        }
+        const st=JSON.parse(sessionStorage.getItem('skyline_bgm_resume'));
+        sessionStorage.removeItem('skyline_bgm_resume');
+        if(!st || (st.second && (!secondary || st.second!==secondTitle)))return;
+        if(st.second)selectTrack(true,false);
+        const seek=()=>{
+          if(st.time>0&&st.time<musicAudio.duration) musicAudio.currentTime=st.time;
+        };
+        if(musicAudio.readyState>=1)seek();
+        else musicAudio.addEventListener('loadedmetadata',seek,{once:true});
+        if(st.playing)musicPlay(true);
       } catch (_) {}
     }
+    restorePlaylist();
 
     renderPortalText();
     updateClocks();
@@ -1736,6 +2284,7 @@
       getLang: () => lang,
       setLang,
       flyToOtherCity: (params) => triggerFlight(params, defaultDest),
+      flyToCity: (id, params) => triggerFlight(params, CITIES.find(c=>c.id===id)),
       arrivalParams,
       cities: CITIES,
       music: {

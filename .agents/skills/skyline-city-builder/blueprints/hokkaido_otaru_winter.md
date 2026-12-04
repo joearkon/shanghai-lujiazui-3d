@@ -1,7 +1,7 @@
 # Blueprint: Hokkaido · Otaru Canal Winter Snow Wonderland (`/otaru`)
 
 > **Target Executor**: OpenAI Codex / Antigravity using `.agents/skills/skyline-city-builder/SKILL.md`
-> **Design Positioning**: Pure Japanese Winter Snow Dreamscape (*Love Letter* / *Otaru Snow Light Path* aesthetic) — forming maximum stylistic contrast with Shanghai (vertical cyberpunk metropolis) and Tokyo (red-white tower + Mt. Fuji + April Sakura), and pairing naturally with the site's unified `CATHY (萨克斯纯享版)` saxophone soundtrack.
+> **Design Positioning**: Pure Japanese Winter Snow Dreamscape (*Love Letter* / *Otaru Snow Light Path* aesthetic) — forming maximum stylistic contrast with Shanghai (vertical cyberpunk metropolis) and Tokyo (red-white tower + Mt. Fuji + April Sakura).
 
 ---
 
@@ -17,7 +17,6 @@
 | **WGS-84 Origin** | `LAT0 = 43.1977`, `LON0 = 141.0018` (Asakusa Bridge / 浅草桥) |
 | **Airport / Code** | `iata: 'CTS'`, `code: 'OTR'`, `tzOffset: 9`, `tzLabel: 'UTC+9'` |
 | **Accent Color** | `#7dd3fc` (Hokkaido winter ice-blue) |
-| **Music Player Pos** | `musicPos: 'bottom-left'` (keep bottom-left open; right console sits at top-right) |
 
 ### Required `web_viewer/skyline_portal.js` Multi-City Upgrade
 1. Insert `otaru` into `CITIES` right after `tokyo` with `available: true`:

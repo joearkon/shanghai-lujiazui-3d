@@ -63,14 +63,14 @@ Copy the exact layout proportions from `web_viewer/tokyo.html`:
 3. **Left Control Panel (`.side-panel`)**:
    - `position: fixed; top: 82px; left: 16px; width: 248px; max-height: calc(100vh - 110px); overflow-y: auto;`
    - Uses compact `<select class="cam-select">` + `◀` / `▶` stepper + 3 quick-preset chips (`row3`), compact 4/5-column button grids (`row4` / `row5`) for TOD & Film Filters, and 1 full-width glowing seasonal feature toggle (e.g., `🌸 四月樱花季` / `🕯️ 小樽雪灯之路`).
-   - Keep left panel height compact (`<= 440px` on 900p screens) so bottom-left stays completely clear for the shared `CATHY` Music Player (`musicPos: 'bottom-left'`)!
+   - Keep left panel height compact (`<= 440px` on 900p screens) to leave the lower edge unobstructed.
 4. **Right Lighting Console (`.light-console`)**:
    - `position: fixed; top: 82px; right: 16px; width: 244px; max-height: calc(100vh - 110px); overflow-y: auto;`
    - Collapsible via top-right `🎛️ 光影控制台` pill.
    - Crisp `11px` slider headers (`label` left, `tabular-nums` golden value right) + slim `height: 4px` range sliders styled with `accent-color: var(--city-accent)` + subtle `↺ 还原默认光影` reset button at bottom.
 5. **Bottom Hint Pill (`#bottom-hint`) & Clean-UI Mode (`KeyH`)**:
    - Centered frosted pill at `bottom: 14px` (`font-size: 11.5px; border-radius: 999px;`).
-   - Pressing `H` or clicking `👁️ 隐藏UI` adds `body.clean-ui`, hiding `.hud-top`, `.side-panel`, `.light-console`, `#bottom-hint`, `#labels-layer`, and `.sp-music`, and showing only `#btn-restore-ui` (`👁️ 显示界面 (H)`) at top-right.
+   - Pressing `H` or clicking `👁️ 隐藏UI` adds `body.clean-ui`, hiding `.hud-top`, `.side-panel`, `.light-console`, `#bottom-hint`, `#labels-layer`, and other floating controls, and showing only `#btn-restore-ui` (`👁️ 显示界面 (H)`) at top-right.
 
 ---
 

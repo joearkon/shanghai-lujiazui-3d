@@ -17,7 +17,6 @@
 | **WGS-84 Origin** | `LAT0 = 41.7628`, `LON0 = 140.7160` (Motomachi / Kanemori Waterfront center, looking NE across the glowing double-bay isthmus from Mt. Hakodate summit at `41.7590°N, 140.7039°E`) |
 | **Airport / Code** | `iata: 'HKD'`, `code: 'HKD'`, `tzOffset: 9`, `tzLabel: 'UTC+9'` |
 | **Accent Color** | `#fbbf24` (Warm million-dollar winter harbor gold) |
-| **Music Player Pos** | `musicPos: 'bottom-left'` |
 
 ### `web_viewer/skyline_portal.js` Registration
 ```js

@@ -6,7 +6,16 @@
 
 Visit the 118th floor of Shanghai Tower, walk beneath the cherry blossoms at Zōjō-ji in Tokyo, or cruise Otaru Canal on a snowy night. Choose a city, adjust the light and lens, and save a postcard.
 
-Built with Three.js, WebGL and Blender 5.3, the scenes use WGS 84 coordinates and target a 1:1 scale. Terrain and streets draw on survey and map data. Some architectural details, character movements and service schedules are simulated.
+## Why Wander Plan
+
+So many places we dream of visiting stay just out of reach—separated by time, distance, seasons, or reality itself: Tokyo Tower framed by April cherry blossoms, a quiet snowy slope in Hokkaido straight out of *Love Letter*, midnight lights from 546 meters above the Huangpu River, or iconic worlds that exist only in **anime, film, and novels**.
+
+With the help of AI, things that once felt impossible to build alone have suddenly become possible. **Wander Plan** began with a simple wish: **to let anyone step out and explore remarkable places right from a browser—without leaving home.**
+
+- **Built for strolling and photography, not just viewing models**: Every destination is crafted around signature camera angles, seasonal light, film color grades, and ambient music. Features vary by city. In Shanghai, walk around the observation deck and adjust the weather. In Otaru, ride the ropeway or a canal boat, adjust the focal length and save a postcard.
+- **From real-world landmarks to anime & literary worlds**: Scenes are built with Three.js, WebGL, and Blender 5.3 using WGS 84 coordinates for terrain and streets, with a target scale of 1:1 (with artistic touches for details, crowds, and schedules). Alongside real cities, the long-term vision is to bring beloved **anime pilgrimage spots** and **fictional worlds from novels** into interactive 3D.
+
+Not many people may ever stumble across it, yet I'll do my best to keep updating this plan—**focusing first on Shanghai and more cities across Japan** before gradually expanding to other parts of the world and beloved anime or literary settings. I hope whoever finds it enjoys the journey—and **if you've ever been to one of these places in person, may a familiar street corner, a glowing lamp, or a quiet snowfall bring a knowing smile to your face.**
 
 <p align="center">
   <img src="./docs/media/wander_plan_intro.gif" alt="City selection and live previews" width="100%" />
@@ -88,10 +97,28 @@ Tap the city in the top left to change cities. Toggle landmarks or switch langua
 
 ## Roadmap
 
-- [ ] Mt. Hakodate, Hachimanzaka and the Kanemori Red Brick Warehouses
+> Near-term updates will focus on **Shanghai** and **more cities in Japan**, before gradually expanding worldwide and into anime/literary worlds.
+
+- [ ] **Hakodate, Japan**: Mt. Hakodate night view, Hachimanzaka and the Kanemori Red Brick Warehouses (blueprint included)
+- [ ] **More districts & seasonal polish in Shanghai and Japan**: richer landmarks, viewpoints, and seasonal light
 - [ ] Victoria Harbour and Victoria Peak, Hong Kong
 - [ ] Manhattan and the Hudson River, New York
+- [ ] Iconic anime pilgrimage spots and literary/fictional worlds
 - [ ] On-demand models and lighter textures for mobile devices
+
+## Build the Next Destination with Our Agent Skill
+
+To make it easy to add new real-world cities, anime landmarks, or fictional worlds with consistent visual quality, this repository ships a reusable **Agent Skill**: [`.agents/skills/skyline-city-builder/`](.agents/skills/skyline-city-builder/SKILL.md).
+
+| Module | Path | Purpose |
+| --- | --- | --- |
+| Core Workflow | [SKILL.md](.agents/skills/skyline-city-builder/SKILL.md) | End-to-end playbook from concept and 3D build to portal integration and QA |
+| Modeling & Draco | [blender_and_draco.md](.agents/skills/skyline-city-builder/references/blender_and_draco.md) | OSM/DEM ingestion, Blender 5.3 procedural modeling, and 14-bit Draco export |
+| Rendering & Pitfalls | [threejs_and_pitfalls.md](.agents/skills/skyline-city-builder/references/threejs_and_pitfalls.md) | Three.js lighting, film filters, water reflections, camera bounds, and performance |
+| UI & Portal Contract | [ui_design_system.md](.agents/skills/skyline-city-builder/references/ui_design_system.md) · [portal_i18n_contract.md](.agents/skills/skyline-city-builder/references/portal_i18n_contract.md) | Frosted-glass UI tokens, `CITIES` registry, 3D globe flight hook, and ZH/EN i18n |
+| Blueprints & QA | [`blueprints/`](.agents/skills/skyline-city-builder/blueprints/) · [`scripts/`](.agents/skills/skyline-city-builder/scripts/) | Otaru & Hakodate shot blueprints/refs, headless Chrome QA, and Pages deploy scripts |
+
+> Hokkaido Otaru was built directly from this skill and blueprint. Point any Agent-Skill-compatible coding assistant at this repo with a city, anime scene, or novel setting you love to build the next stop on Wander Plan.
 
 ## Local preview
 

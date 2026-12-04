@@ -6,7 +6,16 @@
 
 在浏览器里，登上上海中心 118 层，穿过东京增上寺的樱花，或坐船看小樽运河的雪夜。选一座城市、调好光线和焦距，保存自己的明信片。
 
-项目用 Three.js、WebGL 和 Blender 5.3 按 WGS-84 坐标构建城市，目标比例为 1:1。地形和街道参考实测数据，部分建筑细节、人物动作和班次经过艺术化处理。
+## 初衷与愿景
+
+很多想去的风景，常常被时间、距离、季节或现实所阻隔——四月满开樱花下的东京塔、北海道《情书》般的雪夜坡道、午夜 546 米高空的浦江灯火，甚至那些只存在于**动漫、电影与小说**里的名场面。
+
+因为有了 AI 的加持，许多过去一个人几乎不可能完成的事情，如今都变得触手可及。**「漫游计划 · Wander Plan」** 正是诞生于这样一个很单纯的想法：**希望每个人足不出户，打开浏览器就能随时出发，亲自走进这些地方打卡。**
+
+- **不止是看模型，而是“身临其境地打卡”**：每座城市都围绕真实摄影机位、四季天光、胶片色彩与氛围配乐打造，功能因城市而异。在上海，你可以漫步观光厅、调节天气。在小樽，你可以乘缆车或游船、调节焦距，再把心仪的瞬间存成明信片。
+- **从现实地标，走向动漫与小说世界**：项目以 Three.js、WebGL 与 Blender 5.3 按 WGS-84 坐标构建地形与街区，目标比例为 1:1（部分建筑细节、人物与班次经过艺术化处理）；未来除了更多真实城市，也希望把大家心里的**动漫圣地巡礼**与**小说幻想场景**一站站搬进浏览器。
+
+虽然不一定有很多人会用到它，但我会尽力持续更新这个计划——**现阶段会优先围绕上海与更多日本城市持续打磨和扩充**，再一步步走向世界其他角落与动漫、小说里的想象场景。希望偶然点进来的你会喜欢；**如果你恰好也曾去过那里，希望某个街角、一盏路灯或一阵风雪，能让你会心一笑。**
 
 <p align="center">
   <img src="./docs/media/wander_plan_intro.gif" alt="漫游计划 · 开场悬停三城实时预览动图" width="100%" />
@@ -17,8 +26,8 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="./docs/media/shanghai_skyline.jpg" alt="上海 · 陆家嘴 1:1 三件套天际线" width="100%" /><br />
-      <sub><b>🏙️ 上海 · 陆家嘴</b> — 1:1 三件套天际线 × 546m 118F 多人联机观光厅</sub>
+      <img src="./docs/media/shanghai_skyline.jpg" alt="上海 · 陆家嘴 三件套天际线" width="100%" /><br />
+      <sub><b>🏙️ 上海 · 陆家嘴</b> — 三件套天际线 × 546m 118F 多人联机观光厅</sub>
     </td>
     <td width="50%" align="center">
       <img src="./docs/media/tokyo_sakura_tower.jpg" alt="东京 · 东京塔 332.9M 晚霞黄昏" width="100%" /><br />
@@ -88,10 +97,28 @@
 
 ## 后续计划
 
-- [ ] 函馆山、八幡坂与金森红砖仓库
+> 现阶段将优先持续更新 **上海** 与 **日本各地城市**，再逐步拓展至全球其他地区与动漫/小说场景。
+
+- [ ] **日本 · 函馆**：函馆山百万美元夜景、八幡坂与金森红砖仓库（蓝图已内置）
+- [ ] **上海与日本更多街区 / 季节更新**：持续细化地标细节、机位与四季光影
 - [ ] 香港维多利亚港和太平山顶
 - [ ] 纽约曼哈顿与哈德逊河
+- [ ] 更多动漫圣地巡礼与小说想象场景
 - [ ] 移动端按需加载模型和低分辨率贴图
+
+## 用内置 AI Skill 共建下一站
+
+为了让任何一座真实城市、动漫圣地或小说场景都能以统一品质快速加入「漫游计划」，仓库内已沉淀了一套完整的 **Agent Skill**：[`.agents/skills/skyline-city-builder/`](.agents/skills/skyline-city-builder/SKILL.md)。
+
+| 模块 | 文件路径 | 说明 |
+| --- | --- | --- |
+| 核心工作流 | [SKILL.md](.agents/skills/skyline-city-builder/SKILL.md) | 从立项、建模、渲染到门户接入与验收的端到端标准流程 |
+| 建模与压缩 | [blender_and_draco.md](.agents/skills/skyline-city-builder/references/blender_and_draco.md) | OSM/DEM 实测数据抓取、Blender 5.3 建模与 14-bit Draco 轻量化导出 |
+| 渲染与避坑 | [threejs_and_pitfalls.md](.agents/skills/skyline-city-builder/references/threejs_and_pitfalls.md) | Three.js 光影、滤镜、水面倒影、相机防穿帮边界与性能优化 |
+| UI 与门户契约 | [ui_design_system.md](.agents/skills/skyline-city-builder/references/ui_design_system.md) · [portal_i18n_contract.md](.agents/skills/skyline-city-builder/references/portal_i18n_contract.md) | 磨砂玻璃 UI 视觉体系、`CITIES` 注册表、3D 地球跨城飞行与中英双语规范 |
+| 场景蓝图与验收 | [`blueprints/`](.agents/skills/skyline-city-builder/blueprints/) · [`scripts/`](.agents/skills/skyline-city-builder/scripts/) | 内置小樽/函馆机位蓝图与参考图、无头 Chrome 自动验收及部署脚本 |
+
+> 北海道小樽场景正是基于该 Skill 蓝图构建完成。你也可以直接让支持 Agent Skill 的编码助手读取本仓库，指定一个你想打卡的城市、动漫地标或小说场景，一起扩建漫游计划的下一站。
 
 ## 本地预览
 

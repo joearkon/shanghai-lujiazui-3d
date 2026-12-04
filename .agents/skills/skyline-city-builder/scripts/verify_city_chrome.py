@@ -80,15 +80,6 @@ def main():
         if check_overlap(top_boxes.get("brand"), top_boxes.get("dock")) or check_overlap(top_boxes.get("dock"), top_boxes.get("right")):
             errors.append("LAYOUT_OVERLAP: Top HUD bar items overlap!")
 
-        # Check Music Player & Copyright Popover
-        pg.click("#sp-m-copy-btn")
-        pg.wait_for_timeout(250)
-        copy_txt = pg.evaluate("() => document.getElementById('sp-m-copy')?.innerText || ''")
-        print("MUSIC_COPYRIGHT_OK:", len(copy_txt) > 20)
-        if len(copy_txt) <= 20:
-            errors.append("MUSIC_UI: Copyright popover did not open or has empty text!")
-        pg.click("#sp-mc-close")
-
         # 3. Switch to English & verify full EN UI
         pg.click('.hud-top [data-splang="en"]')
         pg.wait_for_timeout(500)

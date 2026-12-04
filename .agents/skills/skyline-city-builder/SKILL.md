@@ -4,7 +4,7 @@ description: >-
   End-to-end 1:1 WGS-84 3D real-world city & landmark production pipeline for the
   Skyline 3D multi-city web showcase (Blender 5.3 headless modeling + Draco 14-bit export
   + Three.js WebGL 24H atmosphere/shaders + 3D Earth Great-Circle Flight Portal +
-  single-track CATHY audio integration + full ZH/EN bilingual UI + headless Chrome QA +
+  full ZH/EN bilingual UI + headless Chrome QA +
   Cloudflare Pages deployment). Use whenever adding a new 3D city/region (e.g., Hokkaido
   Otaru Winter, Hong Kong, New York, Paris) or upgrading an existing city in this repository.
 ---
@@ -23,7 +23,7 @@ All cities share one static web root (`web_viewer/`) deployed on Cloudflare Page
 - `web_viewer/<slug>.html` — Direct root HTML route (`/<slug>` returns direct HTTP 200 on Cloudflare Pages — NEVER rely on `_redirects` rewriting to `.html`!)
 - `web_viewer/<slug>_1to1_draco.glb` — Main 1:1 Draco-compressed scene (`target <= 3.5 MB`, hard CF Pages limit `< 24 MB`)
 - `web_viewer/<slug>_*.json` — Lightweight road/boat/tree/sign placement arrays
-- `web_viewer/skyline_portal.js` — Shared Global Destinations Panel, Airline Capsule, Hover Boarding Pass, 60FPS 3D Earth Great-Circle Flight Simulator, Unified `CATHY` Music Player, and ZH/EN Language Store
+- `web_viewer/skyline_portal.js` — Shared Global Destinations Panel, Airline Capsule, Hover Boarding Pass, 60FPS 3D Earth Great-Circle Flight Simulator, and ZH/EN Language Store
 - `server.js` — Local dev server (must map `/<slug>` → `<slug>.html`)
 
 ---
@@ -51,13 +51,12 @@ Read [references/ui_design_system.md](./references/ui_design_system.md) AND [ref
 2. Build 4–5 distinct Time-of-Day presets + non-destructive CSS film filters + custom signature seasonal toggle + live right-side lighting console.
 3. Enforce strict anti-clipping camera bounds (`minDistance`, `maxDistance`, horizontal radius clamp, altitude ceiling, ground floor `y >= 2.5`) so mouse-wheel zooming NEVER exposes the outer map edge.
 
-### Stage 4: Portal, 3D Earth Flight, Music & Full ZH/EN Integration
+### Stage 4: Portal, 3D Earth Flight & Full ZH/EN Integration
 Read [references/portal_i18n_contract.md](./references/portal_i18n_contract.md).
 1. Register the new city inside `CITIES` in `web_viewer/skyline_portal.js` (`id`, `iata`, `code`, `route`, `lat`, `lon`, `tzOffset`, `available: true`, `zh`/`en` copy).
 2. Mount `SkylinePortal.init(...)` in `<slug>.html`:
    - Top HUD airline capsule + hover boarding pass + `中 / EN` pill
    - Editorial split Intro screen (grand title left + World Destinations Panel right)
-   - Unified `CATHY (萨克斯纯享版)` music player positioned in a collision-free bottom corner (`bottom-left` or `bottom-right`) — do NOT add duplicate audio elements or other BGM tracks!
    - Inbound `?from=...&tod=...&lang=...` arrival handler (skip intro, sync TOD/language, smooth aerial swoop-in).
 3. Implement 100% bilingual `apply<City>Lang(lang)` covering intro, HUD, sliders, dropdowns, dynamic status labels, and all 3D landmark tags.
 4. Register `/<slug>` route in `server.js`.

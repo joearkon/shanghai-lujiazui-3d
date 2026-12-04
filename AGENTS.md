@@ -9,7 +9,7 @@ Before creating or modifying any 3D city scene, Blender build script, portal rou
 
 ### Key Non-Negotiable Rules
 1. **Unified Studio UI & Typography**: Follow [`.agents/skills/skyline-city-builder/references/ui_design_system.md`](./.agents/skills/skyline-city-builder/references/ui_design_system.md) (`Noto Serif SC` + `Noto Sans SC`, obsidian frosted-glass panels, editorial split Intro, compact left/right consoles, `H` clean-UI mode, floating pill landmark badges) so every city shares the exact same visual quality as Shanghai & Tokyo.
-2. **Shared Portal & Audio**: Every city must integrate [`web_viewer/skyline_portal.js`](./web_viewer/skyline_portal.js) (3D Earth Great-Circle flight, right-side Intro World Destinations panel, full ZH/EN switch, and unified `CATHY (萨克斯纯享版)` music player — do NOT add other BGM tracks).
+2. **Shared portal and project playlist** — Use [skyline_portal.js](web_viewer/skyline_portal.js) for city selection, flights, language and playback. Keep both CATHY (萨克斯纯享版) and City Hunter 〜愛よ消えないで〜 with manual switching and sequential playback. Deploy City Hunter separately from Git.
 2. **Direct HTML Routes**: Serve every city via `web_viewer/<slug>.html` (and map `/<slug>` in `server.js`) so Cloudflare Pages returns direct `HTTP 200 OK` with zero `308` redirects stripping query params.
 3. **Zero Tone-Mapping Breakage**: Never append a raw `ShaderPass` after `UnrealBloomPass` without `OutputPass`; implement film filters via zero-loss CSS on `#canvas-wrap` + soft screen overlay.
 4. **Anti-Clipping Camera Bounds**: Always enforce strict `minDistance`, `maxDistance`, horizontal radius, and ground clamps so mouse-wheel zooming never exposes outer map edges.

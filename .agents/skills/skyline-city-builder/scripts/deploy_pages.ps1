@@ -44,8 +44,7 @@ try {
 $checkUrls = @(
   "$Domain/",
   "$Domain/tokyo",
-  "$Domain/skyline_portal.js",
-  "$Domain/audio/bgm_cathy_sax.mp3"
+  "$Domain/skyline_portal.js"
 )
 if ($Slug -ne "") {
   $cleanSlug = $Slug.Trim("/")

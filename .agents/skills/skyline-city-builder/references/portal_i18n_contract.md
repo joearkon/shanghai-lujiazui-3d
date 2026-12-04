@@ -1,4 +1,4 @@
-# Skyline Portal, 3D Earth Flight, Audio & Bilingual Integration Contract
+# Skyline Portal, 3D Earth Flight & Bilingual Integration Contract
 
 All cities in this repository share `web_viewer/skyline_portal.js`. Follow this exact contract when adding a new city `<slug>`.
 
@@ -37,11 +37,7 @@ Add (or flip `available: true` on) an entry in `CITIES`:
 1. Include `<script src="./skyline_portal.js?v=5"></script>` in `<head>`.
 2. **Intro Screen (`#intro`)**: Use the editorial left-aligned split layout (`padding-right: clamp(380px, 32vw, 460px)`) so the right-side **World 3D Destinations Panel** sits cleanly with zero overlap.
 3. **Top Bar (`.hud-top`)**: Flex row (`justify-content: space-between`) with `.brand-card` on the left, `SkylinePortal` dock inserted before `.top-actions` in the middle, and compact action pills (`Lighting`, `Labels`, `Hide UI`) on the right.
-4. **Unified Music Player (`CATHY (萨克斯纯享版)`)**:
-   - **DO NOT** create any `<audio>` tag or add other BGM MP3s!
-   - Pass `musicPos: 'bottom-left'` or `'bottom-right'` (whichever bottom corner is empty of panels) to `SkylinePortal.init(...)`.
-   - Call `skylinePortal.music.play(true)` when the user clicks the Intro Start button, and bind `KeyM` to `skylinePortal.music.toggle()`.
-5. **Inbound Arrival (`portal.arrivalParams`)**:
+4. **Inbound Arrival (`portal.arrivalParams`)**:
    - When `portal.arrivalParams` is truthy (`?from=shanghai` or `?from=tokyo`):
      - Hide `#intro` immediately.
      - Map inbound `tod` (`day`, `summer`, `sunset`, `blue`, `night`) to the city's closest matching TOD preset.

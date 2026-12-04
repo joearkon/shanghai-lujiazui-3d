@@ -179,7 +179,7 @@ Promise.all(['Noto Sans SC','Noto Serif SC'].map(f=>new FontFace(f,'local("'+f+'
 </section>
 <script type="module">
 window.otaruViewer={ready:false};
-import('./otaru.js?v=86').catch(error=>{
+import('./otaru.js?v=87').catch(error=>{
  console.error(error);
  const en=new URLSearchParams(location.search).get('lang')==='en';
  const target=document.querySelector('#load-progress'),retry=document.createElement('button');

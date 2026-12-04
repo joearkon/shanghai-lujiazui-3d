@@ -1,3 +1,4 @@
+import {districtGeometry} from './otaru_district_geometry.js?v=87';
 import {stationClock,plazaSignal} from './otaru_station_clock.js?v=74';
 import {stationDoors} from './otaru_entrances.js?v=71b';
 import {wireNetwork,spindrift,streetPowder} from './otaru_weather.js?v=61';
@@ -80,7 +81,20 @@ function text(root,u,h,v,w,H,str,bg,fg,angle){
 }
 // Replace coarse GLB street triangles only while a Funamizaka lens is active.
 // The original city and its snow shaders remain available in every other view.
-function cutDistrict(city,active,treeMask){
+function cutDistrict(city,active,treeMask,root){
+  // Mobile drivers must not decide whether the old city overlaps the detail layer.
+  // Keep both geometries and switch references; default shadows use the same mesh.
+  root.updateWorldMatrix(true,false);city.updateWorldMatrix(true,true);
+  const inverse=root.matrixWorld.clone().invert(),swaps=[];
+  const rectangles=[[77,805,-34,34],[-154,84,-177,177],
+    [77,301,-355,615],[301,556,-422,615],[1354,1523,-33,76]];
+  city.traverse(o=>{
+    if(!o.isMesh)return;
+    const masks=o.material.name?.endsWith('_Road')?[...rectangles,[-1800,850,-2450,978]]:rectangles;
+    const original=o.geometry;
+    const trimmed=districtGeometry(original,new T.Matrix4().multiplyMatrices(inverse,o.matrixWorld),masks);
+    if(trimmed!==original)swaps.push([o,original,trimmed]);
+  });
   const handled=new Set();
   const patch=m=>{
     if(handled.has(m))return;handled.add(m);
@@ -91,12 +105,7 @@ function cutDistrict(city,active,treeMask){
       s.vertexShader='varying vec2 streetUV;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
         vec2 ab=(modelMatrix*vec4(transformed,1.)).xz+vec2(970.,63.);
         streetUV=mat2(${C},${S},-${S},${C})*ab;`);
-      s.fragmentShader='uniform sampler2D canopy;uniform bool funami;varying vec2 streetUV;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-        vec2 fp=streetUV;
-        if(funami && ((fp.x>77. && fp.x<805. && abs(fp.y)<34.) ||
-          (fp.x> -154. && fp.x<84. && abs(fp.y)<177.) || (fp.x>77. && fp.x<556. && fp.y> (fp.x>=301.?-422.:-355.) && fp.y<615.) || (fp.x>1354. && fp.x<1523. && fp.y>-33. && fp.y<76.)))discard;`);
-      if(m.name?.endsWith('_Road'))s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-        if(funami&&streetUV.x>-1800.&&streetUV.x<850.&&streetUV.y>-2450.&&streetUV.y<978.)discard;`);
+      s.fragmentShader='uniform sampler2D canopy;uniform bool funami;varying vec2 streetUV;\n'+s.fragmentShader;
       if(m.name?.includes('TerrainSnow'))s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
         if(funami){
           vec2 st=(streetUV+vec2(2020.,2880.))/vec2(2900.,4300.);
@@ -131,8 +140,8 @@ function cutDistrict(city,active,treeMask){
         }`);
     };m.needsUpdate=true;
   };
-  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});patch(depth);
-  city.traverse(o=>{if(o.isMesh){patch(o.material);if(o.castShadow)o.customDepthMaterial=depth;}});
+  city.traverse(o=>{if(o.isMesh)patch(o.material);});
+  return on=>{for(const [mesh,original,trimmed] of swaps)mesh.geometry=on?trimmed:original;};
 }
 export function makeFunami({scene,data,city,terrainAt,night,presets,renderer}){
   const active={value:false};
@@ -167,7 +176,7 @@ export function makeFunami({scene,data,city,terrainAt,night,presets,renderer}){
     (close?districtTrees:upland).push(p);
   }
   const mask=winterWoods(root,{...data,wood:upland},ground,terrainAt,world);
-  cutDistrict(city,active,mask);
+  const replaceDistrict=cutDistrict(city,active,mask,root);
   const cross=[[0,83],[1,133],[1,168],[1,229],[-1,293],[1,301],[0,357],[0,422],[0,480],[0,552],[0,651],[0,725]];
   for(const [,w,line] of data.lanes)if(w<4){
     for(const [p,q] of [[line[0],line[1]],[line.at(-1),line.at(-2)]]){
@@ -1107,7 +1116,7 @@ export function makeFunami({scene,data,city,terrainAt,night,presets,renderer}){
     reflect();
   }
   function enable(on){
-    active.value=root.visible=on;
+    active.value=root.visible=on;replaceDistrict(on);
     const legacy=scene.getObjectByName('StationScenery');if(legacy)legacy.visible=!on;
   }
   enable(false);

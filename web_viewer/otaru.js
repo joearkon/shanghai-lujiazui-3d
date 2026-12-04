@@ -5,7 +5,7 @@ import {optics} from './otaru_optics.js?v=86';
 import {drifts} from './otaru_winter.js?v=20';
 import {makeTengu} from './tengu.js?v=79';
 import {mountainLight,coolRoad,vergeDistrict} from './tengu_light.js?v=54';
-import {makeFunami,streetShot} from './otaru_funami.js?v=79';
+import {makeFunami,streetShot} from './otaru_funami.js?v=87';
 import {makeCanal} from './otaru_canal.js?v=84';
 let waterfront;
 let ride,prevPose,funami,streetEpoch;

@@ -19,7 +19,7 @@ Promise.all(['Noto Sans SC','Noto Serif SC'].map(f=>new FontFace(f,'local("'+f+'
 <link rel="stylesheet" href="./otaru.css?v=84">
 <link rel="stylesheet" href="./wander_touch.css?v=86">
 <script src="./wander_touch.js?v=86"></script>
-<script src="./skyline_portal.js?v=86">
+<script src="./skyline_portal.js?v=90">
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <style>
@@ -179,7 +179,7 @@ Promise.all(['Noto Sans SC','Noto Serif SC'].map(f=>new FontFace(f,'local("'+f+'
 </section>
 <script type="module">
 window.otaruViewer={ready:false};
-import('./otaru.js?v=87').catch(error=>{
+import('./otaru.js?v=89').catch(error=>{
  console.error(error);
  const en=new URLSearchParams(location.search).get('lang')==='en';
  const target=document.querySelector('#load-progress'),retry=document.createElement('button');

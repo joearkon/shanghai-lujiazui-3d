@@ -1534,7 +1534,7 @@
 
     warp.querySelector('#sp-warp-skip').addEventListener('click', () => {
       if (stopFlightSim) stopFlightSim();
-      if (pendingNavUrl) window.location.href = pendingNavUrl;
+      if (pendingNavUrl) { savePlayback(); window.location.href = pendingNavUrl; }
     });
 
     function triggerFlight(extraParams, destCityObj) {
@@ -1577,7 +1577,7 @@
           gpsEl: warp.querySelector('#sp-warp-gps'),
         },
         lang,
-        () => { window.location.href = pendingNavUrl; }
+        () => { savePlayback(); window.location.href = pendingNavUrl; }
       );
     }
 
@@ -1877,6 +1877,8 @@
 
     let musicVol = 0.42;
     let musicPlaying = false;
+    let musicResumePending = false;
+    let musicPlayAttempt = 0;
     let musicFadeTimer = null;
     try {
       const savedVol = parseFloat(localStorage.getItem('skyline_bgm_vol'));
@@ -2043,7 +2045,8 @@
       const titleEl = musicEl.querySelector('#sp-m-title');
 
       if (titleEl) titleEl.textContent = en ? 'CATHY (Saxophone Pure)' : 'CATHY (萨克斯纯享版)';
-      if (playBtn) playBtn.textContent = musicPlaying ? (en ? '⏸ Pause' : '⏸ 暂停') : (en ? '▶ Play' : '▶ 播放');
+      if (playBtn) playBtn.textContent = musicPlaying ? (en ? '⏸ Pause' : '⏸ 暂停') : (musicResumePending ? (en ? '▶ Resume' : '▶ 继续') : (en ? '▶ Play' : '▶ 播放'));
+      if (playBtn) playBtn.title = musicResumePending ? (en ? 'Tap the scene to continue your music' : '点击场景即可继续刚才的音乐') : '';
       if (stopBtn) stopBtn.textContent = en ? '⏹ Stop' : '⏹ 停止';
       if (loopBtn) {
         const titles={order:['顺序','Order'],list:['列表循环','Playlist'],repeat:['单曲循环','Repeat'],once:['单次','Once']};
@@ -2083,12 +2086,15 @@
     }
 
     function musicPlay(fadeIn = false) {
+      const attempt = ++musicPlayAttempt;
       if (musicFadeTimer) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
       if (fadeIn && !musicPlaying) musicAudio.volume = Math.min(0.05, musicVol);
       else musicAudio.volume = musicVol;
       const p = musicAudio.play();
       if (p && p.then) {
         p.then(() => {
+          if (attempt !== musicPlayAttempt) return;
+          musicResumePending = false;
           musicPlaying = true;
           musicEl.classList.add('playing');
           renderMusicText();
@@ -2100,11 +2106,31 @@
               if (v >= musicVol || !musicPlaying) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
             }, 65);
           }
-        }).catch(() => {});
+        }).catch((error) => {
+          if (attempt !== musicPlayAttempt) return;
+          musicPlaying = false;
+          musicResumePending = error.name === 'NotAllowedError';
+          musicEl.classList.remove('playing');
+          renderMusicText();
+        });
       }
     }
 
+    // A new document may need a fresh user gesture (notably iOS/WeChat).
+    // Resume only an explicitly requested/previously playing track; pause cancels it.
+    const resumeOnGesture = (e) => {
+      if (!e.isTrusted || !musicResumePending || musicEl.contains(e.target)) return;
+      musicPlay(true);
+    };
+    document.addEventListener('pointerup', resumeOnGesture);
+    document.addEventListener('keydown', resumeOnGesture);
+    document.addEventListener('WeixinJSBridgeReady', () => {
+      if (musicResumePending) musicPlay(true);
+    });
+
     function musicPause() {
+      ++musicPlayAttempt;
+      musicResumePending = false;
       if (musicFadeTimer) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
       musicAudio.pause();
       musicPlaying = false;
@@ -2203,14 +2229,16 @@
     });
 
     // Save playback timestamp before cross-city flight so music resumes seamlessly!
-    window.addEventListener('beforeunload', () => {
+    function savePlayback() {
       try {
         sessionStorage.setItem('skyline_bgm_resume', JSON.stringify({
-          playing: musicPlaying,
+          playing: musicPlaying || musicResumePending,
           second: second ? secondTitle : '', time: musicAudio.currentTime || 0,
         }));
       } catch (_) {}
-    });
+    }
+    window.addEventListener('beforeunload', savePlayback);
+    window.addEventListener('pagehide', savePlayback);
 
     function setLang(nextLang) {
       if (nextLang !== 'zh' && nextLang !== 'en') return;
@@ -2265,6 +2293,7 @@
       setTimeout(() => veil.remove(), 1250);
     }
     async function restorePlaylist(){
+      const initialAttempt = musicPlayAttempt;
       // Source-only checkouts can fall back to a device file.
       if(preview){
         const available=url=>fetch(url,{method:'HEAD'})
@@ -2277,7 +2306,7 @@
       const file=await songStore('get').catch(()=>null);
       if(file&&!personalFile&&!second){setPersonalFile(file); remembered=true;}
       renderMusicText();
-      if(!arrivalParams)return;
+      if(!arrivalParams || initialAttempt !== musicPlayAttempt)return;
       try {
         const st=JSON.parse(sessionStorage.getItem('skyline_bgm_resume'));
         sessionStorage.removeItem('skyline_bgm_resume');
@@ -2288,7 +2317,7 @@
         };
         if(musicAudio.readyState>=1)seek();
         else musicAudio.addEventListener('loadedmetadata',seek,{once:true});
-        if(st.playing)musicPlay(true);
+        if(st.playing){ musicResumePending=true; musicAudio.preload="auto"; musicPlay(true); }
       } catch (_) {}
     }
     restorePlaylist();

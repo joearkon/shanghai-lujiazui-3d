@@ -1,3 +1,4 @@
+import {createOtaruLoading} from './otaru_loading.js?v=2';
 import {shotDissolve} from './otaru_dissolve.js?v=84';
 import {actorFade,fadeTrip} from './otaru_actor_fade.js?v=51';
 import {weather} from './otaru_weather.js?v=61';
@@ -478,22 +479,26 @@ let snowMesh,candles,flames;
 function makeCandles(){
  const glass=new THREE.MeshPhysicalMaterial({color:0xc2d7e0,roughness:.16,transparent:true,opacity:.45,depthWrite:false,emissive:0xad591a,emissiveIntensity:.12});const flame=new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.2,.35)});candles=new THREE.InstancedMesh(new THREE.SphereGeometry(.30,8,6),glass,180);flames=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,5,3),flame,180);candles.frustumCulled=flames.frustumCulled=false;scene.add(candles,flames);
 }
+const loading=createOtaruLoading(()=>state.lang);
+renderer.domElement.addEventListener('webglcontextlost',()=>{if(!ready){const error=new Error('WebGL context lost during startup');error.name='WebGLContextLostError';loading.fail(error)}});
 async function load(){
  try{
-  const setLoadPct=(p)=>{const v=Math.max(0,Math.min(100,Math.round(p)));const el=$('#load-progress');if(el)el.textContent=v+'%';const bar=$('#load-bar');if(bar)bar.style.width=v+'%';};
-  setLoadPct(8);
+  const setLoadPct=p=>loading.progress(p);
+  await loading.step(8,'地形与街道数据','Terrain and street data',async()=>{
   [elevation,geo]=await Promise.all([fetchJSON('otaru_elevation.json'),fetchJSON('otaru_geography.json')]);registerColliders(await fetchJSON('otaru_colliders.json'));
+  });
   setLoadPct(18);
   // Correct camera heights from the source DEM instead of hard-coded flat ground.
   for(const k of ['telephoto_taxi_street','jr_snow_station']){const s=presets[k];s.p[1]=terrainAt(s.p[0],s.p[2])+3.2;s.t[1]=terrainAt(s.t[0],s.t[2])+3;}
-  const [gltf,pine,path,lamps,trees]=await Promise.all([loader.loadAsync('./otaru_1to1_draco.glb?v=19',e=>{if(e.total)setLoadPct(18+Math.min(1,e.loaded/e.total)*70);}),loader.loadAsync('./snow_pine_hero.glb'),fetchJSON('otaru_canal_path.json'),fetchJSON('otaru_lamps.json'),fetchJSON('otaru_trees.json')]);
-  setLoadPct(92);
+  const [gltf,pine,path,lamps,trees]=await loading.step(18,'城市模型与运河资源','City models and canal assets',()=>Promise.all([loader.loadAsync('./otaru_1to1_draco.glb?v=19',e=>{if(e.total)setLoadPct(18+Math.min(1,e.loaded/e.total)*70);}),loader.loadAsync('./snow_pine_hero.glb'),fetchJSON('otaru_canal_path.json'),fetchJSON('otaru_lamps.json'),fetchJSON('otaru_trees.json')]));
+  await loading.step(89,'运河与水面','Canal and water',()=>{
   city=gltf.scene;city.traverse(o=>{if(!o.isMesh)return;o.receiveShadow=true;o.castShadow=!o.name.includes('Terrain');const m=o.material;m.roughness=Math.max(.45,m.roughness);if(m.name.includes('WinterBlueLED'))blueMaterial=m;if(m.name.includes('CandleGlow'))candleMaterial=m;if(m.name.includes('GasLampGlow'))glowMaterial=m;if(m.name.includes('WarmWin'))windowMaterial=m;if(/TownStone|TownPlaster|TownTimber/.test(m.name))townWindows(m);else if(!/Glow|Win|LED|Rail|Bed/.test(m.name))snowSurface(m);});
   canalCurve=new THREE.CatmullRomCurve3(path.map(p=>new THREE.Vector3(...p)),false,'centripetal');
   const points=canalCurve.getPoints(220);const verts=[],idx=[];for(let i=0;i<points.length;i++){const p=points[i],t=canalCurve.getTangent(i/(points.length-1)),n=new THREE.Vector3(-t.z,0,t.x);for(let side of [-1,1])verts.push(p.x+n.x*13*side,-.68,p.z+n.z*13*side);if(i<points.length-1){const j=i*2;idx.push(j,j+2,j+1,j+1,j+2,j+3);}}
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));wg.setIndex(idx);wg.computeVertexNormals();waterMaterial=makeWater(wg,lamps,true);
   const sea=new THREE.PlaneGeometry(30000,30000);sea.rotateX(-Math.PI/2);sea.translate(0,-.75,0);makeWater(sea,lamps,false);
-  ride=await makeTengu({scene,geo,loader,terrainAt,registerColliders,state,city,trees,night:uniforms.night,mountDay,renderer,fill});
+  });
+  ride=await loading.step(92,'天狗山缆车与山林','Tengu cable cars and forest',()=>makeTengu({scene,geo,loader,terrainAt,registerColliders,state,city,trees,night:uniforms.night,mountDay,renderer,fill}));
   scene.add(city);window.otaruViewer.ride=ride;
   const districtHeight=(x,z)=>{
     const {step,x0,y0,values}=elevation;
@@ -503,19 +508,21 @@ async function load(){
     return (1-Math.max(a,b))*values[j][i]+Math.min(a,b)*values[j+1][i+1]
       +(a>b?(a-b)*values[j][i+1]:(b-a)*values[j+1][i]);
   };
-  const [district,banks]=await Promise.all([fetchJSON('otaru_funami.json?v=50'),fetchJSON('otaru_banks.json?v=81')]);winterLights(district);
+  const [district,banks]=await loading.step(94,'街区与运河数据','Street and canal details',()=>Promise.all([fetchJSON('otaru_funami.json?v=50'),fetchJSON('otaru_banks.json?v=81')]));winterLights(district);
   mountainLight(scene,ride,terrainAt,uniforms.night,fill);
-  funami=makeFunami({renderer,scene,city,terrainAt:districtHeight,night:uniforms.night,presets,data:district});
+  funami=await loading.step(95,'街道与小樽站','Streets and Otaru Station',()=>makeFunami({renderer,scene,city,terrainAt:districtHeight,night:uniforms.night,presets,data:district}));
   window.otaruViewer.funami=funami;
-  window.otaruViewer.waterfront=waterfront=makeCanal(scene,city,canalCurve,presets,state,uniforms,terrainAt,banks);
+  window.otaruViewer.waterfront=waterfront=await loading.step(97,'运河街区','Canal district',()=>makeCanal(scene,city,canalCurve,presets,state,uniforms,terrainAt,banks));
   ride.bind(instant=>setPreset('otaru_ropeway',instant));
-  addPines(pine,trees.filter(funami.keepPine));makeBoats();makeTaxis();snowMesh=weather(scene,uniforms.night);makeCandles();makeStationSign();
+  await loading.step(98,'树木、灯光与飘雪','Trees, lights and snowfall',()=>{addPines(pine,trees.filter(funami.keepPine));makeBoats();makeTaxis();snowMesh=weather(scene,uniforms.night);makeCandles();makeStationSign();});
+  await loading.stage(99,'机位与冬日光影','Camera and winter light');
   label([120,10,-15],'🌉 浅草桥','🌉 Asakusa Bridge','asakusa_classic');label([10,14,-320],'🏮 运河石造仓库','🏮 Historic warehouses','warehouse_icicles');label([30,6,-153],'🕯 雪灯之路','🕯 Snow Light Path','snow_light_path');label([-714,37,14],'🚉 JR 小樽站','🚉 JR Otaru Station','jr_snow_station');label([-740,55,-145],'🚕 船见坂','🚕 Funamizaka','funami_harbor');label([-2400,500,2832],'🚠 天狗山缆车','🚠 Mt. Tengu Ropeway','otaru_ropeway');label([-2596,548,3238],'🏔 天狗山 532m','🏔 Mt. Tengu 532m','otaru_ropeway');label([600,15,-800],'⚓ 小樽港 · 石狩湾','⚓ Otaru Port · Ishikari Bay','harbor_aerial');
   film(filters[qa.get('filter')]?qa.get('filter'):'love_letter');mood(qa.get('tod')||'blue');setPreset(qa.get('preset')||DEFAULT_SHOT,true);updateControls();applyOtaruLang(state.lang);
   if(portal.arrivalParams&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const end=camera.position.clone(),target=controls.target.clone(),f=camera.fov;transition={start:performance.now(),p0:end.clone().add(new THREE.Vector3(0,35,0)),t0:target.clone().add(new THREE.Vector3(0,6,0)),f0:f+4,p1:end,t1:target,f1:f};camera.position.copy(transition.p0);controls.target.copy(transition.t0);camera.fov=f+4;camera.updateProjectionMatrix();}
-  setLoadPct(100);
+  if(renderer.getContext().isContextLost()){const e=new Error('WebGL context lost');e.name='WebGLContextLostError';throw e}
+  loading.complete();
   ready=true;$('#loader').classList.add('hidden');window.otaruViewer.ready=true;
- }catch(e){console.error(e);$('#load-progress').textContent=state.lang==='en'?'Could not load the winter scene. Reload to retry.':'冬日场景加载失败，请刷新重试。';}
+ }catch(e){console.error(e);loading.fail(e);}
 }
 window.otaruViewer={ready:false,state,camera,controls,scene,setPreset,mood,film,cameraSafe,terrainAt,renderer,isTransitioning:()=>Boolean(transition||dissolve.key),getStats:()=>({snow:snowMesh?.count,boats:moving.filter(m=>m.kind==='boat').length,candles:candles?.count,buildings:geo?.buildings+(ride?.extraBuildings||0),roads:geo?.roads})};
 const photoLink=['still','motion'].some(k=>new URLSearchParams(location.search).get(k)==='1');

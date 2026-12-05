@@ -6429,12 +6429,12 @@ function syncRainAmbience() {
   if (sfxRainLoop.paused) sfxRainLoop.play().catch(() => {});
 }
 
-function dismissIntro(targetMode) {
+function dismissIntro(targetMode, playMusic = true) {
   if (!introActive) return;
   introActive = false;
   document.body.classList.remove('intro-mode');
   document.getElementById('intro-overlay')?.classList.add('fade-out');
-  startBgmSafe();
+  if (playMusic) startBgmSafe();
   if (targetMode === '118f') {
     setMode('118f');
   } else {
@@ -8101,11 +8101,11 @@ if (skylinePortal && skylinePortal.arrivalParams) {
     setHourManual(todToHour[ap.tod]);
   }
   if (ap.mode === '118f') {
-    dismissIntro('118f');
+    dismissIntro('118f', false);
   } else {
     // High-altitude swoop-in approach over Lujiazui!
     cam3D.position.set(-1050, 920, 1180);
-    dismissIntro('3d');
+    dismissIntro('3d', false);
   }
 }
 

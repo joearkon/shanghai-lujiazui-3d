@@ -187,7 +187,9 @@ npx wrangler deploy
 
 ## Sources and licenses
 
-See [asset and technology credits](web_viewer/credits.html) for maps, terrain, models and music. The globe uses [Natural Earth](https://www.naturalearthdata.com/) coastlines from [World Atlas](https://github.com/topojson/world-atlas).
+- **Source code**: Original code, modeling scripts, Agent Skill, and documentation in this repository are released under the [MIT License](LICENSE).
+- **Third-party data and assets**: Map data, terrain data, and third-party 3D assets remain subject to their respective licenses (such as OpenStreetMap ODbL 1.0, GSI Japan, and Microsoft Rocketbox). See [asset and technology credits](web_viewer/credits.html) for details. The globe uses [Natural Earth](https://www.naturalearthdata.com/) coastlines from [World Atlas](https://github.com/topojson/world-atlas).
+- **Music and tribute scenes**: The background music listed below is **excluded from the MIT License** and may not be extracted, redistributed, or used commercially. Any future scenes inspired by anime, films, or novels are unofficial, non-commercial fan tributes; all copyrights remain with their respective creators and rights holders.
 
 **CATHY · City Hunter 〜愛よ消えないで〜**
 

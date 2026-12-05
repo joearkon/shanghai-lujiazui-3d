@@ -187,7 +187,9 @@ npx wrangler deploy
 
 ## 来源与许可
 
-地图、地形、模型和配乐来源见 [素材与技术致谢](web_viewer/credits.html)。地球动画海岸线来自 [Natural Earth](https://www.naturalearthdata.com/) 的 [World Atlas](https://github.com/topojson/world-atlas) 数据。
+- **开源代码许可**：本仓库中的原创代码、建模脚本、Agent Skill 与文档采用 [MIT License](LICENSE) 开源。
+- **第三方数据与素材**：地图、地形与第三方模型各自遵循其原始许可（如 OpenStreetMap ODbL 1.0、日本国土地理院 GSI、Microsoft Rocketbox 等），详细清单见 [素材与技术致谢](web_viewer/credits.html)。地球动画海岸线来自 [Natural Earth](https://www.naturalearthdata.com/) 的 [World Atlas](https://github.com/topojson/world-atlas) 数据。
+- **配乐与致敬场景说明**：以下背景音乐**不适用 MIT 开源许可**，不得二次提取、分发或用于商业用途；后续如包含动漫、影视或小说致敬场景，均为非官方、非商业性质的爱好者作品，相关作品版权归原作者及版权方所有。
 
 **CATHY · City Hunter 〜愛よ消えないで〜**
 
